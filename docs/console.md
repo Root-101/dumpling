@@ -36,14 +36,14 @@ hours. In a window narrower than 900 px the brand goes above the form.
 When the token expires, the screen you were on stays (an unsaved canvas too) under a dialog that
 signs in again, or goes to this page:
 
-![Session expired](design/screens/39-session-expired.png)
+![Session expired](design/screens/40-session-expired.png)
 
 **Behind it:** [`POST /api/auth/login`](api.md#log-in) with `{"username", "password"}`, which
 answers the token every other call sends as `Authorization: Bearer …`. Signing out only forgets it.
 
 ## Navigation
 
-![The rail, expanded](design/screens/40-rail-expanded.png)
+![The rail, expanded](design/screens/41-rail-expanded.png)
 
 The rail on the left: at the top the **current workspace**, which opens the list of workspaces;
 then **Backups** and the **Pipeline editor**, **Sources** and **Destinations**, the **Run log**,
@@ -216,9 +216,10 @@ for the recent runs of one, [`GET /api/workspaces/{slug}/runs/{id}`](api.md#a-ru
 
 **URL:** `/#/workspaces/{slug}/sources`; a source: `/#/workspaces/{slug}/sources/{id}`
 
-The databases this workspace backs up, as a list or as cards, with a search and a filter by type:
-each one's name, type and server version, host, how many backups use it and the result of its last
-connection check. In the list, the handle (⠿) at the start of a row drags it to another place, kept
+What this workspace backs up (databases, and the workspace itself), as a list or as cards, with a
+search and a filter by type: each one's name, type and server version, host, how many backups use
+it and the result of its last connection check. A Dumpling source shows *This Dumpling* as its host
+and the version of Dumpling as its server's. In the list, the handle (⠿) at the start of a row drags it to another place, kept
 by the service (and by the canvas, Backups' *Manual* sort and an export); with a search or a filter
 on, it is dimmed. The cards keep the same order but don't drag.
 
@@ -231,7 +232,7 @@ on, it is dimmed. The cards keep the same order but don't drag.
 A dialog in three steps, as tall as the screen; each step starts with what the steps before chose.
 
 1. **Name & type:** a name, as the canvas, Backups and the run log show it, and the type:
-   PostgreSQL. MySQL, MariaDB, MongoDB and Redis are shown as *Soon*.
+   PostgreSQL or Dumpling. MySQL, MariaDB, MongoDB and Redis are shown as *Soon*.
 2. **Connection:** the connection by fields (host, port, database, user, password) or by
    a connection URL, which the console reads to show its parts (`sslmode` in it is understood), TLS
    (on by default; off only for a database on a network you trust, with a warning) and the
@@ -242,19 +243,29 @@ A dialog in three steps, as tall as the screen; each step starts with what the s
    role.
 3. **Options & save:** the summary and the dump format (custom, `pg_dump -Fc`, or plain SQL).
 
+![New source: Dumpling](design/screens/19-new-source-dumpling.png)
+
+**Dumpling** as the type is the workspace itself: its backup is the same file as
+[Export](#export-and-import), written to a destination on a schedule like any other backup, so the
+workspace can be imported again if the server is lost ([`restore.md`](restore.md#restoring-a-workspace)).
+It has nothing to fill in: the **Connection** step says so and its test runs by itself and always
+connects (*Dumpling* and its version), and **Options & save** only says what the file is and that
+whoever can read the bucket reads its hosts, users and run logs (the passwords stay encrypted). A
+workspace can have several.
+
 ### Its options
 
-![Options of a source](design/screens/19-source-menu.png)
+![Options of a source](design/screens/20-source-menu.png)
 
 View details, edit, duplicate (without the password), test the connection again, or delete it,
 only when no backup uses it (the menu says how many do):
 
-![Delete a source](design/screens/20-source-delete.png)
+![Delete a source](design/screens/21-source-delete.png)
 
 The detail shows the backups that dump it (with their schedule, last and next run), the last check
 (a test, or the one each run makes before dumping) and the connection:
 
-![Source detail](design/screens/21-source-detail.png)
+![Source detail](design/screens/22-source-detail.png)
 
 **Behind it:**
 
@@ -272,7 +283,7 @@ The detail shows the backups that dump it (with their schedule, last and next ru
 
 ## Destinations
 
-![Destinations](design/screens/22-destinations.png)
+![Destinations](design/screens/23-destinations.png)
 
 **URL:** `/#/workspaces/{slug}/destinations`; a destination: `/#/workspaces/{slug}/destinations/{id}`
 
@@ -282,11 +293,11 @@ folder is a connection point on the canvas and the root of the bucket is not; wi
 is the only one. A folder a backup writes to can't be deleted. Rows and folders drag by their handle
 (⠿), as in Sources; a folder keeps its place on the canvas too.
 
-![Destinations, grid view](design/screens/23-destinations-grid.png)
+![Destinations, grid view](design/screens/24-destinations-grid.png)
 
 ### New destination
 
-![New destination](design/screens/24-new-destination.png)
+![New destination](design/screens/25-new-destination.png)
 
 The same dialog in three steps:
 
@@ -304,16 +315,16 @@ The same dialog in three steps:
 
 ### Its options
 
-![Options of a destination](design/screens/25-destination-menu.png)
+![Options of a destination](design/screens/26-destination-menu.png)
 
 The same as a source: view details, edit, duplicate (without the secret key), test, or delete, only
 when no backup writes to it.
 
-![Delete a destination](design/screens/26-destination-delete.png)
+![Delete a destination](design/screens/27-destination-delete.png)
 
 The detail shows the backups that write to each folder, the last check and the connection:
 
-![Destination detail](design/screens/27-destination-detail.png)
+![Destination detail](design/screens/28-destination-detail.png)
 
 **Behind it:**
 
@@ -331,7 +342,7 @@ The detail shows the backups that write to each folder, the last check and the c
 
 ## Run log
 
-![Run log](design/screens/28-run-log.png)
+![Run log](design/screens/29-run-log.png)
 
 **URL:** `/#/workspaces/{slug}/runs` (`?by=` `schedule`, `manual` or `api`, `?status=` `queued`,
 `running`, `success` or `failed`, `?source=` and `?destination=` a type, like `postgres` or `s3`); a
@@ -344,7 +355,7 @@ asked for while its config runs waits **Queued**, with an hourglass, and starts 
 A search (also by label and key), and filters by who started it, status, source type and
 destination type, which go in the URL so a filtered log can be shared:
 
-![Run log, filters](design/screens/29-run-log-filters.png)
+![Run log, filters](design/screens/30-run-log-filters.png)
 
 A run opens its details: its id (with a button to copy it), its steps (connect, dump, upload), who started it (*API*, and the key
 and the label under it), where the file went, its size and duration, the error of a failed one, and
@@ -354,11 +365,11 @@ bucket) in the detail of a source or destination and the error of a failed conne
 password of a source never appears in it. Under it, *Edit config* opens the canvas, *Close*, and
 once the run ended *Retry now* (failed) or *Run again* (succeeded) starts its config again.
 
-![A failed run](design/screens/30-run-failed.png)
+![A failed run](design/screens/31-run-failed.png)
 
 |                                                      |                                                          |
 |------------------------------------------------------|----------------------------------------------------------|
-| ![A run in progress](design/screens/31-run-running.png) | ![A run that succeeded](design/screens/32-run-succeeded.png) |
+| ![A run in progress](design/screens/32-run-running.png) | ![A run that succeeded](design/screens/33-run-succeeded.png) |
 | **In progress**: the step it is on and the bytes uploaded so far | **Succeeded**: where the file went, to restore it |
 
 To restore a backup, see [`restore.md`](restore.md).
@@ -369,7 +380,7 @@ its log.
 
 ## API keys
 
-![API keys](design/screens/33-api-keys.png)
+![API keys](design/screens/34-api-keys.png)
 
 **URL:** `/#/workspaces/{slug}/keys`
 
@@ -380,7 +391,7 @@ permissions, its configs (*All configs*, or the ones it is limited to), when it 
 when it was last used, with the last run it started and its label. A search by name or id, and
 filters by access, by config (the keys that reach it) and by permission:
 
-![API keys, filters](design/screens/34-api-keys-filters.png)
+![API keys, filters](design/screens/35-api-keys-filters.png)
 
 The rows drag by their handle (⠿) into the order you want, as sources and destinations; with a
 search or a filter on, the handles are dimmed. The menu of a row edits the key or deletes it, after
@@ -395,14 +406,14 @@ sees only their runs. It is off and dimmed, with the reason under it, while the 
 permission on configs or runs (the limit wouldn't change anything); on, *Create* configs and the
 *Canvas* are unchecked and dimmed, since they reach every config. Editing a key changes all of that, never the key itself.
 
-![New API key](design/screens/35-new-api-key.png)
+![New API key](design/screens/36-new-api-key.png)
 
 Creating it shows the key once, with a button to copy it and a `curl` to run a backup with it (with
 the id of the config when the key is limited to one, `CONFIG_ID` otherwise); to
 renew a key, create another and delete the old one. [`integrations.md`](integrations.md) has the
 whole pipeline.
 
-![A new key](design/screens/36-api-key-created.png)
+![A new key](design/screens/37-api-key-created.png)
 
 **Behind it:** [`GET /api/workspaces/{slug}/keys`](api.md#list-api-keys), with the configs and the
 sources for the form; [`POST`](api.md#create-an-api-key) and
@@ -414,18 +425,18 @@ when a row is dropped, and [`DELETE …/keys/{id}`](api.md#delete-an-api-key).
 While it starts, the console shows its mark, its name and a bar, in its language (the one chosen
 with the flag, else the browser's):
 
-![Starting](design/screens/42-splash.png)
+![Starting](design/screens/43-splash.png)
 
 If something it needs before the first screen fails (what it keeps in the browser, for example),
 it says so in place of the splash, with **Try again**, which starts it over:
 
-![Could not start](design/screens/43-init-error.png)
+![Could not start](design/screens/44-init-error.png)
 
 Each screen loads as a skeleton of itself:
 
-![Loading](design/screens/41-loading.png)
+![Loading](design/screens/42-loading.png)
 
 |                                                      |                                                          |
 |------------------------------------------------------|----------------------------------------------------------|
-| ![Not found](design/screens/37-not-found.png)        | ![Connection lost](design/screens/38-connection-lost.png) |
+| ![Not found](design/screens/38-not-found.png)        | ![Connection lost](design/screens/39-connection-lost.png) |
 | **Not found**: an unknown URL or workspace: *404*, the path asked for, and *Go to Backups* of the open workspace and *Switch workspace*; an unknown id shows a notice over its screen instead | **Connection lost**: the service doesn't answer; it names the service's address and tries again. When Backups had already loaded, what it showed stays, under an amber banner that tries again every 10 s or with *Retry now* |

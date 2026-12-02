@@ -168,6 +168,7 @@ GET /api/source-types
 ```json
 [
   {"type": "postgres", "enabled": true},
+  {"type": "dumpling", "enabled": true},
   {"type": "mysql", "enabled": false},
   {"type": "mariadb", "enabled": false},
   {"type": "mongodb", "enabled": false},
@@ -333,7 +334,8 @@ back enabled or disabled as they were, and their schedules start.
 ## Sources
 
 The databases to back up. The `password` is write-only: it is stored encrypted and **never
-returned**, neither here nor in the canvas. Today the only type is `postgres`.
+returned**, neither here nor in the canvas. The types are `postgres` and `dumpling`
+([the workspace itself](#a-dumpling-source)).
 
 ### List sources
 
@@ -367,6 +369,28 @@ They come in the order set by hand ([Reorder sources](#reorder-sources)), a new 
 `last_check` is the last check of its connection: a [test of the saved source](#test-a-saved-source)
 or the one each run makes before dumping, `null` until the first one. `dump_format` is `custom` (`pg_dump -Fc`, for `pg_restore`) or `plain` (SQL); `ssl_mode` is
 `require` (the default: TLS without checking the certificate) or `disable`.
+
+### A Dumpling source
+
+A source of type `dumpling` backs up the workspace it is in: its dump is the file of
+[Export workspaces](#export-workspaces) for that workspace (the canvas, the credentials encrypted as
+they are stored and the runs of the last month), so it goes through a config like any database, to
+a destination, on a schedule. [Import workspaces](#import-workspaces) restores it
+([`restore.md`](restore.md#restoring-a-workspace)).
+
+```http
+POST /api/workspaces/e2e/sources
+```
+
+```json
+{"name": "this-dumpling", "type": "dumpling", "settings": {}}
+```
+
+It has no settings and no secrets (`settings` is `{}`), and a workspace can have several. Its test
+always answers `connected`, with the version of Dumpling as `server_version` and no `tool_version`.
+The file it writes ends in `.json` (`.json.gz` with gzip), and `{db}` in the object key is the slug
+of the workspace. The file includes the source itself and its configs, so a workspace imported from
+it keeps backing itself up.
 
 ### Get a source
 

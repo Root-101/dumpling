@@ -217,6 +217,7 @@ with which label.
 | Optionally only some configs (run, see, edit, delete them)       | A deploy key reaches only the backup of its database                                                                                                       |
 | A limited key can't create configs nor use the canvas            | The canvas reads and saves every config at once, and a config the key created would be out of its reach: allowing them would make the limit a lie |
 | Keys don't expire; renewing is creating another                  | An expiry nobody watches breaks a pipeline at night; deleting cuts a key at once                                                                           |
+| A key can run a Dumpling source, though it never gets the export | The run sends the file where the admin chose, inside the workspace; the export route would hand it to the caller. A key with `config.update` or `canvas.save` could point it to a bucket of its own, as it already can with a whole database, and it only adds credentials useless without `SECRETS_ENCRYPTION_KEY` |
 | Keys are not exported                                            | A key is a credential for one Dumpling; moved with the data it would grant access on another one                                                           |
 | A wrong key counts as a failed login                             | Guessing keys can't be faster than guessing the password                                                                                                   |
 | A run asked for while its config runs waits, queued              | A pipeline wants a backup from right before its migration: a 409 would make it retry, and a run already going may have started before the last writes      |
@@ -234,3 +235,18 @@ Before, the file was created again and the data crossed with an export and an im
 | Schema 1 is the one of 0.1.6 to 0.1.8                                 | The versions before changed the tables without a version number: their file can't be told apart, so they still export and import            |
 | A published step is never edited                                      | A database that already ran it wouldn't run it again: a mistake is fixed by a new step                                                      |
 | No way back                                                           | An older version can't open a migrated file: the README says to copy `/data` before upgrading                                               |
+
+## 20. Dumpling as a source
+
+A workspace backs itself up with a source of type `dumpling`, to recover it when the server is lost.
+
+| Decision                                                   | Why                                                                                                                                      |
+|------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| A source like the others, with its own driver              | The schedule, the compression, the destination and the run log are already there: nothing new to configure, watch or document             |
+| Its dump is the export, and restoring is the import        | One file format and one way back, already tested; the file includes the source itself, so an imported workspace keeps backing itself up  |
+| Only its own workspace                                     | A source lives in a workspace, and so does whoever may run it (an API key): the file never carries another one                           |
+| The engine tells the driver its workspace (`dump(…, workspace)`) | Kept in `settings`, an import into `Production (2)` would go on exporting the old workspace                                        |
+| No settings and no limit per workspace                     | There is nothing to connect to; two of them to two buckets is a valid setup                                                              |
+| Its test always connects, with the version of Dumpling     | The form, the detail and each run keep the same steps as a database; the version is `dumplingVersion`, kept equal to `pubspec.yaml` by a test |
+| Readable in the bucket until dumps are encrypted           | Hosts, users, bucket names and run logs; the credentials stay encrypted. Accepted, and said in the form, `SECURITY.md` and `restore.md`  |
+| The version of the file is not raised lightly              | The import asks for the same `version`: a new one would leave the files already in buckets unreadable, so when it has to change the import also reads the older ones (ROADMAP) |

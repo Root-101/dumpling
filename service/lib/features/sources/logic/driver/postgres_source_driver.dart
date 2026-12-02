@@ -28,14 +28,18 @@ class PostgresSourceDriver implements SourceDriver {
       };
 
   @override
-  String databaseName(SourceSettings settings) =>
+  String databaseName(SourceSettings settings, String workspace) =>
       (settings as PostgresSettings).database!.trim();
 
   /// `pg_dump` to stdout. The connection goes in its `PG*` variables, never
   /// in the arguments: any user of the machine can list those, and a
   /// `--dbname` with `=` would be read as a whole connection string.
   @override
-  Stream<List<int>> dump(SourceSettings settings, Map<String, String> secrets) {
+  Stream<List<int>> dump(
+    SourceSettings settings,
+    Map<String, String> secrets,
+    String workspace,
+  ) {
     final postgres = settings as PostgresSettings;
     late final StreamController<List<int>> controller;
     Process? process;

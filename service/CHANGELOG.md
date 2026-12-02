@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.9
+
+- A source type `dumpling`, with no settings: its dump is the export of the workspace it is in
+  (`.json`, `{db}` is the slug of the workspace), so it runs, compresses, uploads and logs like any
+  backup, and the import restores it. Its test always answers `connected` with the version of
+  Dumpling. No schema change.
+- `SourceDriver.dump` and `databaseName` take the slug of the workspace of the source.
+
 ## 0.1.8
 
 - From this version on, a version that changes the schema migrates the SQLite file when it

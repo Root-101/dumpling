@@ -24,9 +24,12 @@ class SourceNode {
   TypeLook get look => SourceTypeLook.lookOf(type);
 
   /// `pg-prod-01.internal:5432/orders`
-  String get detail => type == SourceTypes.postgres
-      ? '${settings['host']}:${settings['port']}/${settings['database']}'
-      : '';
+  String get detail => switch (type) {
+    SourceTypes.postgres =>
+      '${settings['host']}:${settings['port']}/${settings['database']}',
+    SourceTypes.dumpling => app.intl.sources.thisDumpling,
+    _ => '',
+  };
 
   SourceNode copyWith({Offset? pos}) => SourceNode(
     id: id,

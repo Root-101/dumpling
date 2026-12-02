@@ -249,7 +249,7 @@ connections:
 
 sources:
   title: 'Sources'
-  description: 'What this workspace backs up: PostgreSQL databases.'
+  description: 'What this workspace backs up: PostgreSQL databases, and the workspace itself.'
   create: 'New source'
   search: 'Search sources'
   columnName: 'Name'
@@ -326,6 +326,14 @@ sources:
   paused: 'Paused'
   neverRun: 'Not run yet'
   passwordStored: '•••••••• · stored encrypted'
+  dumplingTool: 'this workspace'
+  thisDumpling: 'This Dumpling'
+  dumplingConnectionTitle: 'Nothing to connect'
+  dumplingConnectionHelp: 'This source is the workspace itself: its backup is the same file as Export (the canvas, the credentials encrypted as they are stored and the runs of the last month), written to a destination on its schedule like any other backup.'
+  dumplingTestIdle: 'There is no server to reach: it always connects.'
+  dumplingOptionsHelp: 'Nothing to choose: the file is a .json that Import, in Workspaces, restores with the same SECRETS_ENCRYPTION_KEY. Anyone who can read the bucket reads its hosts, users and run logs; the passwords stay encrypted.'
+  tested: '✓ Tested'
+  dumplingDescription: 'The export of this workspace, backed up like a database.'
 
 destinations:
   title: 'Destinations'

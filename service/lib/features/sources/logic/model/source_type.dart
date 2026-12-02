@@ -2,6 +2,9 @@
 /// listed so the console shows them as coming soon.
 enum SourceType {
   postgres(enabled: true),
+
+  /// The export of its own workspace, as a backup.
+  dumpling(enabled: true),
   mysql,
   mariadb,
   mongodb,

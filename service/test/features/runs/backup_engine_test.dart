@@ -37,6 +37,7 @@ class FakeSourceDriver extends PostgresSourceDriver {
   Stream<List<int>> dump(
     SourceSettings settings,
     Map<String, String> secrets,
+    String workspace,
   ) async* {
     await hold?.future;
     for (var i = 0; i < data.length; i += 100) {
@@ -549,7 +550,7 @@ void main() {
         username: 'u',
       );
       await expectLater(
-        original.dump(settings, {'password': 'p'}).toList(),
+        original.dump(settings, {'password': 'p'}, 'w').toList(),
         throwsA(isA<DumpException>()),
       );
     });

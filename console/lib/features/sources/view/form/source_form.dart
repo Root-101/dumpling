@@ -161,6 +161,8 @@ class _SourceFormState extends State<SourceForm> {
   /// still shows, but doesn't stop it from being saved)
   bool get _connected => _check != null && _check!.status != CheckStatus.failed;
 
+  bool get _dumpling => _type == SourceTypes.dumpling;
+
   /// The connection step waits for a test that connects
   bool get _blocked => _step == 1 && !_connected;
 
@@ -176,6 +178,8 @@ class _SourceFormState extends State<SourceForm> {
       // the next step validates once its own Next is pressed
       _submitted = false;
     });
+    // nothing to fill in: its test runs by itself, and always connects
+    if (_step == 1 && _dumpling && _check == null) cubit.test(_draft());
   }
 
   void _back() {
@@ -329,29 +333,36 @@ class _SourceFormState extends State<SourceForm> {
                 1 => [
                   _buildSummary(full: false),
                   const StepDivider(),
-                  StepTitle(app.intl.sources.connectionTitle),
+                  StepTitle(
+                    _dumpling
+                        ? app.intl.sources.dumplingConnectionTitle
+                        : app.intl.sources.connectionTitle,
+                  ),
                   app.dimensions.padding.l.gap(),
-                  if (_type == SourceTypes.postgres) ...[
+                  if (_dumpling)
+                    _note(app.intl.sources.dumplingConnectionHelp)
+                  else if (_type == SourceTypes.postgres) ...[
                     ..._buildPostgres(),
                     app.dimensions.padding.l.gap(),
                     ..._buildSslMode(),
+                  ],
+                  if (_dumpling || _type == SourceTypes.postgres) ...[
                     app.dimensions.padding.xl.gap(),
                     BlocBuilder<SourceFormCubit, SourceFormState>(
                       builder: (context, state) => ConnectionTestBanner(
                         check: _check,
                         testing: state is SourceFormTestingState,
                         onTest: _test,
-                        idleSub: app.intl.sources.testIdle,
-                        connectedSub: (check) => [
-                          app.intl.sources.connectedAs(
-                            user: _byUrl
-                                ? _urlParts()?.username ?? ''
-                                : _usernameController.text.trim(),
-                          ),
-                          if (check.serverVersion != null)
-                            'PostgreSQL ${check.serverVersion}',
-                          ?check.toolVersion,
-                        ].join(' · '),
+                        idleSub: _dumpling
+                            ? app.intl.sources.dumplingTestIdle
+                            : app.intl.sources.testIdle,
+                        connectedSub: (check) => SourceTypeLook.connectedSub(
+                          _type,
+                          check,
+                          user: _byUrl
+                              ? _urlParts()?.username ?? ''
+                              : _usernameController.text.trim(),
+                        ),
                       ),
                     ),
                   ],
@@ -360,10 +371,11 @@ class _SourceFormState extends State<SourceForm> {
                   _buildSummary(),
                   const StepDivider(),
                   StepTitle(app.intl.sources.optionsTitle),
-                  if (_type == SourceTypes.postgres) ...[
-                    app.dimensions.padding.l.gap(),
+                  app.dimensions.padding.l.gap(),
+                  if (_dumpling)
+                    _note(app.intl.sources.dumplingOptionsHelp)
+                  else if (_type == SourceTypes.postgres)
                     ..._buildDumpFormat(),
-                  ],
                 ],
               },
             ],
@@ -377,7 +389,9 @@ class _SourceFormState extends State<SourceForm> {
   /// [full], the type and name picked in the first step
   Widget _buildSummary({bool full = true}) {
     final parts = _byUrl ? _urlParts() : null;
-    final host = _byUrl
+    final host = _dumpling
+        ? app.intl.sources.thisDumpling
+        : _byUrl
         ? (parts == null ? '—' : '${parts.host}:${parts.port}')
         : '${_hostController.text.trim()}:'
               '${_portController.text.trim().isEmpty ? PostgresSettingsModel.defaultPort : _portController.text.trim()}';
@@ -405,7 +419,9 @@ class _SourceFormState extends State<SourceForm> {
       // the last step is reached only after a test that connected
       SummaryCell(
         label: app.intl.connections.connection,
-        value: _sslMode == PostgresSettingsModel.sslDisable
+        value: _dumpling
+            ? app.intl.sources.tested
+            : _sslMode == PostgresSettingsModel.sslDisable
             ? app.intl.sources.testedTlsOff
             : app.intl.sources.testedTlsOn,
         color: app.colors.status.success,
@@ -676,6 +692,12 @@ class _SourceFormState extends State<SourceForm> {
       ),
     );
   }
+
+  /// What a type with nothing to fill in says instead of its fields
+  Widget _note(String text) => Text(
+    text,
+    style: app.styles.m.copyWith(color: app.colors.text.secondary),
+  );
 
   Widget _label(String text) =>
       Text(text, style: app.styles.l.copyWith(fontWeight: FontWeight.w600));

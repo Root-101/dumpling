@@ -46,6 +46,8 @@ SCREENS = [
     ('Sources', 'sources', 'Sources-List', 'Sources, list view'),
     ('Sources', 'sources-grid', 'Sources-List', 'Sources, grid view', 'view=Grid'),
     ('Sources', 'new-source', 'Sources', 'New source: the connection step', 'step=Connection'),
+    ('Sources', 'new-source-dumpling', 'Sources', 'New source: Dumpling, the workspace itself',
+     'step=Connection&type=Dumpling'),
     ('Sources', 'source-menu', 'Sources-List', 'The options of a source', 'dialog=Row menu'),
     ('Sources', 'source-delete', 'Sources-List', 'Delete a source', 'dialog=Delete'),
     ('Sources', 'source-detail', 'Source-Detail', 'Source detail'),
@@ -85,6 +87,9 @@ BRAND = [
 ]
 
 
+PROFILE = tempfile.mkdtemp(prefix='dumpling-chrome-')
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -93,7 +98,8 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def shot(port: int, page: str, w: int, h: int, out: Path) -> None:
     raw = out.with_suffix('.raw.png')
     # Headless Chrome takes ~96 px of the window height: render taller and crop
-    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars',
+    # Its own profile: with the default one, a Chrome already open takes the call and it hangs
+    subprocess.run([CHROME, '--headless=new', f'--user-data-dir={PROFILE}', '--disable-gpu', '--hide-scrollbars',
                     '--force-device-scale-factor=1', f'--window-size={w},{h + 96}',
                     '--virtual-time-budget=8000', f'--screenshot={raw}',
                     f'http://127.0.0.1:{port}/{page}'], check=True, capture_output=True)

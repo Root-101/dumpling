@@ -111,3 +111,7 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
   its backups like the secrets themselves, and keep `SECRETS_ENCRYPTION_KEY` apart from them.
 - **The backups** contain your data: restrict who can read the bucket, and enable encryption at
   rest in the storage.
+- **A Dumpling source** writes the export of its workspace to the bucket: whoever can read it reads
+  the hosts, users, bucket names and run logs. The passwords and secret keys in it stay encrypted,
+  useless without `SECRETS_ENCRYPTION_KEY`: keep that key, and the credentials of the bucket,
+  outside Dumpling, since both are needed to restore the workspace.

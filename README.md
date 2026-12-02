@@ -67,7 +67,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 |                                                                   |                                                                      |
 |-------------------------------------------------------------------|----------------------------------------------------------------------|
 | ![Backups and their health](docs/design/screens/12-backups.png)   | ![A source, created in steps](docs/design/screens/18-new-source.png) |
-| ![A config and its object key](docs/design/screens/10-config.png) | ![A run and its log](docs/design/screens/30-run-failed.png)          |
+| ![A config and its object key](docs/design/screens/10-config.png) | ![A run and its log](docs/design/screens/31-run-failed.png)          |
 
 Every screen, its URL and what it calls: [`docs/console.md`](docs/console.md). The whole design, as
 a PDF and images: [`docs/design/`](docs/design/README.md).
@@ -90,6 +90,7 @@ Each one is a driver behind the same contract, so adding one doesn't change the 
 | Database   | Supported |
 |------------|:---------:|
 | PostgreSQL |     ✅     |
+| Dumpling   |     ✅     |
 | MySQL      |           |
 | MariaDB    |           |
 | MongoDB    |           |
@@ -202,6 +203,11 @@ Workspaces, since 0.1.2), delete `dumpling.sqlite`, upgrade, and import the file
 A backup is one file in your bucket: `pg_restore` (custom format) or `psql` (plain SQL) restores it.
 The Run log shows where each run wrote; [`docs/restore.md`](docs/restore.md) has the steps, tested
 against real backups.
+
+Dumpling backs itself up too: a source of type **Dumpling** writes the export of its workspace to a
+bucket like any other backup, and **Import** brings the workspace back if the server is lost
+([Restoring a workspace](docs/restore.md#restoring-a-workspace)). Keep `SECRETS_ENCRYPTION_KEY` and
+the credentials of that bucket outside Dumpling.
 
 ## Documentation
 

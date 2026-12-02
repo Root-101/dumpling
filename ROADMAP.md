@@ -8,7 +8,7 @@ released: what each version brought is in the [changelog](CHANGELOG.md).
 
 Already defined, what comes next. Not started.
 
-1. [ ] **Dumpling as a source of each workspace:** a source type whose dump is the export of its
+1. [x] **Dumpling as a source of each workspace:** a source type whose dump is the export of its
    own workspace, so it goes through the same backups as any database (schedule, compression,
    destination, run log) and the file lands in a bucket on its own.
 

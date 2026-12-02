@@ -52,7 +52,9 @@ class SourceDialog extends StatelessWidget {
         statusColor: testing
             ? app.colors.status.running
             : ConnectionStatusLabel.colorOf(check),
-        description: t.detailDescription(type: SourceTypeLook.labelOf(s.type)),
+        description: s.type == SourceTypes.dumpling
+            ? t.dumplingDescription
+            : t.detailDescription(type: SourceTypeLook.labelOf(s.type)),
         testing: testing,
         onTest: () => context.read<SourcesCubit>().test(s),
         onEdit: () => onEdit(s),
@@ -85,12 +87,11 @@ class SourceDialog extends StatelessWidget {
         ConnectionCheckPanel(
           check: check,
           testing: testing,
-          idleSub: t.testIdle,
-          connectedSub: (c) => [
-            t.connectedAs(user: pg?.username ?? ''),
-            if (c.serverVersion != null) 'PostgreSQL ${c.serverVersion}',
-            ?c.toolVersion,
-          ].join(' · '),
+          idleSub: s.type == SourceTypes.dumpling
+              ? t.dumplingTestIdle
+              : t.testIdle,
+          connectedSub: (c) =>
+              SourceTypeLook.connectedSub(s.type, c, user: pg?.username ?? ''),
         ),
       ],
       aside: DetailFields(
@@ -101,6 +102,7 @@ class SourceDialog extends StatelessWidget {
             [SourceTypeLook.labelOf(s.type), ?check?.serverVersion].join(' '),
             false,
           ),
+          if (s.type == SourceTypes.dumpling) (t.host, t.thisDumpling, false),
           if (pg != null) ...[
             (t.host, pg.host, true),
             (t.port, '${pg.port}', true),

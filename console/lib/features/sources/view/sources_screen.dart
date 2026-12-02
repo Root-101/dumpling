@@ -354,7 +354,7 @@ class _SourcesScreenState extends State<SourcesScreen> with UrlDialog {
         style: muted,
       ),
       Text(
-        source.postgres?.address ?? '—',
+        SourceTypeLook.addressOf(source),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: muted.copyWith(fontFamily: AppText.monoFamily, fontSize: 12),
@@ -369,10 +369,8 @@ class _SourcesScreenState extends State<SourcesScreen> with UrlDialog {
   }
 
   /// `PostgreSQL 16`
-  String _typeLabel(SourceModel source) => [
-    SourceTypeLook.labelOf(source.type),
-    ?source.lastCheck?.serverMajor,
-  ].join(' ');
+  String _typeLabel(SourceModel source) =>
+      SourceTypeLook.versionOf(source.type, source.lastCheck);
 
   Widget _buildMenu(SourcesData data, SourceModel source) {
     final used = data.usageOf(source);
@@ -481,7 +479,7 @@ class _SourcesScreenState extends State<SourcesScreen> with UrlDialog {
             ],
           ),
           Text(
-            source.postgres?.address ?? '—',
+            SourceTypeLook.addressOf(source),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.mono.copyWith(

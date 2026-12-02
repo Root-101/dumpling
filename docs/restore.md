@@ -17,6 +17,9 @@ the object key of the config; its extension tells you how to restore it:
 | `.sql`     | plain SQL                            | `psql`                      |
 | `.sql.gz`  | plain SQL, gzipped                   | `gunzip -c … \| psql`       |
 
+A `.json` or `.json.gz` is not a database: it is a workspace, written by a Dumpling source. See
+[Restoring a workspace](#restoring-a-workspace).
+
 ## 2. Download it
 
 With the AWS CLI (any S3-compatible endpoint works; for MinIO, feather-io and similar add
@@ -88,3 +91,29 @@ psql -h db.internal -U postgres -d orders_restored -c "select count(*) from orde
 ```
 
 A backup you never restored is a guess: try this once with a recent file before you need it.
+
+## Restoring a workspace
+
+A source of type **Dumpling** backs up the workspace it is in: the file is the same one **Export**
+downloads (the canvas, the credentials encrypted as they are stored and the runs of the last
+month), as `.json` or `.json.gz`. It is how a workspace comes back when the server, or its `/data`,
+is lost.
+
+Two things are not in the file, so keep them outside Dumpling:
+
+- **The credentials of the bucket**, to fetch the file by hand.
+- **`SECRETS_ENCRYPTION_KEY`**: the credentials in the file only decrypt with the one of the
+  Dumpling that wrote it.
+
+1. Download the newest file from the bucket (step 2 above) and `gunzip` it if it ends in `.gz`.
+2. Start Dumpling with the same `SECRETS_ENCRYPTION_KEY`.
+3. In **Workspaces**, **Import** the file.
+
+On an empty Dumpling that is all: the workspace is back with its sources, destinations, configs,
+schedules and the runs of its last month, and its Dumpling source goes on backing it up. On one
+that still has the workspace, the import adds a copy (`Production (2)`) with its schedules on, so
+every backup would run twice: disable or delete what you don't want. API keys are not in the file:
+a pipeline needs a new one.
+
+Until dumps are encrypted, whoever can read the bucket reads the hosts, users, bucket names and run
+logs in the file; the passwords and secret keys stay encrypted.

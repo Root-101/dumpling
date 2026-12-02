@@ -307,7 +307,10 @@ class BackupEngine {
       final key = ObjectKey.render(
         config.objectKey,
         at: run.startedAt,
-        database: sourceDriver.databaseName(sourceSettings),
+        database: sourceDriver.databaseName(
+          sourceSettings,
+          config.workspaceSlug,
+        ),
         runId: run.id,
         extension:
             sourceDriver.extension(sourceSettings) + (gzipped ? '.gz' : ''),
@@ -323,7 +326,11 @@ class BackupEngine {
         '${gzipped ? ' (gzip)' : ''}',
       );
 
-      var data = sourceDriver.dump(sourceSettings, sourceSecrets);
+      var data = sourceDriver.dump(
+        sourceSettings,
+        sourceSecrets,
+        config.workspaceSlug,
+      );
       if (gzipped) data = data.transform(GZipCodec(level: 6).encoder);
       final size = await destinationDriver.upload(
         destinationSettings,

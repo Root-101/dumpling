@@ -40,6 +40,8 @@ class SourcesIcons {
   SvgAsset get mariadb => const SvgAsset('$_sources/mariadb.svg');
 
   SvgAsset get mongodb => const SvgAsset('$_sources/mongodb.svg');
+
+  SvgAsset get dumpling => const SvgAsset('$_sources/dumpling.svg');
 }
 
 class LanguageIcons {

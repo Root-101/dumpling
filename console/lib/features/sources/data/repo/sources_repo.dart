@@ -144,19 +144,22 @@ extension SourceDraftMapping on SourceFormModel {
     return SourceRequest(
       name: name,
       type: type,
-      settings: {
-        if (url != null)
-          'connection_url': url
-        else ...{
-          'host': host,
-          'port': ?port,
-          'database': database,
-          'username': username,
-        },
-        if (password != null && password!.isNotEmpty) 'password': password,
-        'dump_format': dumpFormat,
-        'ssl_mode': sslMode,
-      },
+      settings: type == SourceTypes.dumpling
+          ? const {}
+          : {
+              if (url != null)
+                'connection_url': url
+              else ...{
+                'host': host,
+                'port': ?port,
+                'database': database,
+                'username': username,
+              },
+              if (password != null && password!.isNotEmpty)
+                'password': password,
+              'dump_format': dumpFormat,
+              'ssl_mode': sslMode,
+            },
     );
   }
 }

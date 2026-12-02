@@ -108,7 +108,8 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 
 ## Releasing a version
 
-1. A `Version X.Y.Z` commit: `service/pubspec.yaml`, `console/pubspec.yaml`,
+1. A `Version X.Y.Z` commit: `service/pubspec.yaml`, `service/lib/config/version.dart`,
+   `console/pubspec.yaml`,
    `console/lib/main.dart` (`version`), the status line of `README.md`, the supported version in
    `SECURITY.md`, the image tag in `docker-compose.yml` and in the README examples, and the version in
    the three changelogs.
