@@ -491,7 +491,7 @@ class _DayHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = app.intl.runs;
     final colors = app.colors;
-    final now = DateTime.now().toUtc();
+    final now = app.clock.now().toUtc();
     final today = DateTime.utc(now.year, now.month, now.day);
     final date = app.dateFormatter.day.format(day);
     final title = switch (today.difference(day).inDays) {

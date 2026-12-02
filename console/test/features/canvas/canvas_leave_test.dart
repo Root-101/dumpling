@@ -18,6 +18,9 @@ class _MockCanvas extends MockCubit<CanvasState> implements CanvasCubit {}
 
 class _MockBackups extends MockCubit<BackupsState> implements BackupsCubit {}
 
+/// Follows nothing: the screens get their runs from their own cubits
+class _MockLive extends MockCubit<LiveRunsState> implements LiveRunsCubit {}
+
 /// Leaving the canvas with edits not saved, by the rail or by signing out:
 /// it asks first, and Discard drops the edits
 void main() {
@@ -109,6 +112,7 @@ void main() {
           BlocProvider<WorkspacesCubit>.value(value: workspaces),
           BlocProvider<CanvasCubit>.value(value: canvas),
           BlocProvider<BackupsCubit>.value(value: backups),
+          BlocProvider<LiveRunsCubit>.value(value: _MockLive()),
         ],
         child: const App(),
       ),

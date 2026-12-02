@@ -36,8 +36,9 @@ void main() {
       repo: repo,
       configs: configs,
       runs: runs,
-      pollEvery: Duration.zero,
     );
+    // it listens to the bus until it closes: not to the tests after it
+    addTearDown(cubit.close);
     await cubit.load('production');
     return cubit;
   }
@@ -142,7 +143,7 @@ void main() {
     verify(() => repo.get(workspace: 'production', token: 'jwt')).called(3);
   });
 
-  test('Run now follows the run until it ends', () async {
+  test('Run now shows the run, and what comes live says how it ends', () async {
     final started = DateTime.utc(2026, 10, 21);
     when(
       () => repo.runNow(workspace: 'production', configId: 'j2', token: 'jwt'),
@@ -150,23 +151,71 @@ void main() {
       (_) async =>
           LastRun(id: 'r9', status: RunStatus.running, startedAt: started),
     );
-    when(() => repo.run(workspace: 'production', id: 'r9', token: 'jwt'))
-        .thenAnswer(
-          (_) async => LastRun(
-            id: 'r9',
-            status: RunStatus.success,
-            startedAt: started,
-            sizeBytes: 10,
-          ),
-        );
     final cubit = await loaded();
-    final states = <BackupsState>[];
-    final sub = cubit.stream.listen(states.add);
     await cubit.runNow(cubit.state.data.backups[1]);
-    await sub.cancel();
+    expect(cubit.state, isA<BackupsRunningNowState>());
+    expect(cubit.state.data.backups[1].health, BackupHealth.running);
 
-    expect(states.first.data.backups[1].health, BackupHealth.running);
-    expect(cubit.state, isA<BackupsRanNowOkState>());
+    // how far it is, measured against the last one that succeeded
+    await fireLive(
+      run(
+        'r9',
+        configId: 'j2',
+        status: RunStatus.running,
+        size: 25,
+        expected: 100,
+      ),
+    );
+    expect(cubit.state.data.backups[1].config.lastRun!.progress, 0.25);
+
+    final next = DateTime.utc(2026, 10, 22, 2, 30);
+    await fireLive(run('r9', configId: 'j2', size: 10), nextRun: next);
+    expect(
+      cubit.state,
+      isA<BackupsRanNowOkState>().having((s) => s.run.sizeBytes, 'size', 10),
+    );
     expect(cubit.state.data.backups[1].health, BackupHealth.healthy);
+    expect(cubit.state.data.backups[1].config.nextRun, next);
+  });
+
+  test('A run nobody started here shows up on its own', () async {
+    final cubit = await loaded();
+    await fireLive(
+      run('r7', configId: 'j1', status: RunStatus.running, trigger: 'api'),
+    );
+    expect(cubit.state.data.backups[0].health, BackupHealth.running);
+
+    // of another workspace: not this list
+    GlobalEventBus().fire(
+      LiveRunsChangedState(
+        'staging',
+        RunEvent(
+          now: DateTime.utc(2026, 10, 21),
+          run: run('r8', configId: 'j2', status: RunStatus.running),
+        ),
+      ),
+    );
+    await pumpEventQueue();
+    expect(cubit.state.data.backups[1].health, BackupHealth.failing);
+  });
+
+  test('With the connection down, a run in progress is asked for', () async {
+    await loaded();
+    GlobalEventBus().fire(const LiveRunsDownState('production'));
+    await pumpEventQueue();
+    // nothing running: nothing to ask
+    verify(() => repo.get(workspace: 'production', token: 'jwt')).called(1);
+
+    await fireLive(run('r7', configId: 'j1', status: RunStatus.running));
+    GlobalEventBus().fire(const LiveRunsDownState('production'));
+    await pumpEventQueue();
+    verify(() => repo.get(workspace: 'production', token: 'jwt')).called(1);
+
+    // back after a drop: what ended meanwhile was missed
+    GlobalEventBus().fire(
+      const LiveRunsConnectedState('production', again: true),
+    );
+    await pumpEventQueue();
+    verify(() => repo.get(workspace: 'production', token: 'jwt')).called(1);
   });
 }

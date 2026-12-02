@@ -15,17 +15,47 @@ class BackupsCubit extends Cubit<BackupsState>
   final ConfigsRepo configs;
   final RunsRepo runs;
 
-  /// How often a run started here is asked how it goes
-  final Duration pollEvery;
-
   BackupsCubit({
     required this.auth,
     required this.repo,
     required this.configs,
     required this.runs,
-    this.pollEvery = const Duration(seconds: 2),
   }) : super(const BackupsInitialState()) {
     onBus<CanvasSavedOkState>((_) => reload());
+    onBus<LiveRunsChangedState>(_live);
+    // what ended while the connection was down was missed
+    onBus<LiveRunsConnectedState>((live) {
+      if (live.again) reload();
+    });
+    // nothing says how a run in progress goes: the service is asked
+    onBus<LiveRunsDownState>((_) {
+      if (state.data.backups.any((b) => b.config.lastRun?.running ?? false)) {
+        reload();
+      }
+    });
+  }
+
+  /// A run of the workspace followed changed, whoever started it (Run now
+  /// here or in another tab, its schedule, an API key): its row shows it, and
+  /// when its config runs next
+  Future<void> _live(LiveRunsChangedState live) async {
+    final run = live.run;
+    final id = run.configId;
+    if (id == null || live.workspace != state.data.workspace) return;
+    await _deleting;
+    if (isClosed || live.workspace != state.data.workspace) return;
+    final last = LastRun.of(run);
+    final data = state.data.withRun(
+      id,
+      last,
+      nextRun: () => live.event.nextRun,
+    );
+    if (run.running) {
+      return emit(BackupsRunningNowState(run.configName, last, data: data));
+    }
+    emit(BackupsRanNowOkState(run.configName, last, data: data));
+    // an open row shows the new run too
+    if (data.recent.containsKey(id)) await loadRecent(id);
   }
 
   /// The service gives no refresh token: the one of the session, or none
@@ -191,35 +221,27 @@ class BackupsCubit extends Cubit<BackupsState>
     await reload();
   }
 
-  /// Starts a run of [backup] and follows it until it ends
+  /// Starts a run of [backup]: how it goes and ends comes live ([_live])
   Future<void> runNow(BackupRow backup) async {
     final workspace = state.data.workspace!;
     final id = backup.config.id;
     try {
-      var run = await repo.runNow(
+      final run = await repo.runNow(
         workspace: workspace,
         configId: id,
         token: _token,
       );
-      while (true) {
-        await _deleting;
-        if (isClosed || state.data.workspace != workspace) return;
-        emit(
-          BackupsRunningNowState(
-            backup.config.name,
-            run,
-            data: state.data.withRun(id, run),
-          ),
-        );
-        if (!run.running) break;
-        await Future.delayed(pollEvery);
-        run = await repo.run(workspace: workspace, id: run.id, token: _token);
-      }
       await _deleting;
       if (isClosed || state.data.workspace != workspace) return;
-      emit(BackupsRanNowOkState(backup.config.name, run, data: state.data));
-      // an open row shows the new run too
-      if (state.data.recent.containsKey(id)) await loadRecent(id);
+      // what came live first knows more than this answer
+      if (state.data.backups.any((b) => b.config.lastRun?.id == run.id)) return;
+      emit(
+        BackupsRunningNowState(
+          backup.config.name,
+          run,
+          data: state.data.withRun(id, run),
+        ),
+      );
     } on Exception catch (e) {
       if (isClosed || state.data.workspace != workspace) return;
       emit(
@@ -410,12 +432,17 @@ class BackupsData {
     );
   }
 
-  BackupsData withRun(String configId, LastRun run) => _copy(
+  /// With [nextRun], also when the config runs next
+  BackupsData withRun(
+    String configId,
+    LastRun run, {
+    DateTime? Function()? nextRun,
+  }) => _copy(
     backups: [
       for (final b in backups)
         b.config.id == configId
             ? BackupRow(
-                b.config.copyWith(lastRun: run),
+                b.config.copyWith(lastRun: run, nextRun: nextRun),
                 b.source,
                 b.destination,
               )

@@ -24,5 +24,10 @@ class BrowserWindow {
     required void Function(bool over) onOver,
   }) => () {};
 
+  static Stream<String> streamText(
+    String url, {
+    Map<String, String> headers = const {},
+  }) => const Stream.empty();
+
   static void guardLeave(bool on) {}
 }

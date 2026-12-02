@@ -55,6 +55,7 @@ class BackupConfig {
     String? Function()? objectKey,
     bool? enabled,
     LastRun? lastRun,
+    DateTime? Function()? nextRun,
   }) => BackupConfig(
     id: id,
     sourceId: sourceId != null ? sourceId() : this.sourceId,
@@ -67,7 +68,11 @@ class BackupConfig {
     objectKey: objectKey != null ? objectKey() : this.objectKey,
     enabled: enabled ?? this.enabled,
     // what the service computed is stale once the schedule changes
-    nextRun: schedule != null || enabled != null ? null : nextRun,
+    nextRun: nextRun != null
+        ? nextRun()
+        : schedule != null || enabled != null
+        ? null
+        : this.nextRun,
     lastRun: lastRun ?? this.lastRun,
   );
 }

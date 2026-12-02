@@ -32,6 +32,9 @@ class _MockBackups extends MockCubit<BackupsState> implements BackupsCubit {}
 
 class _MockRuns extends MockCubit<RunsState> implements RunsCubit {}
 
+/// Follows nothing: the screens get their runs from their own cubits
+class _MockLive extends MockCubit<LiveRunsState> implements LiveRunsCubit {}
+
 /// The app as `main` runs it, at the size of a laptop screen, with the cubits
 /// the router and the rail read in DI. A layout that overflows fails the test
 void main() {
@@ -209,6 +212,7 @@ void main() {
           BlocProvider<SourcesCubit>.value(value: sources),
           BlocProvider<DestinationsCubit>.value(value: destinations),
           BlocProvider<RunsCubit>.value(value: runs),
+          BlocProvider<LiveRunsCubit>.value(value: _MockLive()),
           BlocProvider<BackupsCubit>.value(value: backups),
         ],
         child: const App(),

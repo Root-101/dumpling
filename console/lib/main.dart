@@ -179,6 +179,9 @@ class AppGlobal {
 
   StorageFormatter storageFormatter = StorageFormatter();
 
+  /// The time of the service, not of this browser
+  ServiceClock clock = ServiceClock();
+
   SnackBarAdapter snack = SnackBarAdapter();
 
   DialogHelper dialog = DialogHelper();

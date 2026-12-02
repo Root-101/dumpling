@@ -1,4 +1,5 @@
 import 'package:console/app_exporter.dart';
+import 'package:flutter_test/flutter_test.dart' show pumpEventQueue;
 import 'package:flutter/services.dart';
 
 /// The fonts of the app instead of the test one, where a width matters
@@ -207,9 +208,12 @@ CanvasModel demoCanvas() => CanvasModel(
 );
 
 /// A run of the backup [config] that started on 20/Oct 02:14 UTC; [log]
-/// makes it the detail
+/// makes it the detail. [size] and [expected]: one followed live
 RunModel run(
   String id, {
+  String? configId,
+  int? size,
+  int? expected,
   String config = 'Nightly orders',
   RunStatus status = RunStatus.success,
   String sourceType = 'postgres',
@@ -222,7 +226,7 @@ RunModel run(
   final started = DateTime.utc(2026, 10, 20, 2, 14);
   return RunModel(
     id: id,
-    configId: 'cfg_$id',
+    configId: configId ?? 'cfg_$id',
     configName: config,
     sourceName: 'orders-db',
     sourceType: sourceType,
@@ -236,11 +240,24 @@ RunModel run(
     finishedAt: status == RunStatus.running || status == RunStatus.queued
         ? null
         : started.add(const Duration(minutes: 3, seconds: 5)),
-    sizeBytes: status == RunStatus.success ? 5 * 1024 * 1024 : null,
+    sizeBytes: size ?? (status == RunStatus.success ? 5 * 1024 * 1024 : null),
+    expectedBytes: expected,
     location: 's3://bucket/orders/$id.dump.gz',
     error: status == RunStatus.failed ? 'pg_dump: connection refused' : null,
     log: log == null ? null : [for (final m in log) RunLogLine(started, m)],
   );
+}
+
+/// [run] changed in the workspace followed live: what [LiveRunsCubit] fires
+/// on the bus, already delivered
+Future<void> fireLive(RunModel run, {DateTime? nextRun}) async {
+  GlobalEventBus().fire(
+    LiveRunsChangedState(
+      'production',
+      RunEvent(now: DateTime.utc(2026, 10, 21), run: run, nextRun: nextRun),
+    ),
+  );
+  await pumpEventQueue();
 }
 
 /// [demoCanvas] as the Backups screen sees it: j1 healthy, runs next on

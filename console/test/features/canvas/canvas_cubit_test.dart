@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/fixtures.dart' as fixtures;
 
 class _MockRepo extends Mock implements CanvasRepo {}
 
@@ -45,6 +46,8 @@ void main() {
       sources: sources,
       destinations: destinations,
     );
+    // it listens to the bus until it closes: not to the tests after it
+    addTearDown(cubit.close);
     await cubit.load('production');
     return cubit;
   }
@@ -462,59 +465,37 @@ void main() {
     error: error,
   );
 
-  test(
-    'run now follows the run until it ends, without moving the selection',
-    () async {
-      final cubit = CanvasCubit(
-        auth: auth,
-        repo: repo,
-        sources: sources,
-        destinations: destinations,
-        pollEvery: Duration.zero,
-      );
-      await cubit.load('production');
-      cubit.select('j2');
-      when(
-        () =>
-            repo.runNow(workspace: 'production', configId: 'j1', token: 'jwt'),
-      ).thenAnswer((_) async => run(RunStatus.running));
-      final answers = [
-        run(RunStatus.running),
-        run(RunStatus.success, size: 2048),
-      ];
-      when(() => repo.run(workspace: 'production', id: 'run_1', token: 'jwt'))
-          .thenAnswer((_) async => answers.removeAt(0));
+  /// The run of [run] as it comes live
+  RunModel live(RunStatus status, {int? size}) =>
+      fixtures.run('run_1', configId: 'j1', status: status, size: size);
 
-      final seen = <RunStatus?>[];
-      final sub = cubit.stream.listen(
-        (s) => seen.add(s.data.config('j1')!.lastRun?.status),
-      );
-      await cubit.runNow('j1');
-      await sub.cancel();
+  test('run now shows the run and what comes live ends it, without moving the '
+      'selection', () async {
+    final cubit = await loaded();
+    cubit.select('j2');
+    when(
+      () => repo.runNow(workspace: 'production', configId: 'j1', token: 'jwt'),
+    ).thenAnswer((_) async => run(RunStatus.running));
 
-      expect(seen.first, RunStatus.running);
-      expect(
-        cubit.state,
-        isA<CanvasRanNowOkState>()
-            .having((s) => s.configName, 'name', 'Nightly full')
-            .having((s) => s.run.sizeBytes, 'size', 2048),
-      );
-      expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.success);
-      expect(cubit.state.data.selectedId, 'j2');
-    },
-  );
+    await cubit.runNow('j1');
+    expect(cubit.state, isA<CanvasRunningNowState>());
+    expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.running);
+
+    await fixtures.fireLive(live(RunStatus.success, size: 2048));
+    expect(
+      cubit.state,
+      isA<CanvasRanNowOkState>()
+          .having((s) => s.configName, 'name', 'Nightly full')
+          .having((s) => s.run.sizeBytes, 'size', 2048),
+    );
+    expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.success);
+    expect(cubit.state.data.selectedId, 'j2');
+  });
 
   test(
     'a run that moves during a save waits for it: the overlay stays',
     () async {
-      final cubit = CanvasCubit(
-        auth: auth,
-        repo: repo,
-        sources: sources,
-        destinations: destinations,
-        pollEvery: Duration.zero,
-      );
-      await cubit.load('production');
+      final cubit = await loaded();
       final saving = Completer<CanvasModel>();
       when(
         () => repo.save(
@@ -527,21 +508,31 @@ void main() {
         () =>
             repo.runNow(workspace: 'production', configId: 'j1', token: 'jwt'),
       ).thenAnswer((_) async => run(RunStatus.running));
-      when(() => repo.run(workspace: 'production', id: 'run_1', token: 'jwt'))
-          .thenAnswer((_) async => run(RunStatus.success, size: 2048));
 
       final save = cubit.save();
       final running = cubit.runNow('j1');
-      await pumpEventQueue();
+      await fixtures.fireLive(live(RunStatus.success, size: 2048));
       expect(cubit.state, isA<CanvasSavingState>());
 
       saving.complete(demoCanvas());
       await Future.wait([save, running]);
+      await pumpEventQueue();
       expect(cubit.state, isA<CanvasRanNowOkState>());
       // the saved canvas did not drop it
       expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.success);
     },
   );
+
+  test('with the connection down, a run in progress is asked for', () async {
+    final cubit = await loaded();
+    await fixtures.fireLive(live(RunStatus.running));
+    when(() => repo.run(workspace: 'production', id: 'run_1', token: 'jwt'))
+        .thenAnswer((_) async => run(RunStatus.success, size: 2048));
+    GlobalEventBus().fire(const LiveRunsDownState('production'));
+    await pumpEventQueue();
+    expect(cubit.state, isA<CanvasRanNowOkState>());
+    expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.success);
+  });
 
   test('run now while one is running says why', () async {
     final cubit = await loaded();

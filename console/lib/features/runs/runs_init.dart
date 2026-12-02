@@ -10,5 +10,8 @@ class RunsInit {
 
     RunsCubit cubit = RunsCubit(auth: app.di.find(), repo: repo);
     app.di.put(cubit);
+
+    LiveRunsCubit live = LiveRunsCubit(auth: app.di.find(), repo: repo);
+    app.di.put(live);
   }
 }

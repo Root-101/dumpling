@@ -33,8 +33,13 @@ class RunModel {
   /// The API key that started it, by the name it had then
   final String? keyName;
 
-  /// Only in the detail of a run; null in the list
+  /// In the detail of a run and, as far as it got, while it is followed live;
+  /// null in the list
   final List<RunLogLine>? log;
+
+  /// Only while it is followed live: the size of the last run of its config
+  /// that succeeded, if any
+  final int? expectedBytes;
 
   const RunModel({
     required this.id,
@@ -55,6 +60,7 @@ class RunModel {
     this.label,
     this.keyName,
     this.log,
+    this.expectedBytes,
   });
 
   factory RunModel.fromJson(Map<String, dynamic> json) {
@@ -79,12 +85,25 @@ class RunModel {
       label: json['label'],
       keyName: json['key_name'],
       log: log?.map((e) => RunLogLine.fromJson(e)).toList(),
+      expectedBytes: json['expected_bytes'],
     );
   }
 
   /// The bytes written, null when nothing was: a run that failed connecting
   /// comes with 0, which is no size
   int? get written => (sizeBytes ?? 0) > 0 ? sizeBytes : null;
+
+  /// Queued or running: not ended yet
+  bool get running => status == RunStatus.running || status == RunStatus.queued;
+
+  /// How far a run in progress is (0 to 0.99), measured against the last one
+  /// that succeeded: an estimate, the database may have grown. Null when
+  /// there is nothing to measure against
+  double? get progress {
+    final expected = expectedBytes ?? 0;
+    if (status != RunStatus.running || expected <= 0) return null;
+    return ((sizeBytes ?? 0) / expected).clamp(0, 0.99).toDouble();
+  }
 
   bool get manual => trigger == 'manual';
 

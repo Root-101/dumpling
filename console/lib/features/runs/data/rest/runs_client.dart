@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:console/app_exporter.dart';
 import 'package:dio/dio.dart';
 
@@ -35,6 +37,23 @@ class RunsClient extends BaseClient {
     );
     return rawResponse.data;
   }
+
+  /// Every run of [workspace] as it changes, while someone listens. A stream
+  /// that says nothing for [silence] (the service writes every 15 s) is
+  /// broken, or a proxy holds it back: a [TimeoutException]
+  Stream<SseEvent> events({
+    required String workspace,
+    String? token,
+    Duration silence = const Duration(seconds: 45),
+  }) => parseSse(
+    BrowserWindow.streamText(
+      '${_runsUrl(workspace)}/events',
+      headers: {
+        if (token != null) 'Authorization': 'Bearer $token',
+        'Accept': 'text/event-stream',
+      },
+    ).timeout(silence),
+  );
 
   /// One run with its log
   Future<Map<String, dynamic>> get({

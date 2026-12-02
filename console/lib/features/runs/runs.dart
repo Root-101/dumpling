@@ -1,6 +1,8 @@
 export 'data/repo/runs_repo.dart';
 export 'data/rest/runs_client.dart';
+export 'logic/cubit/live_runs_cubit.dart';
 export 'logic/cubit/runs_cubit.dart';
+export 'logic/model/run_event.dart';
 export 'logic/model/run_log_line.dart';
 export 'logic/model/run_step_state.dart';
 export 'logic/model/run_step.dart';
