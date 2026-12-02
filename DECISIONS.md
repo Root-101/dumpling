@@ -222,3 +222,15 @@ with which label.
 | A run asked for while its config runs waits, queued              | A pipeline wants a backup from right before its migration: a 409 would make it retry, and a run already going may have started before the last writes      |
 | The run follows as Server-Sent Events                            | One connection instead of polling; `curl -N` reads it, and a comment every 15 s keeps proxies from closing it. The run log of the console still polls (its live view is for 0.2.0) |
 | The admin's token gets every permission of the running version    | A token signed before an upgrade added a permission would get 403 on the new routes until signing in again                                                |
+
+## 19. The database is migrated
+
+Since 0.1.8 a version that changes the schema migrates the SQLite file when the service starts.
+Before, the file was created again and the data crossed with an export and an import.
+
+| Decision                                                              | Why                                                                                                                                         |
+|-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| Migrations with Drift's `make-migrations` (`stepByStep`, a snapshot per version), as in feather-io | Each step sees the schema of its own version, so old steps keep compiling, and the generated tests migrate every old version and compare the result with a new database |
+| Schema 1 is the one of 0.1.6 to 0.1.8                                 | The versions before changed the tables without a version number: their file can't be told apart, so they still export and import            |
+| A published step is never edited                                      | A database that already ran it wouldn't run it again: a mistake is fixed by a new step                                                      |
+| No way back                                                           | An older version can't open a migrated file: the README says to copy `/data` before upgrading                                               |

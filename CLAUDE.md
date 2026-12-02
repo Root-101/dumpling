@@ -53,6 +53,7 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 | Check a change           | `console/` | `fvm flutter analyze && fvm flutter test`            |
 | After editing i18n yaml  | either     | `fvm dart run slang`                                 |
 | After editing drift      | `service/` | `fvm dart run build_runner build`                    |
+| After bumping the schema | `service/` | `fvm dart run drift_dev make-migrations`             |
 | Runs, drivers, image     | `service/` | `tool/e2e/run.sh` (Docker: image, PostgreSQL, S3)    |
 | Regenerate the design    | root       | `python docs/design/tool/export.py <canvas folder>`  |
 
@@ -74,10 +75,12 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 
 ## Rules
 
-- **No migrations in 0.x.** A schema change edits the tables in place (no `schemaVersion` bump, no
-  `onUpgrade`); the SQLite file is created again. That version gets 🔴 in the upgrade table of the
-  README (*Upgrading*: export, upgrade, import) and a line in the changelog; tell the user to delete
-  their local `data/dumpling.sqlite`.
+- **A schema change is a migration** (as in feather-io): bump `schemaVersion`, run
+  `make-migrations` (a snapshot per version in `service/drift_schemas/`, `lib/db/database.steps.dart`
+  and the schema tests in `test/db/migrations/`) and add its `fromNToM` step to
+  `AppDatabase.migration`, with a test that migrates data. A published step is never edited: a
+  mistake is fixed by a new step. A database of any version since 0.1.6 (schema 1) must open with
+  the new one, keeping its data; the changelog says the database is migrated.
 - **No user-visible text hardcoded**, in English and Spanish (`console/lib/i18n/*.i18n.yaml`,
   `service/lib/i18n/*.i18n.yaml`). Spanish says *origen* and *destino*, never *source* or
   *destination*.
@@ -107,8 +110,8 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 
 1. A `Version X.Y.Z` commit: `service/pubspec.yaml`, `console/pubspec.yaml`,
    `console/lib/main.dart` (`version`), the status line of `README.md`, the supported version in
-   `SECURITY.md`, the image tag in `docker-compose.yml` and in the README examples, a column and row
-   in the README's upgrade table, and the version in the three changelogs.
+   `SECURITY.md`, the image tag in `docker-compose.yml` and in the README examples, and the version in
+   the three changelogs.
 2. Merge the branch into `develop` (`Merge <branch> into develop`), then `develop` into `main`
    (`Merge develop into main: X.Y.Z`), `--no-ff`.
 3. Push `develop`, `main` and the tag `X.Y.Z` on the merge of `main`, one right after the other:

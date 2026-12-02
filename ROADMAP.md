@@ -12,8 +12,7 @@ Already defined, what comes next. Not started.
    own workspace, so it goes through the same backups as any database (schedule, compression,
    destination, run log) and the file lands in a bucket on its own.
 
-   - **Goal:** recovering when the server is lost, above all around the versions that don't migrate
-     the database.
+   - **Goal:** recovering when the server is lost.
    - **A source like the others:** added from the same place, only its type differs. No connection
      fields and no limit per workspace.
    - **Only its own workspace:** a source is configured inside a workspace, so it exports that one.
@@ -27,8 +26,6 @@ Already defined, what comes next. Not started.
      by hand, and the same `SECRETS_ENCRYPTION_KEY`: neither is in the file, so both are kept
      outside Dumpling. On an empty instance it just works. On a live one it adds `Prod (2)` with
      its schedules on, doubling the backups. API keys are not exported: pipelines need new ones.
-   - **Before a version without migration:** the file in the bucket is the one of the last cron, so
-     *Upgrading* in the README gets a step: **Run now** first.
    - **The version of the file:** the import asks for exactly the same `version`, and a new one
      would leave the backups in the bucket unreadable. So it isn't raised while the import can read
      the older files, and when it has to be, the import also accepts the older versions.
@@ -41,28 +38,27 @@ Already defined, what comes next. Not started.
      `settings`: an import into `Prod (2)` changes the slug, and it would export another workspace.
    - **Console:** the lists of sources show *This Dumpling* as the host and its version as the
      server's.
-   - **No schema change, so no 🔴:** `sources.type` is text, a new value of `SourceType`; `settings`
+   - **No schema change, so no migration:** `sources.type` is text, a new value of `SourceType`; `settings`
      is an empty JSON and `secrets_encrypted` an empty map, encrypted.
    - **In the same change:** the flow of a visual change (canvas first), the docs (`docs/console.md`,
      `docs/restore.md`, `README.md`, `DECISIONS.md`, changelogs) and the tests.
 2. [ ] **Imports that keep working between versions:** an export of any earlier version can be
-   imported, which is what *Upgrading* relies on. Today nothing guarantees it: the tests export and
-   import with the same code, so a field renamed passes them and fails the user who already deleted
-   the SQLite file.
+   imported: the files that *Dumpling as a source* leaves in a bucket are restored by a newer
+   version. Today nothing guarantees it: the tests export and import with the same code, so a field
+   renamed passes them and fails the user who lost the server.
 
    - **Additive changes:** a new field is optional or has a default, and `version` stays.
    - **Changes that break the file** (a rename, a new required field, another structure of
      `settings`, an enum value renamed or removed): `version` goes up, with a pure function that
      converts the JSON of the previous version, run before `ImportRequest.fromJson`. They chain: a
-     file of 0.2.0 goes straight into 0.5.0. It isn't a migration of the SQLite file: that rule
-     stays.
+     file of 0.2.0 goes straight into 0.5.0. It is apart from the migrations of the SQLite file.
    - **The guarantee:** the tests keep a real export of each version of the format and import it,
      so a break fails in CI.
    - **Not supported:** a file of a newer version into an older Dumpling.
 
 ## Later
 
-By priority, highest first. 🔴 changes the database schema (a version to export and import again).
+By priority, highest first. 🔴 changes the database schema: it comes with its migration.
 
 3. [ ] **Live runs in the console:** the run log and its dialog follow each run's step, bytes and
    percentage as it goes, without Refresh. The service already streams one run as Server-Sent

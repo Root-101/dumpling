@@ -9,7 +9,12 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 part 'database.g.dart';
 
 // Generate the code with: fvm dart run build_runner build
-// The tables are in tables/, one file per feature.
+// The tables are in tables/, one file per feature. A change of them bumps
+// [schemaVersion], runs `fvm dart run drift_dev make-migrations` (a snapshot
+// per version in drift_schemas/, database.steps.dart and the tests in
+// test/db/migrations/) and adds its step to [migration], as
+// `onUpgrade: stepByStep(from1To2: (m, schema) async {…})`. A published step
+// is never edited: a mistake is fixed by a new step.
 
 @DriftDatabase(
   tables: [
@@ -25,6 +30,7 @@ part 'database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
+  /// 1 is the schema of 0.1.6 to 0.1.8.
   @override
   int get schemaVersion => 1;
 

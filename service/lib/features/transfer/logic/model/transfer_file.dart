@@ -2,8 +2,8 @@ import 'package:service/dumpling.dart';
 
 /// The file of an export, and the body of an import: workspaces with their
 /// canvas, their credentials as stored (encrypted, bound to the ids in the
-/// file) and the runs of their last month. What carries the data between
-/// versions of 0.x, which don't migrate the database.
+/// file) and the runs of their last month. What moves workspaces to another
+/// Dumpling.
 abstract final class TransferFile {
   static const String format = 'dumpling';
 
