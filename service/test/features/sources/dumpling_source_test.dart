@@ -45,6 +45,7 @@ void main() {
     );
     expect(run['status'], 'success', reason: '${run['log']}');
     final file = utf8.decode(gzip.decode(s3.objects[run['location']]!));
+    expect(file, contains('\n  "format": "dumpling"'), reason: 'indented');
     return (run, jsonDecode(file) as Map<String, dynamic>);
   }
 

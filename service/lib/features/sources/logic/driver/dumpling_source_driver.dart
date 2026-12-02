@@ -27,7 +27,8 @@ class DumplingSourceDriver implements SourceDriver {
     String workspace,
   ) async* {
     final file = await di.find<TransferService>().export(slug: workspace);
-    yield utf8.encode(jsonEncode(file));
+    // indented, as the console downloads it: a file to read by hand too
+    yield utf8.encode(const JsonEncoder.withIndent('  ').convert(file));
   }
 
   @override

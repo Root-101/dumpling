@@ -388,8 +388,8 @@ POST /api/workspaces/e2e/sources
 
 It has no settings and no secrets (`settings` is `{}`), and a workspace can have several. Its test
 always answers `connected`, with the version of Dumpling as `server_version` and no `tool_version`.
-The file it writes ends in `.json` (`.json.gz` with gzip), and `{db}` in the object key is the slug
-of the workspace. The file includes the source itself and its configs, so a workspace imported from
+The file it writes is indented, as the console downloads an export, and ends in `.json` (`.json.gz`
+with gzip); `{db}` in the object key is the slug of the workspace. The file includes the source itself and its configs, so a workspace imported from
 it keeps backing itself up.
 
 ### Get a source
