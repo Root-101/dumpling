@@ -30,6 +30,11 @@ differs on purpose, it says so in [Exceptions to the standards](#exceptions-to-t
   translated `detail` (`lib/i18n/*.i18n.yaml`, both languages; `fvm dart run slang` after editing
   them). Variables of the environment are read only in `lib/config/extended_env.dart`; times are
   `utcNow()` and written with `toJsonDate()`.
+- **A change of the tables is a migration**: bump `schemaVersion` in `lib/db/database.dart`, run
+  `fvm dart run drift_dev make-migrations` (a snapshot per version in `drift_schemas/`,
+  `lib/db/database.steps.dart` and the schema tests in `test/db/migrations/`) and add its
+  `fromNToM` step to `AppDatabase.migration`, with a test that migrates data. A published step is
+  never edited: a mistake is fixed by a new step.
 - **Sources and destinations are drivers**: a new database is a `SourceDriver` (`testConnection`,
   `dump` as a byte stream) and a new storage a `DestinationDriver` (`testConnection`, `upload` from
   a stream), registered by type. Nothing else should need to change.
@@ -61,7 +66,6 @@ differs on purpose, it says so in [Exceptions to the standards](#exceptions-to-t
 | Package | Rule of the standard                        | Here, and why                                                                                       |
 |---------|---------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | Service | Repos are `XTableRepo`, one per table       | `CanvasRepo` keeps the positions of the nodes of three tables: the canvas is one document (DECISIONS) |
-| Service | Migrations once released                    | None in 0.x: a schema change edits the tables and the file is created again (🔴 in the README)        |
 | Service | `HEALTHCHECK` in the image                  | The slim image has no HTTP client: the orchestrator or compose checks `/api/health`                 |
 | Console | Web, mobile and desktop                     | Web only, on the origin of the service: no CORS, no base URL to configure in the release            |
 | Console | Refresh token, `await auth.accessToken`     | The service gives one token per login: an expired session opens *Your session expired* over the screen, not the login |

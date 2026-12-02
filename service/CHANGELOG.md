@@ -2,6 +2,10 @@
 
 ## 0.1.8
 
+- From this version on, a version that changes the schema migrates the SQLite file when it
+  starts (Drift's `make-migrations`, a snapshot per version in `drift_schemas/`), keeping its
+  data. Schema 1 is the one of 0.1.6 to 0.1.8; a file of an older version still needs an export
+  before upgrading and an import after.
 - A stored password or secret key is only reused for the place it was saved for: an edit, a
   test or a canvas save that changes the host, port, database, user or TLS of a source (the
   endpoint, region, bucket, access key or path style of a destination) without the secret is a

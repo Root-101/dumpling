@@ -189,25 +189,13 @@ fvm flutter run -d chrome --web-port=8081
 
 ## Upgrading
 
-In 0.x the Dumpling database has no migrations: when a version changes its schema, the SQLite file
-is created again, empty. Before upgrading to one of those, export your workspaces (*Export all* in
-Workspaces, since 0.1.2) and import the file once the new version runs, with the same
-`SECRETS_ENCRYPTION_KEY`. The backups already in your buckets are not touched.
+A new version may change the Dumpling database: it is migrated when the service starts, keeping its
+data, and an older version can't open it afterwards. Copy the data folder (`/data`) with the service
+stopped before upgrading, to go back if needed. The backups already in your buckets are not touched.
 
-From the version you run (left) to the one you upgrade to (top), 🔴 means export first and — means
-nothing to do:
-
-| From \ To | 0.1.0 | 0.1.1 | 0.1.2 | 0.1.3 | 0.1.4 | 0.1.5 | 0.1.6 | 0.1.7 | 0.1.8 |
-|-----------|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
-| 0.1.0     |   —   |   —   |   —   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |
-| 0.1.1     |       |   —   |   —   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |
-| 0.1.2     |       |       |   —   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |
-| 0.1.3     |       |       |       |   —   |   —   |   —   |  🔴   |  🔴   |  🔴   |
-| 0.1.4     |       |       |       |       |   —   |   —   |  🔴   |  🔴   |  🔴   |
-| 0.1.5     |       |       |       |       |       |   —   |  🔴   |  🔴   |  🔴   |
-| 0.1.6     |       |       |       |       |       |       |   —   |   —   |   —   |
-| 0.1.7     |       |       |       |       |       |       |       |   —   |   —   |
-| 0.1.8     |       |       |       |       |       |       |       |       |   —   |
+Migrations start at 0.1.6. From an older version, export your workspaces first (*Export all* in
+Workspaces, since 0.1.2), delete `dumpling.sqlite`, upgrade, and import the file with the same
+`SECRETS_ENCRYPTION_KEY`.
 
 ## Restoring
 

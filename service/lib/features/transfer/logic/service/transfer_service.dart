@@ -1,7 +1,7 @@
 import 'package:service/dumpling.dart';
 
-/// Export and import of workspaces ([TransferFile]): how the data crosses a
-/// version of 0.x that changes the schema.
+/// Export and import of workspaces ([TransferFile]): how they move to another
+/// Dumpling.
 class TransferService {
   final WorkspaceService workspaces;
   final WorkspaceTableRepo workspaceRepo;
