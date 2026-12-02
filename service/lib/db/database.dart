@@ -30,7 +30,7 @@ part 'database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
-  /// 1 is the schema of 0.1.6 to 0.1.8.
+  /// 1 is the schema of 0.1.6 to 0.1.9.
   @override
   int get schemaVersion => 1;
 
