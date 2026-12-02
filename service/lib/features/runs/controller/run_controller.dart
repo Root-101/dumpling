@@ -57,4 +57,14 @@ class RunController {
     );
     return ResponseEntity.sse(events);
   }
+
+  /// Server-Sent Events of every run of the workspace, while the client
+  /// listens (see [RunService.workspaceEvents]).
+  Future<ResponseEntity> workspaceEvents(RequestEntity request) async {
+    final events = await runService.workspaceEvents(
+      request.pathParam<String>('workspace'),
+      only: ApiKeyPrincipal.configsOf(request),
+    );
+    return ResponseEntity.sse(events);
+  }
 }

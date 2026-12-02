@@ -113,6 +113,8 @@ void main() {
     SourceDriver.drivers[SourceType.postgres] = fake;
     await s3.start();
     await server.start();
+    // The stream of the workspace never ends: it needs a real socket
+    await server.listen(8190);
     await server.createWorkspace('Production');
     sourceId = (await post('$base/sources', {
       'name': 'orders-db',
@@ -335,6 +337,112 @@ void main() {
       );
       expect(again.body, contains('event: end'));
       expect(again.body, isNot(contains('event: run')));
+    });
+
+    test('Should publish every change of a run as it happens', () async {
+      BackupEngine.progressEvery = Duration.zero;
+      addTearDown(
+        () => BackupEngine.progressEvery = const Duration(seconds: 1),
+      );
+      final engine = di.find<BackupEngine>();
+      final id = await config(name: 'Live');
+      final events = <RunEvent>[];
+      final changes = engine.events
+          .where((event) => event.run.configId == id)
+          .listen(events.add);
+      addTearDown(changes.cancel);
+
+      final first = await runToEnd(id);
+      expect(events.first.run.status, RunStatus.running);
+      expect(events.first.log, isEmpty);
+      expect(events.first.nextRun, isNotNull);
+      // the log only grows, and the bytes of the dump come before the end
+      final lines = [for (final event in events) event.log.length];
+      expect(lines, [...lines]..sort());
+      expect(events.any((e) => !e.ended && e.run.sizeBytes > 0), isTrue);
+      final end = events.last;
+      expect(end.run.status, RunStatus.success);
+      expect(end.run.sizeBytes, first['size_bytes']);
+      expect(end.log.last.message, startsWith('Uploaded'));
+      expect(end.expectedBytes, isNull);
+      expect(events.where((e) => e.ended), hasLength(1));
+
+      // the next one is measured against it; a queued one is published too
+      events.clear();
+      fake.hold = Completer<void>();
+      await post('$base/configs/$id/run', {});
+      final queued = await post('$base/configs/$id/run', {});
+      expect(
+        engine.live.map((e) => e.run.status),
+        containsAll([RunStatus.running, RunStatus.queued]),
+      );
+      fake.hold!.complete();
+      await engine.idle();
+      // the stream hands its events over a moment later
+      await pumpEventQueue();
+      expect(engine.live, isEmpty);
+      expect(events.last.expectedBytes, first['size_bytes']);
+      expect(
+        events
+            .where((e) => e.run.id == queued['id'])
+            .map((e) => e.run.status)
+            .toSet(),
+        [RunStatus.queued, RunStatus.running, RunStatus.success],
+      );
+    });
+
+    test('Should stream the runs of the workspace (SSE)', () async {
+      final id = await config(name: 'Watched');
+      final other = await config(name: 'Unwatched');
+      final limited = await post('$base/keys', {
+        'name': 'watch-key',
+        'permissions': ['run.get'],
+        'config_ids': [other],
+      });
+      final client = HttpClient();
+      addTearDown(() => client.close(force: true));
+      Future<StringBuffer> open(String bearer) async {
+        final request = await client.getUrl(
+          Uri.parse('http://127.0.0.1:8190$base/runs/events'),
+        );
+        request.headers.set('authorization', 'Bearer $bearer');
+        final response = await request.close();
+        expect(response.statusCode, 200);
+        expect(response.headers.contentType?.mimeType, 'text/event-stream');
+        final read = StringBuffer();
+        utf8.decoder.bind(response).listen(read.write, onError: (_) {});
+        return read;
+      }
+
+      // already running when the stream opens: it comes at once
+      fake.hold = Completer<void>();
+      final started = await post('$base/configs/$id/run', {});
+      final all = await open(server.token);
+      final few = await open(limited['key'] as String);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect('$all', contains('event: hello'));
+      expect('$all', contains('"now":"'));
+      expect('$all', contains('"id":"${started['id']}"'));
+      expect('$all', isNot(contains('"status":"success"')));
+
+      fake.hold!.complete();
+      await di.find<BackupEngine>().idle();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      final end = '$all'.split('event: run').last;
+      expect(end, contains('"status":"success"'));
+      expect(end, contains('Uploaded'));
+      expect(end, contains('"expected_bytes":null'));
+      expect(end, contains('"next_run":"'));
+
+      // a key limited to other configs doesn't see it
+      expect('$few', contains('event: hello'));
+      expect('$few', isNot(contains('event: run')));
+
+      final unknown = await server.get(
+        '/api/workspaces/nope/runs/events',
+        headers: server.auth(),
+      );
+      expect(unknown.statusCode, 404);
     });
 
     test('Should list the runs newest first, filtered', () async {

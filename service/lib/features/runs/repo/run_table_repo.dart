@@ -71,6 +71,19 @@ class RunTableRepo {
             ..orderBy([(tbl) => OrderingTerm.asc(tbl.startedAt)]))
           .get();
 
+  /// The size of the last run of [configId] that succeeded, or null.
+  Future<int?> lastSuccessSize(String configId) async =>
+      (await (_db.select(_db.runTable)
+                ..where(
+                  (tbl) =>
+                      tbl.configId.equals(configId) &
+                      tbl.status.equalsValue(RunStatus.success),
+                )
+                ..orderBy([(tbl) => OrderingTerm.desc(tbl.startedAt)])
+                ..limit(1))
+              .getSingleOrNull())
+          ?.sizeBytes;
+
   Future<RunTableData?> get(String workspace, String id) =>
       (_db.select(_db.runTable)..where(
             (tbl) => tbl.workspaceSlug.equals(workspace) & tbl.id.equals(id),

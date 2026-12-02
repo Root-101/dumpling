@@ -246,6 +246,12 @@ class ApiController {
         filterConfig: _permission(Permissions.runList),
       ),
       Route.get(
+        key: 'run.workspaceEvents',
+        path: '/workspaces/{workspace}/runs/events',
+        handler: runController.workspaceEvents,
+        filterConfig: _permission(Permissions.runGet),
+      ),
+      Route.get(
         key: 'run.get',
         path: '/workspaces/{workspace}/runs/{run}',
         handler: runController.get,
