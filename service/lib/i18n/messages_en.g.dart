@@ -197,9 +197,9 @@ class ServiceMessages$errors$transfer$en {
   /// en: 'Not a file exported by Dumpling'
   String get notAnExport => 'Not a file exported by Dumpling';
 
-  /// en: 'This file is of another version of the export format: this Dumpling reads version {version: int}'
+  /// en: 'This file is of a newer Dumpling: this one reads the export format up to version {version: int}. Update Dumpling to import it'
   String version({required int version}) =>
-      'This file is of another version of the export format: this Dumpling reads version ${version}';
+      'This file is of a newer Dumpling: this one reads the export format up to version ${version}. Update Dumpling to import it';
 
   /// en: 'The credentials of this file do not decrypt with this SECRETS_ENCRYPTION_KEY: import it on a Dumpling with the same key as the one that exported it'
   String get secrets =>
@@ -343,7 +343,7 @@ extension on ServiceMessages {
       'errors.transfer.notAnExport' => 'Not a file exported by Dumpling',
       'errors.transfer.version' => ({
         required int version,
-      }) => 'This file is of another version of the export format: this Dumpling reads version ${version}',
+      }) => 'This file is of a newer Dumpling: this one reads the export format up to version ${version}. Update Dumpling to import it',
       'errors.transfer.secrets' => 'The credentials of this file do not decrypt with this SECRETS_ENCRYPTION_KEY: import it on a Dumpling with the same key as the one that exported it',
       'errors.validations.cron' =>
         'Not a valid cron expression (minute hour day month weekday)',

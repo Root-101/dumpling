@@ -221,6 +221,17 @@ void main() {
       expect(await names(), before);
     });
 
+    test('Should refuse a file of a newer version, saying so', () async {
+      final file = await export('production');
+      file['version'] = TransferFile.version + 1;
+      final before = await names();
+
+      final response = await import(file);
+      expect(response.statusCode, 422, reason: response.body);
+      expect(response.body, contains('newer Dumpling'));
+      expect(await names(), before);
+    });
+
     test('Should refuse a file that is not an export', () async {
       final response = await import({'format': 'other', 'workspaces': []});
       expect(response.statusCode, 422, reason: response.body);

@@ -10,6 +10,9 @@ have the release candidates before 0.1.0 one by one.
   is the same file as *Export*, written to a destination on a schedule like any database, so the
   workspace can be imported again if the server is lost (see
   [Restoring a workspace](docs/restore.md#restoring-a-workspace)). No database change.
+- **Imports that keep working between versions:** an export of an earlier version is imported by a
+  newer Dumpling, so the files a Dumpling source leaves in a bucket stay restorable. A file of a
+  newer Dumpling is refused, saying to update.
 
 ## 0.1.8
 

@@ -309,7 +309,7 @@ Without `workspace`, every workspace. The file an import reads back:
 `secrets` holds the credentials of each source and destination as they are stored: encrypted with
 `SECRETS_ENCRYPTION_KEY` and bound to the id of their row, never in clear. `runs` are the runs of
 the last 30 days that ended, with their log, oldest first. `version` is the version of the format,
-not of Dumpling.
+not of Dumpling: it goes up only when a newer Dumpling writes something an older import can't read.
 
 ### Import workspaces
 
@@ -321,12 +321,15 @@ Content-Type: application/json
 ```
 
 `201` with the workspaces created, as in [Create a workspace](#create-a-workspace). The body is an
-export as it came out. Each workspace is added, never merged: a name already taken gets the first
+export as it came out, of this `version` or any older one: an older file is converted before it is
+read, so the file a Dumpling left in a bucket is imported by a newer one. A file of a newer
+`version` is refused: update Dumpling to import it. Each workspace is added, never merged: a name already taken gets the first
 free `Name (2)`, `Name (3)`…, and its nodes and runs get new ids (the same file can be imported
 twice). Everything is checked before the first workspace is written, and a failure deletes the
 ones already added: all or none.
 
-A `422` names what failed: `format` or `version` when it isn't an export this Dumpling reads,
+A `422` names what failed: `format` when it isn't an export, `version` when it is one of a newer
+Dumpling,
 `workspaces[0].secrets.src_…` when a credential doesn't decrypt (another `SECRETS_ENCRYPTION_KEY`),
 or a field under `workspaces[0].canvas` as in [Save the canvas](#save-the-canvas). The configs come
 back enabled or disabled as they were, and their schedules start.

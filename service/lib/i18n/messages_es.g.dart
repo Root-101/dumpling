@@ -207,7 +207,7 @@ class ServiceMessages$errors$transfer$es
   String get notAnExport => 'No es un fichero exportado por Dumpling';
   @override
   String version({required Object version}) =>
-      'Este fichero es de otra versión del formato de exportación: este Dumpling lee la versión ${version}';
+      'Este fichero es de un Dumpling más nuevo: este lee el formato de exportación hasta la versión ${version}. Actualiza Dumpling para importarlo';
   @override
   String get secrets =>
       'Las credenciales de este fichero no se descifran con esta SECRETS_ENCRYPTION_KEY: impórtalo en un Dumpling con la misma clave que el que lo exportó';
@@ -329,7 +329,7 @@ extension on ServiceMessagesEs {
         'No es un fichero exportado por Dumpling',
       'errors.transfer.version' => ({
         required Object version,
-      }) => 'Este fichero es de otra versión del formato de exportación: este Dumpling lee la versión ${version}',
+      }) => 'Este fichero es de un Dumpling más nuevo: este lee el formato de exportación hasta la versión ${version}. Actualiza Dumpling para importarlo',
       'errors.transfer.secrets' => 'Las credenciales de este fichero no se descifran con esta SECRETS_ENCRYPTION_KEY: impórtalo en un Dumpling con la misma clave que el que lo exportó',
       'errors.validations.cron' => 'No es una expresión cron válida (minuto hora día mes día-de-la-semana)',
       'errors.validations.objectKey' =>

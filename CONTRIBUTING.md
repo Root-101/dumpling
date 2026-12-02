@@ -30,6 +30,12 @@ differs on purpose, it says so in [Exceptions to the standards](#exceptions-to-t
   translated `detail` (`lib/i18n/*.i18n.yaml`, both languages; `fvm dart run slang` after editing
   them). Variables of the environment are read only in `lib/config/extended_env.dart`; times are
   `utcNow()` and written with `toJsonDate()`.
+- **A change of the export file keeps old files importable**: a new field is optional or has a
+  default. What an older import can't read (a rename, a new required field, another structure of
+  `settings`, an enum value renamed or removed) raises `TransferFile.version`, with its step in
+  `TransferFile.upgrades` (the JSON of the previous version as the new one writes it) and a real
+  export of the new version in `test/features/transfer/exports/vN.json`, written with the key of
+  the tests. The files already there are never regenerated: `versions_test.dart` imports each one.
 - **A change of the tables is a migration**: bump `schemaVersion` in `lib/db/database.dart`, run
   `fvm dart run drift_dev make-migrations` (a snapshot per version in `drift_schemas/`,
   `lib/db/database.steps.dart` and the schema tests in `test/db/migrations/`) and add its

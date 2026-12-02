@@ -106,7 +106,8 @@ Two things are not in the file, so keep them outside Dumpling:
   Dumpling that wrote it.
 
 1. Download the newest file from the bucket (step 2 above) and `gunzip` it if it ends in `.gz`.
-2. Start Dumpling with the same `SECRETS_ENCRYPTION_KEY`.
+2. Start Dumpling with the same `SECRETS_ENCRYPTION_KEY`. It can be a newer version than the one
+   that wrote the file, not an older one.
 3. In **Workspaces**, **Import** the file.
 
 On an empty Dumpling that is all: the workspace is back with its sources, destinations, configs,

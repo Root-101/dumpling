@@ -42,7 +42,7 @@ Already defined, what comes next. Not started.
      is an empty JSON and `secrets_encrypted` an empty map, encrypted.
    - **In the same change:** the flow of a visual change (canvas first), the docs (`docs/console.md`,
      `docs/restore.md`, `README.md`, `DECISIONS.md`, changelogs) and the tests.
-2. [ ] **Imports that keep working between versions:** an export of any earlier version can be
+2. [x] **Imports that keep working between versions:** an export of any earlier version can be
    imported: the files that *Dumpling as a source* leaves in a bucket are restored by a newer
    version. Today nothing guarantees it: the tests export and import with the same code, so a field
    renamed passes them and fails the user who lost the server.

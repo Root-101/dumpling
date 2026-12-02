@@ -249,4 +249,18 @@ A workspace backs itself up with a source of type `dumpling`, to recover it when
 | No settings and no limit per workspace                     | There is nothing to connect to; two of them to two buckets is a valid setup                                                              |
 | Its test always connects, with the version of Dumpling     | The form, the detail and each run keep the same steps as a database; the version is `dumplingVersion`, kept equal to `pubspec.yaml` by a test |
 | Readable in the bucket until dumps are encrypted           | Hosts, users, bucket names and run logs; the credentials stay encrypted. Accepted, and said in the form, `SECURITY.md` and `restore.md`  |
-| The version of the file is not raised lightly              | The import asks for the same `version`: a new one would leave the files already in buckets unreadable, so when it has to change the import also reads the older ones (ROADMAP) |
+| The version of the file is not raised lightly              | A new field is optional or has a default and `version` stays; it goes up only for what an older import can't read, and then the import still reads the older ones (§21) |
+
+## 21. Imports between versions
+
+The files a Dumpling source leaves in a bucket are restored by a newer Dumpling: the import reads
+an export of any earlier version of the file.
+
+| Decision                                                        | Why                                                                                                                                        |
+|-----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| A pure function per version, JSON in and JSON out (`TransferFile.upgrades`) | It converts the file of version N into the one N+1 writes, before `ImportRequest.fromJson`: the models only know the current format |
+| They chain                                                      | A file of version 1 goes straight into a Dumpling of version 4, through each step: no step knows more than the next version               |
+| Apart from the migrations of the SQLite file                    | One is a file of the user in a bucket, the other the database of a running server: they change at different times and for different reasons |
+| A real export of each version in `test/features/transfer/exports/` | The tests exported and imported with the same code, so a field renamed passed them. The file is written by the released code of that version and never regenerated: a break fails in CI |
+| A version without its file, or its step, fails the tests        | Raising `version` can't be forgotten half way                                                                                              |
+| A file of a newer version is refused, saying to update          | An older Dumpling can't know what a newer one wrote; guessing would import a workspace with pieces missing                                 |

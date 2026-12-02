@@ -9,20 +9,25 @@ class ImportRequest implements Validatable {
 
   ImportRequest({this.format, this.version, required this.workspaces});
 
-  factory ImportRequest.fromJson(Map<String, dynamic> json) => ImportRequest(
-    format: json.field<String?>('format'),
-    version: json.field<int?>('version'),
-    workspaces: [
-      for (final (i, w) in json.field<List<Object?>>('workspaces').indexed)
-        if (w is Map<String, dynamic>)
-          ImportedWorkspace.fromJson(w, path: '\$.workspaces[$i]')
-        else
-          throw DeserializationException(
-            'expected an object',
-            path: '\$.workspaces[$i]',
-          ),
-    ],
-  );
+  /// A file of an older version is read as this one writes it
+  /// ([TransferFile.upgrade]).
+  factory ImportRequest.fromJson(Map<String, dynamic> file) {
+    final json = TransferFile.upgrade(file);
+    return ImportRequest(
+      format: json.field<String?>('format'),
+      version: json.field<int?>('version'),
+      workspaces: [
+        for (final (i, w) in json.field<List<Object?>>('workspaces').indexed)
+          if (w is Map<String, dynamic>)
+            ImportedWorkspace.fromJson(w, path: '\$.workspaces[$i]')
+          else
+            throw DeserializationException(
+              'expected an object',
+              path: '\$.workspaces[$i]',
+            ),
+      ],
+    );
+  }
 
   @override
   ConstraintValidatorContext validate() {

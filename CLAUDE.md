@@ -81,6 +81,11 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
   `AppDatabase.migration`, with a test that migrates data. A published step is never edited: a
   mistake is fixed by a new step. A database of any version since 0.1.6 (schema 1) must open with
   the new one, keeping its data; the changelog says the database is migrated.
+- **A change of the export file keeps old files importable** (they are the backups of a Dumpling
+  source): a new field is optional or has a default. A rename, a new required field, another
+  structure of `settings` or an enum value renamed or removed raises `TransferFile.version`, with
+  its step in `TransferFile.upgrades` and a real export of the new version in
+  `service/test/features/transfer/exports/vN.json`. Those files are never regenerated.
 - **No user-visible text hardcoded**, in English and Spanish (`console/lib/i18n/*.i18n.yaml`,
   `service/lib/i18n/*.i18n.yaml`). Spanish says *origen* and *destino*, never *source* or
   *destination*.
