@@ -249,7 +249,7 @@ connections:
 
 sources:
   title: 'Orígenes'
-  description: 'Lo que respalda este workspace: bases de datos PostgreSQL.'
+  description: 'Lo que respalda este workspace: bases de datos PostgreSQL, y el propio workspace.'
   create: 'Nuevo origen'
   search: 'Buscar orígenes'
   columnName: 'Nombre'
@@ -326,6 +326,14 @@ sources:
   paused: 'En pausa'
   neverRun: 'Aún no se ejecuta'
   passwordStored: '•••••••• · guardada cifrada'
+  dumplingTool: 'este workspace'
+  thisDumpling: 'Este Dumpling'
+  dumplingConnectionTitle: 'Nada que conectar'
+  dumplingConnectionHelp: 'Este origen es el propio workspace: su backup es el mismo archivo que Exportar (el canvas, las credenciales cifradas tal como se guardan y las ejecuciones del último mes), escrito en un destino según su horario como cualquier otro backup.'
+  dumplingTestIdle: 'No hay servidor al que llegar: siempre conecta.'
+  dumplingOptionsHelp: 'Nada que elegir: el archivo es un .json que Importar, en Workspaces, restaura con la misma SECRETS_ENCRYPTION_KEY. Quien pueda leer el bucket lee sus hosts, usuarios y registros de ejecución; las contraseñas siguen cifradas.'
+  tested: '✓ Probada'
+  dumplingDescription: 'La exportación de este workspace, respaldada como una base de datos.'
 
 destinations:
   title: 'Destinos'

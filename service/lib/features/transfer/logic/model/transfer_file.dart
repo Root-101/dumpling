@@ -8,8 +8,33 @@ abstract final class TransferFile {
   static const String format = 'dumpling';
 
   /// Of the file, not of Dumpling: it changes only when an import can't read
-  /// what an older export wrote.
+  /// what an older export wrote (a rename, a new required field, another
+  /// structure of `settings`, an enum value renamed or removed), with its
+  /// step in [upgrades] and its file in `test/features/transfer/exports/`.
+  /// A new optional field is not one of those.
   static const int version = 1;
+
+  /// By the version it reads: the JSON of that version as the next one writes
+  /// it. A published step is never edited.
+  static const Map<int, Map<String, dynamic> Function(Map<String, dynamic>)>
+  upgrades = {};
+
+  /// [json] as this version writes it: the steps from its version on, one
+  /// after the other. What is not an export of an older version (another
+  /// format, a newer one) comes back as it is, for the import to refuse.
+  static Map<String, dynamic> upgrade(
+    Map<String, dynamic> json, {
+    int to = version,
+    Map<int, Map<String, dynamic> Function(Map<String, dynamic>)> steps =
+        upgrades,
+  }) {
+    final from = json['version'];
+    if (json['format'] != format || from is! int || from < 1) return json;
+    for (var v = from; v < to; v++) {
+      json = {...steps[v]!(json), 'version': v + 1};
+    }
+    return json;
+  }
 
   /// The runs it carries, newest back to this.
   static const Duration runsSince = Duration(days: 30);

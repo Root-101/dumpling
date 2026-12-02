@@ -215,7 +215,7 @@ class SourcesData {
       final text = [
         s.name,
         SourceTypeLook.labelOf(s.type),
-        s.postgres?.address ?? '',
+        SourceTypeLook.addressOf(s),
       ].join(' ').toLowerCase();
       return (type == null || s.type == type) &&
           (needle.isEmpty || text.contains(needle));

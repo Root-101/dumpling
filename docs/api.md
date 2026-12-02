@@ -168,6 +168,7 @@ GET /api/source-types
 ```json
 [
   {"type": "postgres", "enabled": true},
+  {"type": "dumpling", "enabled": true},
   {"type": "mysql", "enabled": false},
   {"type": "mariadb", "enabled": false},
   {"type": "mongodb", "enabled": false},
@@ -308,7 +309,7 @@ Without `workspace`, every workspace. The file an import reads back:
 `secrets` holds the credentials of each source and destination as they are stored: encrypted with
 `SECRETS_ENCRYPTION_KEY` and bound to the id of their row, never in clear. `runs` are the runs of
 the last 30 days that ended, with their log, oldest first. `version` is the version of the format,
-not of Dumpling.
+not of Dumpling: it goes up only when a newer Dumpling writes something an older import can't read.
 
 ### Import workspaces
 
@@ -320,12 +321,15 @@ Content-Type: application/json
 ```
 
 `201` with the workspaces created, as in [Create a workspace](#create-a-workspace). The body is an
-export as it came out. Each workspace is added, never merged: a name already taken gets the first
+export as it came out, of this `version` or any older one: an older file is converted before it is
+read, so the file a Dumpling left in a bucket is imported by a newer one. A file of a newer
+`version` is refused: update Dumpling to import it. Each workspace is added, never merged: a name already taken gets the first
 free `Name (2)`, `Name (3)`…, and its nodes and runs get new ids (the same file can be imported
 twice). Everything is checked before the first workspace is written, and a failure deletes the
 ones already added: all or none.
 
-A `422` names what failed: `format` or `version` when it isn't an export this Dumpling reads,
+A `422` names what failed: `format` when it isn't an export, `version` when it is one of a newer
+Dumpling,
 `workspaces[0].secrets.src_…` when a credential doesn't decrypt (another `SECRETS_ENCRYPTION_KEY`),
 or a field under `workspaces[0].canvas` as in [Save the canvas](#save-the-canvas). The configs come
 back enabled or disabled as they were, and their schedules start.
@@ -333,7 +337,8 @@ back enabled or disabled as they were, and their schedules start.
 ## Sources
 
 The databases to back up. The `password` is write-only: it is stored encrypted and **never
-returned**, neither here nor in the canvas. Today the only type is `postgres`.
+returned**, neither here nor in the canvas. The types are `postgres` and `dumpling`
+([the workspace itself](#a-dumpling-source)).
 
 ### List sources
 
@@ -367,6 +372,28 @@ They come in the order set by hand ([Reorder sources](#reorder-sources)), a new 
 `last_check` is the last check of its connection: a [test of the saved source](#test-a-saved-source)
 or the one each run makes before dumping, `null` until the first one. `dump_format` is `custom` (`pg_dump -Fc`, for `pg_restore`) or `plain` (SQL); `ssl_mode` is
 `require` (the default: TLS without checking the certificate) or `disable`.
+
+### A Dumpling source
+
+A source of type `dumpling` backs up the workspace it is in: its dump is the file of
+[Export workspaces](#export-workspaces) for that workspace (the canvas, the credentials encrypted as
+they are stored and the runs of the last month), so it goes through a config like any database, to
+a destination, on a schedule. [Import workspaces](#import-workspaces) restores it
+([`restore.md`](restore.md#restoring-a-workspace)).
+
+```http
+POST /api/workspaces/e2e/sources
+```
+
+```json
+{"name": "this-dumpling", "type": "dumpling", "settings": {}}
+```
+
+It has no settings and no secrets (`settings` is `{}`), and a workspace can have several. Its test
+always answers `connected`, with the version of Dumpling as `server_version` and no `tool_version`.
+The file it writes is indented, as the console downloads an export, and ends in `.json` (`.json.gz`
+with gzip); `{db}` in the object key is the slug of the workspace. The file includes the source itself and its configs, so a workspace imported from
+it keeps backing itself up.
 
 ### Get a source
 

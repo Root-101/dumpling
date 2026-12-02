@@ -8,6 +8,7 @@ abstract class SourceSettings implements Validatable {
   static SourceSettings? fromJson(SourceType type, Map<String, dynamic> json) =>
       switch (type) {
         SourceType.postgres => PostgresSettings.fromJson(json),
+        SourceType.dumpling => DumplingSettings(),
         _ => null,
       };
 

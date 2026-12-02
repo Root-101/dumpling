@@ -91,6 +91,7 @@ void main() {
       };
       expect(types, {
         'postgres': true,
+        'dumpling': true,
         'mysql': false,
         'mariadb': false,
         'mongodb': false,
@@ -542,6 +543,7 @@ void main() {
     Stream<List<int>> dump() => PostgresSourceDriver().dump(
       PostgresSettings(host: 'db', database: 'orders', username: 'backup'),
       {},
+      'production',
     );
 
     test('Should keep only the end of what pg_dump writes to stderr', () async {

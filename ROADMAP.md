@@ -8,7 +8,7 @@ released: what each version brought is in the [changelog](CHANGELOG.md).
 
 Already defined, what comes next. Not started.
 
-1. [ ] **Dumpling as a source of each workspace:** a source type whose dump is the export of its
+1. [x] **Dumpling as a source of each workspace:** a source type whose dump is the export of its
    own workspace, so it goes through the same backups as any database (schedule, compression,
    destination, run log) and the file lands in a bucket on its own.
 
@@ -42,7 +42,7 @@ Already defined, what comes next. Not started.
      is an empty JSON and `secrets_encrypted` an empty map, encrypted.
    - **In the same change:** the flow of a visual change (canvas first), the docs (`docs/console.md`,
      `docs/restore.md`, `README.md`, `DECISIONS.md`, changelogs) and the tests.
-2. [ ] **Imports that keep working between versions:** an export of any earlier version can be
+2. [x] **Imports that keep working between versions:** an export of any earlier version can be
    imported: the files that *Dumpling as a source* leaves in a bucket are restored by a newer
    version. Today nothing guarantees it: the tests export and import with the same code, so a field
    renamed passes them and fails the user who lost the server.

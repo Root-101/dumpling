@@ -674,9 +674,9 @@ class AppTexts$sources$en {
   /// en: 'Sources'
   String get title => 'Sources';
 
-  /// en: 'What this workspace backs up: PostgreSQL databases.'
+  /// en: 'What this workspace backs up: PostgreSQL databases, and the workspace itself.'
   String get description =>
-      'What this workspace backs up: PostgreSQL databases.';
+      'What this workspace backs up: PostgreSQL databases, and the workspace itself.';
 
   /// en: 'New source'
   String get create => 'New source';
@@ -913,6 +913,34 @@ class AppTexts$sources$en {
 
   /// en: '•••••••• · stored encrypted'
   String get passwordStored => '•••••••• · stored encrypted';
+
+  /// en: 'this workspace'
+  String get dumplingTool => 'this workspace';
+
+  /// en: 'This Dumpling'
+  String get thisDumpling => 'This Dumpling';
+
+  /// en: 'Nothing to connect'
+  String get dumplingConnectionTitle => 'Nothing to connect';
+
+  /// en: 'This source is the workspace itself: its backup is the same file as Export (the canvas, the credentials encrypted as they are stored and the runs of the last month), written to a destination on its schedule like any other backup.'
+  String get dumplingConnectionHelp =>
+      'This source is the workspace itself: its backup is the same file as Export (the canvas, the credentials encrypted as they are stored and the runs of the last month), written to a destination on its schedule like any other backup.';
+
+  /// en: 'There is no server to reach: it always connects.'
+  String get dumplingTestIdle =>
+      'There is no server to reach: it always connects.';
+
+  /// en: 'Nothing to choose: the file is a .json that Import, in Workspaces, restores with the same SECRETS_ENCRYPTION_KEY. Anyone who can read the bucket reads its hosts, users and run logs; the passwords stay encrypted.'
+  String get dumplingOptionsHelp =>
+      'Nothing to choose: the file is a .json that Import, in Workspaces, restores with the same SECRETS_ENCRYPTION_KEY. Anyone who can read the bucket reads its hosts, users and run logs; the passwords stay encrypted.';
+
+  /// en: '✓ Tested'
+  String get tested => '✓ Tested';
+
+  /// en: 'The export of this workspace, backed up like a database.'
+  String get dumplingDescription =>
+      'The export of this workspace, backed up like a database.';
 }
 
 // Path: destinations
@@ -3140,8 +3168,7 @@ extension on AppTexts {
           'connections.connection' => 'Connection',
           'connections.editConnection' => 'Edit connection',
           'sources.title' => 'Sources',
-          'sources.description' =>
-            'What this workspace backs up: PostgreSQL databases.',
+          'sources.description' => 'What this workspace backs up: PostgreSQL databases, and the workspace itself.',
           'sources.create' => 'New source',
           'sources.search' => 'Search sources',
           'sources.columnName' => 'Name',
@@ -3241,6 +3268,16 @@ extension on AppTexts {
           'sources.paused' => 'Paused',
           'sources.neverRun' => 'Not run yet',
           'sources.passwordStored' => '•••••••• · stored encrypted',
+          'sources.dumplingTool' => 'this workspace',
+          'sources.thisDumpling' => 'This Dumpling',
+          'sources.dumplingConnectionTitle' => 'Nothing to connect',
+          'sources.dumplingConnectionHelp' => 'This source is the workspace itself: its backup is the same file as Export (the canvas, the credentials encrypted as they are stored and the runs of the last month), written to a destination on its schedule like any other backup.',
+          'sources.dumplingTestIdle' =>
+            'There is no server to reach: it always connects.',
+          'sources.dumplingOptionsHelp' => 'Nothing to choose: the file is a .json that Import, in Workspaces, restores with the same SECRETS_ENCRYPTION_KEY. Anyone who can read the bucket reads its hosts, users and run logs; the passwords stay encrypted.',
+          'sources.tested' => '✓ Tested',
+          'sources.dumplingDescription' =>
+            'The export of this workspace, backed up like a database.',
           'destinations.title' => 'Destinations',
           'destinations.description' =>
             'Where this workspace writes backups: S3 buckets.',
@@ -3560,6 +3597,9 @@ extension on AppTexts {
           'canvas.columns.destinations' => 'Destinations',
           'canvas.folder' => 'Folder',
           'canvas.testRun.button' => 'Test run',
+          _ => null,
+        } ??
+        switch (path) {
           'canvas.testRun.help' => 'Checks that every complete flow could run, without backing anything up: each source connects and pg_dump can dump it, each destination takes a write in its folders.',
           'canvas.testRun.ok' => ({
             required int n,
@@ -3579,9 +3619,6 @@ extension on AppTexts {
             required String error,
           }) => 'Backup ${name} failed: ${error}',
           'canvas.guide.title' => 'Your first backup',
-          _ => null,
-        } ??
-        switch (path) {
           'canvas.guide.source' => 'Add a source',
           'canvas.guide.sourceHelp' => 'The database to back up.',
           'canvas.guide.destination' => 'Add a destination',

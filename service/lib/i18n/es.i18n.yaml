@@ -21,7 +21,7 @@ errors:
     notFound: 'La ejecución "{id}" no existe en este workspace.'
   transfer:
     notAnExport: 'No es un fichero exportado por Dumpling'
-    version: 'Este fichero es de otra versión del formato de exportación: este Dumpling lee la versión {version}'
+    version: 'Este fichero es de un Dumpling más nuevo: este lee el formato de exportación hasta la versión {version}. Actualiza Dumpling para importarlo'
     secrets: 'Las credenciales de este fichero no se descifran con esta SECRETS_ENCRYPTION_KEY: impórtalo en un Dumpling con la misma clave que el que lo exportó'
   validations:
     cron: 'No es una expresión cron válida (minuto hora día mes día-de-la-semana)'

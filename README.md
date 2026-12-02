@@ -17,7 +17,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
   schedules and the backups, keeps its data in SQLite and serves the API and the console.
 - **`console/`**: the web console, in Flutter Web. The service serves it: one image, one port.
 
-> **Status: `0.1.8`.** It backs up and is tested end to end (a real backup
+> **Status: `0.1.9`.** It backs up and is tested end to end (a real backup
 > restored and compared), but it hasn't had long-running production use yet.
 
 ![The pipeline editor of the console](docs/design/screens/09-canvas.png)
@@ -67,7 +67,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 |                                                                   |                                                                      |
 |-------------------------------------------------------------------|----------------------------------------------------------------------|
 | ![Backups and their health](docs/design/screens/12-backups.png)   | ![A source, created in steps](docs/design/screens/18-new-source.png) |
-| ![A config and its object key](docs/design/screens/10-config.png) | ![A run and its log](docs/design/screens/30-run-failed.png)          |
+| ![A config and its object key](docs/design/screens/10-config.png) | ![A run and its log](docs/design/screens/31-run-failed.png)          |
 
 Every screen, its URL and what it calls: [`docs/console.md`](docs/console.md). The whole design, as
 a PDF and images: [`docs/design/`](docs/design/README.md).
@@ -90,6 +90,7 @@ Each one is a driver behind the same contract, so adding one doesn't change the 
 | Database   | Supported |
 |------------|:---------:|
 | PostgreSQL |     ✅     |
+| Dumpling   |     ✅     |
 | MySQL      |           |
 | MariaDB    |           |
 | MongoDB    |           |
@@ -140,7 +141,7 @@ PostgreSQL without TLS, like the one of a plain `postgres` container, needs it o
 ```bash
 docker run -p 8080:8080 -v dumpling-data:/data \
   -e DUMPLING_ADMIN_USER=… -e DUMPLING_ADMIN_PASSWORD=… \
-  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.1.8
+  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.1.9
 ```
 
 ### Building the image
@@ -149,7 +150,7 @@ From the root of the repo. `PG_VERSION` chooses another `pg_dump`; tagged with t
 compose, `docker compose up -d` runs this one:
 
 ```bash
-docker build -t ghcr.io/root-101/dumpling:0.1.8 --build-arg PG_VERSION=18 .
+docker build -t ghcr.io/root-101/dumpling:0.1.9 --build-arg PG_VERSION=18 .
 ```
 
 ### Locally
@@ -202,6 +203,11 @@ Workspaces, since 0.1.2), delete `dumpling.sqlite`, upgrade, and import the file
 A backup is one file in your bucket: `pg_restore` (custom format) or `psql` (plain SQL) restores it.
 The Run log shows where each run wrote; [`docs/restore.md`](docs/restore.md) has the steps, tested
 against real backups.
+
+Dumpling backs itself up too: a source of type **Dumpling** writes the export of its workspace to a
+bucket like any other backup, and **Import** brings the workspace back if the server is lost
+([Restoring a workspace](docs/restore.md#restoring-a-workspace)). Keep `SECRETS_ENCRYPTION_KEY` and
+the credentials of that bucket outside Dumpling.
 
 ## Documentation
 

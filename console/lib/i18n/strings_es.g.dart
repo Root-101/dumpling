@@ -539,7 +539,7 @@ class AppTexts$sources$es implements AppTexts$sources$en {
   String get title => 'Orígenes';
   @override
   String get description =>
-      'Lo que respalda este workspace: bases de datos PostgreSQL.';
+      'Lo que respalda este workspace: bases de datos PostgreSQL, y el propio workspace.';
   @override
   String get create => 'Nuevo origen';
   @override
@@ -705,6 +705,26 @@ class AppTexts$sources$es implements AppTexts$sources$en {
   String get neverRun => 'Aún no se ejecuta';
   @override
   String get passwordStored => '•••••••• · guardada cifrada';
+  @override
+  String get dumplingTool => 'este workspace';
+  @override
+  String get thisDumpling => 'Este Dumpling';
+  @override
+  String get dumplingConnectionTitle => 'Nada que conectar';
+  @override
+  String get dumplingConnectionHelp =>
+      'Este origen es el propio workspace: su backup es el mismo archivo que Exportar (el canvas, las credenciales cifradas tal como se guardan y las ejecuciones del último mes), escrito en un destino según su horario como cualquier otro backup.';
+  @override
+  String get dumplingTestIdle =>
+      'No hay servidor al que llegar: siempre conecta.';
+  @override
+  String get dumplingOptionsHelp =>
+      'Nada que elegir: el archivo es un .json que Importar, en Workspaces, restaura con la misma SECRETS_ENCRYPTION_KEY. Quien pueda leer el bucket lee sus hosts, usuarios y registros de ejecución; las contraseñas siguen cifradas.';
+  @override
+  String get tested => '✓ Probada';
+  @override
+  String get dumplingDescription =>
+      'La exportación de este workspace, respaldada como una base de datos.';
 }
 
 // Path: destinations
@@ -2474,8 +2494,7 @@ extension on AppTextsEs {
           'connections.connection' => 'Conexión',
           'connections.editConnection' => 'Editar conexión',
           'sources.title' => 'Orígenes',
-          'sources.description' =>
-            'Lo que respalda este workspace: bases de datos PostgreSQL.',
+          'sources.description' => 'Lo que respalda este workspace: bases de datos PostgreSQL, y el propio workspace.',
           'sources.create' => 'Nuevo origen',
           'sources.search' => 'Buscar orígenes',
           'sources.columnName' => 'Nombre',
@@ -2577,6 +2596,15 @@ extension on AppTextsEs {
           'sources.paused' => 'En pausa',
           'sources.neverRun' => 'Aún no se ejecuta',
           'sources.passwordStored' => '•••••••• · guardada cifrada',
+          'sources.dumplingTool' => 'este workspace',
+          'sources.thisDumpling' => 'Este Dumpling',
+          'sources.dumplingConnectionTitle' => 'Nada que conectar',
+          'sources.dumplingConnectionHelp' => 'Este origen es el propio workspace: su backup es el mismo archivo que Exportar (el canvas, las credenciales cifradas tal como se guardan y las ejecuciones del último mes), escrito en un destino según su horario como cualquier otro backup.',
+          'sources.dumplingTestIdle' =>
+            'No hay servidor al que llegar: siempre conecta.',
+          'sources.dumplingOptionsHelp' => 'Nada que elegir: el archivo es un .json que Importar, en Workspaces, restaura con la misma SECRETS_ENCRYPTION_KEY. Quien pueda leer el bucket lee sus hosts, usuarios y registros de ejecución; las contraseñas siguen cifradas.',
+          'sources.tested' => '✓ Probada',
+          'sources.dumplingDescription' => 'La exportación de este workspace, respaldada como una base de datos.',
           'destinations.title' => 'Destinos',
           'destinations.description' =>
             'Donde este workspace escribe los backups: buckets S3.',
@@ -2901,6 +2929,9 @@ extension on AppTextsEs {
           'canvas.columns.destinations' => 'Destinos',
           'canvas.folder' => 'Carpeta',
           'canvas.testRun.button' => 'Probar',
+          _ => null,
+        } ??
+        switch (path) {
           'canvas.testRun.help' => 'Comprueba que cada flujo completo podría ejecutarse, sin hacer backups: cada origen conecta y pg_dump puede respaldarlo, cada destino acepta escrituras en sus carpetas.',
           'canvas.testRun.ok' => ({
             required int n,
@@ -2920,9 +2951,6 @@ extension on AppTextsEs {
             required String error,
           }) => 'Backup ${name} falló: ${error}',
           'canvas.guide.title' => 'Tu primer backup',
-          _ => null,
-        } ??
-        switch (path) {
           'canvas.guide.source' => 'Agrega un origen',
           'canvas.guide.sourceHelp' => 'La base de datos a respaldar.',
           'canvas.guide.destination' => 'Agrega un destino',

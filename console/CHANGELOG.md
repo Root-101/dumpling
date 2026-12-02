@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9
+
+- Sources: the type *Dumpling* backs up the workspace itself. Its form has nothing to fill in (the
+  test runs by itself and always connects), and the lists, the detail and the canvas show *This
+  Dumpling* as its host and the version of Dumpling as its server's.
+
 ## 0.1.8
 
 - When the service can't be reached, the errors say *Can't reach the Dumpling service at …*

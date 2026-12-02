@@ -205,6 +205,58 @@ void main() {
     });
   });
 
+  group('A Dumpling source', () {
+    test('Sends no settings: there is nothing to connect to', () {
+      expect(
+        const SourceFormModel(
+          name: 'this-dumpling',
+          type: SourceTypes.dumpling,
+        ).toRequest().settings,
+        isEmpty,
+      );
+    });
+
+    test('Shows This Dumpling as its host and its whole version', () {
+      const dumpling = SourceModel(
+        id: 'src_1',
+        name: 'this-dumpling',
+        type: SourceTypes.dumpling,
+      );
+      final check = ConnectionCheckModel(
+        status: CheckStatus.connected,
+        serverVersion: '0.1.8',
+        checkedAt: DateTime.utc(2026, 12, 2),
+      );
+      expect(SourceTypeLook.addressOf(dumpling), 'This Dumpling');
+      expect(
+        SourceTypeLook.versionOf(SourceTypes.dumpling, check),
+        'Dumpling 0.1.8',
+      );
+      expect(
+        SourceTypeLook.connectedSub(SourceTypes.dumpling, check, user: ''),
+        'Dumpling 0.1.8',
+      );
+      // a database shows its major, and who it signed in as
+      expect(
+        SourceTypeLook.versionOf(SourceTypes.postgres, check),
+        'PostgreSQL 0',
+      );
+      expect(
+        SourceTypeLook.connectedSub(SourceTypes.postgres, check, user: 'u'),
+        'Connected as u · PostgreSQL 0.1.8',
+      );
+      expect(
+        const SourceNode(
+          id: 'src_1',
+          name: 'this-dumpling',
+          type: SourceTypes.dumpling,
+          settings: {},
+        ).detail,
+        'This Dumpling',
+      );
+    });
+  });
+
   group('SourcesCubit.reorder', () {
     List<String> ids(SourcesCubit cubit) => [
       for (final s in cubit.state.data.sources) s.id,

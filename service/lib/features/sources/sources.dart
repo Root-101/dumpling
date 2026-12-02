@@ -1,9 +1,11 @@
 export 'logic/model/connection_check.dart';
+export 'logic/model/dumpling_settings.dart';
 export 'logic/model/postgres_settings.dart';
 export 'logic/model/source_model.dart';
 export 'logic/model/source_request.dart';
 export 'logic/model/source_settings.dart';
 export 'logic/model/source_type.dart';
+export 'logic/driver/dumpling_source_driver.dart';
 export 'logic/driver/pg_dump.dart';
 export 'logic/driver/postgres_source_driver.dart';
 export 'logic/driver/source_driver.dart';
