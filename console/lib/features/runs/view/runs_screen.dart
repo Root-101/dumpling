@@ -656,19 +656,32 @@ class _RunRow extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: TextButton(
+                // under the pointer only bold: no background, the same color
+                style: ButtonStyle(
+                  overlayColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  foregroundColor: WidgetStatePropertyAll(
+                    colors.primary.primaryFaded,
+                  ),
+                  textStyle: WidgetStateProperty.resolveWith(
+                    (states) => app.styles.m.copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: colors.primary.primaryFaded,
+                      fontWeight:
+                          states.contains(WidgetState.hovered) ||
+                              states.contains(WidgetState.focused)
+                          ? FontWeight.w700
+                          : null,
+                    ),
+                  ),
+                ),
                 onPressed: () => RunsScreen.navigator.open(
                   workspace: workspace,
                   id: run.id,
                   query: filters,
                 ),
-                child: Text(
-                  t.viewRun,
-                  style: app.styles.m.copyWith(
-                    color: colors.primary.primaryFaded,
-                    decoration: TextDecoration.underline,
-                    decorationColor: colors.primary.primaryFaded,
-                  ),
-                ),
+                child: Text(t.viewRun),
               ),
             ),
           ),
