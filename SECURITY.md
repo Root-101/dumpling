@@ -11,7 +11,7 @@ unless you'd rather not.
 
 ## Supported versions
 
-Only the latest release gets security fixes (today `0.1.9`).
+Only the latest release gets security fixes (today `0.2.0`).
 
 ## Security model
 

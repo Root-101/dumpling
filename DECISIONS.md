@@ -236,7 +236,7 @@ Before, the file was created again and the data crossed with an export and an im
 | Decision                                                              | Why                                                                                                                                         |
 |-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | Migrations with Drift's `make-migrations` (`stepByStep`, a snapshot per version), as in feather-io | Each step sees the schema of its own version, so old steps keep compiling, and the generated tests migrate every old version and compare the result with a new database |
-| Schema 1 is the one of 0.1.6 to 0.1.9                                 | The versions before changed the tables without a version number: their file can't be told apart, so they still export and import            |
+| Schema 1 is the one of 0.1.6 to 0.2.0                                 | The versions before changed the tables without a version number: their file can't be told apart, so they still export and import            |
 | A published step is never edited                                      | A database that already ran it wouldn't run it again: a mistake is fixed by a new step                                                      |
 | No way back                                                           | An older version can't open a migrated file: the README says to copy `/data` before upgrading                                               |
 
