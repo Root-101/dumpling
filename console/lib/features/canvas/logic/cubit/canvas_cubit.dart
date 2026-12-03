@@ -17,16 +17,62 @@ class CanvasCubit extends Cubit<CanvasState>
   final SourcesRepo sources;
   final DestinationsRepo destinations;
 
-  /// How often a run started here is asked how it goes
-  final Duration pollEvery;
-
   CanvasCubit({
     required this.auth,
     required this.repo,
     required this.sources,
     required this.destinations,
-    this.pollEvery = const Duration(seconds: 2),
-  }) : super(const CanvasInitialState());
+  }) : super(const CanvasInitialState()) {
+    onBus<LiveRunsChangedState>(_live);
+    // nothing says how a run in progress goes, or what ended was missed: the
+    // service is asked (a reload would drop the edits)
+    onBus<LiveRunsDownState>((_) => _askRunning());
+    onBus<LiveRunsConnectedState>((live) {
+      if (live.again) _askRunning();
+    });
+  }
+
+  /// A run of the workspace followed changed, whoever started it: its node
+  /// shows it
+  Future<void> _live(LiveRunsChangedState live) async {
+    final id = live.run.configId;
+    if (id == null || live.workspace != _data.workspace) return;
+    await _process;
+    if (isClosed || live.workspace != _data.workspace) return;
+    _followed(id, LastRun.of(live.run));
+  }
+
+  /// The runs in progress, asked one by one
+  Future<void> _askRunning() async {
+    final workspace = _data.workspace;
+    if (workspace == null) return;
+    final running = [
+      for (final c in _data.configs)
+        if (c.lastRun case final run? when run.running) (c.id, run.id),
+    ];
+    for (final (configId, runId) in running) {
+      try {
+        final run = await repo.run(
+          workspace: workspace,
+          id: runId,
+          token: _token,
+        );
+        await _process;
+        if (isClosed || _data.workspace != workspace) return;
+        _followed(configId, run);
+      } on Exception {
+        // the next try asks again
+      }
+    }
+  }
+
+  /// [run] is how the last run of [configId] goes, or ended
+  void _followed(String configId, LastRun run) {
+    final config = _data.config(configId);
+    if (config == null) return;
+    _setRun(config.name, configId, run);
+    if (!run.running) emit(CanvasRanNowOkState(config.name, run, data: _data));
+  }
 
   /// The service gives no refresh token: the one of the session, or none
   String? get _token => auth.auth?.accessToken;
@@ -188,30 +234,24 @@ class CanvasCubit extends Cubit<CanvasState>
     emit(CanvasTestedOkState(checks, data: _data));
   }
 
-  /// Runs the saved [configId] for real, whether it is enabled or not, and
-  /// follows it: its node shows it running until the service says how it
-  /// ended. A run uses the config as it is saved, not the edits on the canvas
+  /// Runs the saved [configId] for real, whether it is enabled or not: its
+  /// node shows it running, and how it goes and ends comes live ([_live]). A
+  /// run uses the config as it is saved, not the edits on the canvas
   Future<void> runNow(String configId) async {
     final workspace = _data.workspace;
     final config = _data.config(configId);
     if (workspace == null || config == null) return;
     try {
-      var run = await repo.runNow(
+      final run = await repo.runNow(
         workspace: workspace,
         configId: configId,
         token: _token,
       );
-      while (true) {
-        await _process;
-        if (isClosed || _data.workspace != workspace) return;
-        _setRun(config.name, configId, run);
-        if (!run.running) break;
-        await Future.delayed(pollEvery);
-        run = await repo.run(workspace: workspace, id: run.id, token: _token);
-      }
       await _process;
       if (isClosed || _data.workspace != workspace) return;
-      emit(CanvasRanNowOkState(config.name, run, data: _data));
+      // what came live first knows more than this answer
+      if (_data.config(configId)?.lastRun?.id == run.id) return;
+      _setRun(config.name, configId, run);
     } on Exception catch (e) {
       await _process;
       if (isClosed || _data.workspace != workspace) return;
@@ -275,17 +315,30 @@ class CanvasCubit extends Cubit<CanvasState>
   void select(String? configId) =>
       _edit(_data.copyWith(selectedId: () => configId));
 
-  /// A click (no drag) on a node selects its config, or the first config
-  /// that uses the source / destination
-  void tapNode(NodeKind kind, String id) {
-    final match = _data.configs.where(
-      (c) => switch (kind) {
-        NodeKind.config => c.id == id,
-        NodeKind.source => c.sourceId == id,
-        NodeKind.destination => c.destinationId == id,
-      },
+  /// A click (no drag) on a node. A config is selected. A source, or the
+  /// [folder] of a destination, selects its config when it has one, and with
+  /// several only lights them: none is picked by guess. The header of a
+  /// destination ([folder] null) lights all that write to it
+  void tapNode(NodeKind kind, String id, {DropTarget? folder}) {
+    final match = [
+      for (final c in _data.configs)
+        if (switch (kind) {
+          NodeKind.config => c.id == id,
+          NodeKind.source => c.sourceId == id,
+          NodeKind.destination =>
+            c.destinationId == id &&
+                (folder == null || c.folderId == folder.folderId),
+        })
+          c.id,
+    ];
+    final one =
+        match.length == 1 && (kind != NodeKind.destination || folder != null);
+    _edit(
+      _data.copyWith(
+        selectedId: () => one ? match.first : null,
+        lit: one ? const {} : match.toSet(),
+      ),
     );
-    if (match.isNotEmpty) select(match.first.id);
   }
 
   /// A wire dropped from a source creates a config halfway. Its schedule,
@@ -492,7 +545,7 @@ class CanvasCubit extends Cubit<CanvasState>
   /// What a run now would write, with the placeholders of the key filled
   /// like the engine does (UTC)
   static String resolveKey(String key, String db) {
-    final now = DateTime.now().toUtc();
+    final now = app.clock.now().toUtc();
     String two(int n) => n.toString().padLeft(2, '0');
     return key
         .replaceAll('{yyyy}', '${now.year}')

@@ -112,6 +112,19 @@ class CanvasGeometry {
     return null;
   }
 
+  /// The folder of [d] under [p]: its root when it has none; null on its
+  /// header or under its folders
+  static DropTarget? folderAt(DestinationNode d, Offset p) {
+    if (d.folders.isEmpty) return DropTarget(d.id, null);
+    final row =
+        ((p.dy - (d.pos.dy + 1 + destinationHeader + destinationPadding)) /
+                folderRow)
+            .floor();
+    return row < 0 || row >= d.folders.length
+        ? null
+        : DropTarget(d.id, d.folders[row]);
+  }
+
   /// The config under [p] (a source wire dropped on it attaches the source)
   static BackupConfig? hitConfig(List<BackupConfig> configs, Offset p) {
     for (final c in configs.reversed) {

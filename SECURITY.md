@@ -11,7 +11,7 @@ unless you'd rather not.
 
 ## Supported versions
 
-Only the latest release gets security fixes (today `0.1.9`).
+Only the latest release gets security fixes (today `0.2.0`).
 
 ## Security model
 
@@ -40,6 +40,11 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
   dropped when it is used if stored anyway). A wrong key counts as
   a failed login of its IP (the same wait and lock). Keys don't expire: deleting one cuts it at its
   next request. They are not exported. The logs name the key of a run, never its secret.
+- The stream of the runs of a workspace (`GET /api/workspaces/{slug}/runs/events`) asks for the
+  same permission as reading a run (`run.get`) and gives a key limited to some configs only their
+  runs. It carries the log of each run, which never has a password. The token goes in the
+  `Authorization` header, never in the URL. Each open stream holds a connection: there is no
+  limit of streams per client yet (see the roadmap).
 - The admin's token gets every permission of the running version, whatever list it was signed
   with: a session open across an upgrade doesn't lose the routes it adds.
 

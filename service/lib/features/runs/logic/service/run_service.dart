@@ -122,6 +122,39 @@ class RunService {
     return controller.stream;
   }
 
+  /// Every run of [workspace] as it changes, until the client leaves: an
+  /// event `hello` with the time of the service, then an event `run` (see
+  /// [RunEvent]) with each run queued or running right now and on each change
+  /// of any (queued, started, a line of its log, the bytes of its dump,
+  /// ended). With [only], just the runs of those configs.
+  Future<Stream<ServerSentEvent>> workspaceEvents(
+    String workspace, {
+    Set<String>? only,
+  }) async {
+    await workspaces.get(workspace);
+    bool reached(RunEvent event) =>
+        event.run.workspaceSlug == workspace &&
+        (only == null || only.contains(event.run.configId));
+    ServerSentEvent sse(RunEvent event) =>
+        ServerSentEvent.json(event.toJson(), event: 'run');
+
+    late final StreamController<ServerSentEvent> controller;
+    StreamSubscription<RunEvent>? changes;
+    controller = StreamController<ServerSentEvent>(
+      onListen: () {
+        controller.add(
+          ServerSentEvent.json({'now': utcNow().toJsonDate()}, event: 'hello'),
+        );
+        engine.live.where(reached).map(sse).forEach(controller.add);
+        changes = engine.events
+            .where(reached)
+            .listen((event) => controller.add(sse(event)));
+      },
+      onCancel: () => changes?.cancel(),
+    );
+    return controller.stream;
+  }
+
   /// The run [id] of [workspace], when [only] (the configs of an API key)
   /// reaches it: a 404 otherwise, as one that doesn't exist.
   Future<RunTableData> _row(

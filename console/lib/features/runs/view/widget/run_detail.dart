@@ -251,6 +251,7 @@ class _Result extends StatelessWidget {
     final colors = app.colors;
     final color = RunStatusLabel.colorOf(run.status);
     final size = run.sizeBytes;
+    final running = run.status == RunStatus.running;
     final (String title, Widget body) = switch (run.status) {
       RunStatus.success => (
         t.resultSuccess,
@@ -278,8 +279,6 @@ class _Result extends StatelessWidget {
           ),
         ),
       ),
-      // shortcut: no live progress (the service only stores the bytes so far),
-      // a generic bar until the run updates come over a websocket (ROADMAP)
       RunStatus.queued => (
         RunStatusLabel.labelOf(run.status),
         Text(
@@ -288,25 +287,28 @@ class _Result extends StatelessWidget {
         ),
       ),
       RunStatus.running => (
-        size != null && size > 0
-            ? t.soFar(size: app.storageFormatter.formatSize(size))
-            : t.inProgress,
+        size == null || size <= 0
+            ? t.inProgress
+            : switch (run.percent) {
+                final percent? => t.soFarOf(
+                  percent: percent,
+                  size: app.storageFormatter.formatSize(size),
+                ),
+                null => t.soFar(size: app.storageFormatter.formatSize(size)),
+              },
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             4.gap(),
             ClipRRect(
               borderRadius: BorderRadius.circular(3),
+              // how far it is against the last backup; moving, without one
               child: LinearProgressIndicator(
+                value: run.progress,
                 minHeight: 6,
                 color: color,
                 backgroundColor: color.withValues(alpha: 0.16),
               ),
-            ),
-            8.gap(),
-            Text(
-              t.resultRunning,
-              style: app.styles.s.copyWith(color: colors.neutral.grey3),
             ),
           ],
         ),
@@ -322,21 +324,43 @@ class _Result extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox.square(
-            dimension: 18,
-            child: Center(child: RunStatusLabel.glyphOf(run.status, size: 14)),
-          ),
-          10.gap(),
+          // a run in progress has its bar instead, as wide as the box
+          if (!running) ...[
+            SizedBox.square(
+              dimension: 18,
+              child: Center(
+                child: RunStatusLabel.glyphOf(run.status, size: 14),
+              ),
+            ),
+            10.gap(),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  title,
-                  style: app.styles.m.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: app.styles.m.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                    if (running) ...[
+                      12.gap(),
+                      Text(
+                        t.resultRunning,
+                        style: app.styles.s.copyWith(
+                          color: colors.neutral.grey3,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 2.gap(),
                 body,
@@ -390,7 +414,15 @@ class _Meta extends StatelessWidget {
         ),
         item(
           t.columnDuration,
-          Text(RunsScreen.durationOf(run.duration), style: value),
+          Text(
+            RunsScreen.durationOf(
+              // so far, on the clock of the service: each event repaints it
+              run.status == RunStatus.running
+                  ? app.clock.now().difference(run.startedAt)
+                  : run.duration,
+            ),
+            style: value,
+          ),
         ),
         item(
           t.columnStartedBy,
@@ -608,11 +640,11 @@ class _Log extends StatelessWidget {
                   ),
                 )
               : log.isEmpty
-              // the service writes the log when the run ends
+              // not a line yet: queued, or just started
               ? Text(
                   run.status == RunStatus.running ||
                           run.status == RunStatus.queued
-                      ? t.logWhenDone
+                      ? t.logLive
                       : t.noLog,
                   style: app.styles.s.copyWith(color: colors.neutral.grey3),
                 )

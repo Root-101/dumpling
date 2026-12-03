@@ -204,7 +204,8 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
                         ? ErrorPage.of(state.exception, onRetry: cubit.reload)
                         : _buildSkeleton(state.data);
                   }
-                  return SingleChildScrollView(
+                  // the summary stays in place: only the rows scroll
+                  return Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: app.dimensions.padding.xxl,
                       vertical: app.dimensions.padding.xl,
@@ -221,7 +222,7 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
                         ],
                         _buildSummary(state.data),
                         SizedBox(height: app.dimensions.padding.l),
-                        _buildTable(state.data),
+                        Flexible(child: _buildTable(state.data)),
                       ],
                     ),
                   );
@@ -347,7 +348,7 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
   /// and plan the next one), the list again: its run and the new countdown
   void _reloadOnceDue(DateTime? at) {
     if (at == null || at == _reloadedFor) return;
-    if (DateTime.now().isBefore(at.add(const Duration(seconds: 3)))) return;
+    if (app.clock.now().isBefore(at.add(const Duration(seconds: 3)))) return;
     _reloadedFor = at;
     _reload();
   }
@@ -357,13 +358,13 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
   bool _updating(DateTime? at) =>
       at != null &&
       cubit.state is BackupsSearchingState &&
-      !DateTime.now().isBefore(at);
+      !app.clock.now().isBefore(at);
 
   /// Once [at] is due: `Updating in 3…`, `2…`, `1…` until the list reloads,
   /// and `Updating…` while it does; null before it is due (and after, if the
   /// reload still has it due: then `0 s`)
   String? _dueText(DateTime at) {
-    final late = DateTime.now().difference(at);
+    final late = app.clock.now().difference(at);
     if (late.isNegative) return null;
     if (_updating(at)) return app.intl.backups.updating;
     final left = 3 - late.inSeconds;
@@ -373,7 +374,7 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
   /// `30 d 5 h`, `11 h 45 min`, `3 min 10 s`, and under a minute only the seconds
   /// (`20 s`, `0 s` once it is due)
   static String _until(DateTime at) {
-    final d = at.difference(DateTime.now());
+    final d = at.difference(app.clock.now());
     if (d.inMinutes < 1) return '${d.inSeconds.clamp(0, 59)} s';
     return RunsScreen.durationOf(d);
   }
@@ -455,6 +456,7 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
     final t = app.intl.backups;
     final format = app.dateFormatter.time;
     return AppSimpleTable(
+      fill: true,
       minWidth: 1120,
       toolbar: Row(
         children: [
@@ -504,7 +506,7 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
           // the clock goes on between the loads of the screen
           : _EverySecond(
               builder: (_) {
-                final now = DateTime.now();
+                final now = app.clock.now();
                 return Text(
                   t.timesNote(
                     utc: format.format(now.toUtc()),
@@ -736,11 +738,18 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
                       : app.storageFormatter.formatSize(last.sizeBytes!),
                 RunStatus.failed => last.error ?? '',
                 RunStatus.queued => app.intl.canvas.runStatus.queued,
-                RunStatus.running => t.startedAgo(
-                  time: RunsScreen.durationOf(
-                    DateTime.now().difference(last.startedAt),
+                RunStatus.running => switch ((
+                  RunsScreen.durationOf(
+                    app.clock.now().difference(last.startedAt),
                   ),
-                ),
+                  last.percent,
+                )) {
+                  (final time, final percent?) => t.startedAgoOf(
+                    time: time,
+                    percent: percent,
+                  ),
+                  (final time, null) => t.startedAgo(time: time),
+                },
               },
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

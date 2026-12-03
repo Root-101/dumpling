@@ -450,7 +450,16 @@ class _CanvasEditorState extends State<CanvasEditor>
     final link = _link;
     if (drag != null && !drag.moved) {
       // a click selects a config; its edit is a button of its corner
-      _cubit.tapNode(drag.kind, drag.id);
+      final destination = drag.kind == NodeKind.destination
+          ? _cubit.state.data.destination(drag.id)
+          : null;
+      _cubit.tapNode(
+        drag.kind,
+        drag.id,
+        folder: destination == null
+            ? null
+            : CanvasGeometry.folderAt(destination, _toWorld(e.position)),
+      );
     }
     if (link != null) {
       final s = _cubit.state.data;
@@ -754,6 +763,7 @@ class _CanvasEditorState extends State<CanvasEditor>
   Widget _world(CanvasData s) {
     final colors = app.colors;
     final sel = s.selected;
+    final shown = s.shown;
     final link = _link;
     final target = link != null
         ? CanvasGeometry.hit(s.destinations, link.point)
@@ -782,7 +792,7 @@ class _CanvasEditorState extends State<CanvasEditor>
           Wire(
             ends.$1,
             ends.$2,
-            selected: sel?.id == c.id,
+            selected: shown.contains(c.id),
             picked: picked,
             orphan: CanvasData.configOrphan(c),
           ),
@@ -824,7 +834,9 @@ class _CanvasEditorState extends State<CanvasEditor>
             top: d.pos.dy,
             child: SourceNodeView(
               source: d,
-              selected: sel?.sourceId == d.id,
+              selected: s.configs.any(
+                (c) => c.sourceId == d.id && shown.contains(c.id),
+              ),
               used: s.configs.any((c) => c.sourceId == d.id),
               handlers: handlers,
             ),
@@ -839,7 +851,8 @@ class _CanvasEditorState extends State<CanvasEditor>
             top: c.pos.dy,
             child: ConfigNodeView(
               config: c,
-              selected: sel?.id == c.id,
+              selected: shown.contains(c.id),
+              actions: sel?.id == c.id,
               handlers: handlers,
               onEdit: () => _openConfig(c.id),
               onRun: _canRun(c) ? () => _cubit.runNow(c.id) : null,
@@ -856,9 +869,11 @@ class _CanvasEditorState extends State<CanvasEditor>
             top: d.pos.dy,
             child: DestinationNodeView(
               destination: d,
-              selectedFolder: sel?.destinationId == d.id
-                  ? (sel!.folderId ?? '')
-                  : null,
+              selectedFolders: {
+                for (final c in s.configs)
+                  if (c.destinationId == d.id && shown.contains(c.id))
+                    c.folderId ?? '',
+              },
               targetFolder: target?.destinationId == d.id
                   ? (target!.folderId ?? '')
                   : null,

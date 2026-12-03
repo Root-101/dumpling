@@ -50,6 +50,10 @@ then **Backups** and the **Pipeline editor**, **Sources** and **Destinations**, 
 with the number of failing backups, and the **API keys**. At its foot the **language** and **Sign out**. The notch in the
 middle of its edge expands it to show the names, and folds it again.
 
+A list longer than the screen (Backups, Sources, Destinations, the Run log, the API keys) scrolls
+only its rows: the summary, the search and filters, the column titles and the line under the table
+stay in place.
+
 **Behind it:** the failing count comes from the statistics of the workspace
 ([`GET /api/workspaces`](api.md#list-workspaces)).
 
@@ -118,6 +122,11 @@ its folders, and a config is created between them. Each config node shows its na
 its last run (with its result) and its next one, in UTC with the local time under them; each
 source and destination shows the logo of its type.
 
+A click on a config selects it: its flow lights up and its buttons (edit, run, delete) show over
+its corner. A click on a source, or on a folder of a destination, selects the config that uses it;
+when several do, they all light up and none is selected, so the next click picks one. The header
+of a destination lights every config that writes to it. A click on empty space clears it.
+
 Sources, destinations and configs made through the API come without a place: the ones a config
 uses land on the canvas (sources on the left, destinations on the right, each config between its
 ends), and saving keeps them there. The toolbar at the top left places on the canvas a source or a destination that isn't on it yet
@@ -181,7 +190,17 @@ Where a workspace opens. At the top, its health: how many backups are healthy, h
 paused, and when the next one runs, counting down second by second (only the seconds in its last
 minute). Once it is due it says *Updating in 3…, 2…, 1…* and the list reloads with its run and the
 next one: meanwhile the due rows show *Loading* as their status and *Updating…* as their next run,
-the rest reload without a sign. The countdown is the browser's clock against the service's next run.
+the rest reload without a sign. The countdown runs on the clock of the service, which the console
+takes from the stream below: a browser with the wrong time counts the same.
+
+The screen follows the runs of the workspace on its own, whoever starts them (the schedule, Run
+now, a pipeline through the API): the row shows the ring and *Started 15 min ago · ~58 %* while
+it runs, then its result and its next run, with a notice when it ends. The percentage is the
+bytes written against the size of the last backup of that config that succeeded, so it is an
+estimate (`~`): a config without one shows no percentage, nor a run that already wrote more than it. The run log, its
+dialog and the canvas follow the same stream; if it drops, the console opens it again and
+meanwhile asks for the runs in progress.
+
 Below, every config: its status as a square with its icon (✓ the last run succeeded, ✕ it failed,
 the ring while it runs, an hourglass while it waits its turn, a dot when it never ran or is paused;
 the word is its tooltip), its source with its type, the config with its id under it (selectable,
@@ -207,7 +226,9 @@ steps.
 **Behind it:** [`GET /api/workspaces/{slug}/configs`](api.md#list-configs) for the rows (each with
 its `last_run` and `next_run`), [`GET /api/workspaces/{slug}/runs?config={id}`](api.md#run-log)
 for the recent runs of one, [`GET /api/workspaces/{slug}/runs/{id}`](api.md#a-run-and-its-log) for a run, and
-[`POST /api/workspaces/{slug}/configs/{id}/run`](api.md#run-now) for Run now, and
+[`POST /api/workspaces/{slug}/configs/{id}/run`](api.md#run-now) for Run now,
+[`GET /api/workspaces/{slug}/runs/events`](api.md#follow-every-run-of-a-workspace) for the runs as
+they happen (one connection per tab, open while a workspace is) and
 [`PUT /api/workspaces/{slug}/configs/order`](api.md#reorder-sources) when a row is dragged.
 
 ## Sources
@@ -370,13 +391,18 @@ once the run ended *Retry now* (failed) or *Run again* (succeeded) starts its co
 |                                                      |                                                          |
 |------------------------------------------------------|----------------------------------------------------------|
 | ![A run in progress](design/screens/32-run-running.png) | ![A run that succeeded](design/screens/33-run-succeeded.png) |
-| **In progress**: the step it is on and the bytes uploaded so far | **Succeeded**: where the file went, to restore it |
+| **In progress**: the step it is on, the bytes so far, the estimated percentage and the log as it is written | **Succeeded**: where the file went, to restore it |
+
+A run in progress updates on its own, in the list (*In progress · ~58 % · 612.40 MB so far*) and
+in its dialog: the bar fills with the percentage (it only moves, without a previous backup to
+compare with or once past its size), the duration counts and the log grows line by line. A run started elsewhere appears at the top by itself.
 
 To restore a backup, see [`restore.md`](restore.md).
 
 **Behind it:** [`GET /api/workspaces/{slug}/runs`](api.md#run-log) for the log (the 200 newest,
-without their log lines) and [`GET /api/workspaces/{slug}/runs/{id}`](api.md#a-run-and-its-log) for a run, with
-its log.
+without their log lines), [`GET /api/workspaces/{slug}/runs/{id}`](api.md#a-run-and-its-log) for a run, with
+its log, and [`GET /api/workspaces/{slug}/runs/events`](api.md#follow-every-run-of-a-workspace) for
+the runs in progress.
 
 ## API keys
 

@@ -266,6 +266,36 @@ void main() {
     expect(find.text('Every destination is on the canvas'), findsOneWidget);
   });
 
+  testWidgets('a destination: its header lights its configs, a folder selects '
+      'the one that writes to it', (tester) async {
+    final cubit = await pump(tester);
+    final bb = cubit.state.data.destination('bb')!.pos;
+    // the header: both configs, none selected (no buttons on a corner)
+    await tester.tapAt(world(tester, bb + const Offset(120, 30)));
+    await tester.pump();
+    expect(cubit.state.data.selectedId, isNull);
+    expect(cubit.state.data.lit, {'j1', 'j2'});
+    expect(find.byTooltip('Edit config'), findsNothing);
+
+    // its second folder, users
+    await tester.tapAt(
+      world(
+        tester,
+        bb +
+            const Offset(
+              120,
+              1 +
+                  CanvasGeometry.destinationHeader +
+                  CanvasGeometry.destinationPadding +
+                  CanvasGeometry.folderRow * 1.5,
+            ),
+      ),
+    );
+    await tester.pump();
+    expect(cubit.state.data.selectedId, 'j2');
+    expect(find.byTooltip('Edit config'), findsOneWidget);
+  });
+
   testWidgets('a click on empty space clears the selection', (tester) async {
     final cubit = (await pump(tester))..select('j1');
     await tester.pump();

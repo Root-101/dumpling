@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:service/dumpling.dart';
 
 /// A step of a run that can't go on (a connection that fails, a server newer
@@ -39,6 +40,14 @@ class BackupEngine {
   /// its task).
   final Set<Future<void>> _manual = {};
 
+  final _events = StreamController<RunEvent>.broadcast();
+
+  /// The runs queued or running, as last published, by id.
+  final Map<String, RunEvent> _live = {};
+
+  /// How often a run in progress publishes the bytes of its dump.
+  static Duration progressEvery = const Duration(seconds: 1);
+
   BackupEngine()
     : scheduler = di.find(),
       configs = di.find(),
@@ -46,6 +55,30 @@ class BackupEngine {
       destinations = di.find(),
       runs = di.find(),
       secrets = Secrets();
+
+  /// Every change of every run, as it happens (see [RunEvent]).
+  Stream<RunEvent> get events => _events.stream;
+
+  /// The runs queued or running right now.
+  Iterable<RunEvent> get live => _live.values;
+
+  void _publish(RunEvent event) {
+    if (event.ended) {
+      _live.remove(event.run.id);
+    } else {
+      _live[event.run.id] = event;
+    }
+    _events.add(event);
+  }
+
+  /// A queued run that failed before it started.
+  Future<void> _publishFailed(RunTableData queued) async {
+    final row = await runs.get(queued.workspaceSlug, queued.id);
+    if (row != null) _publish(RunEvent(row));
+  }
+
+  static DateTime? _nextRun(ConfigTableData config) =>
+      ConfigModel.fromRow(config).nextRun();
 
   static String taskName(String configId) => 'config:$configId';
 
@@ -160,6 +193,7 @@ class BackupEngine {
           'The config was deleted before the run started',
           now,
         );
+        await _publishFailed(queued);
         return _next(configId);
       }
       await runs.start(queued.id, now);
@@ -177,6 +211,7 @@ class BackupEngine {
           'Could not start: ${clipText('$e')}',
           now,
         );
+        await _publishFailed(queued);
       } on Exception {
         // the row stays queued: the next start of the service fails it
       }
@@ -251,17 +286,41 @@ class BackupEngine {
         'label': ?label,
       },
     );
-    return (await runs.get(config.workspaceSlug, id))!;
+    final run = (await runs.get(config.workspaceSlug, id))!;
+    _publish(RunEvent(run, nextRun: _nextRun(config)));
+    return run;
   }
 
   /// Never throws: the run ends as success or failed, with its log.
   Future<void> _execute(ConfigTableData config, RunTableData run) async {
     final log = <RunLogLine>[];
     final watch = Stopwatch()..start();
-    void write(String message) => log.add(RunLogLine(utcNow(), message));
+    var live = run;
+    int? expected;
+    void publish() => _publish(
+      RunEvent(
+        live,
+        log: List.of(log),
+        expectedBytes: expected,
+        nextRun: _nextRun(config),
+      ),
+    );
+    void write(String message) {
+      log.add(RunLogLine(utcNow(), message));
+      publish();
+    }
+
     String logJson() => jsonEncode(log);
+    // The run as the database has it once it ended
+    Future<void> publishEnd() async {
+      final row = await runs.get(config.workspaceSlug, run.id);
+      if (row == null) return;
+      live = row;
+      publish();
+    }
 
     try {
+      expected = await runs.lastSuccessSize(config.id);
       final source = (await sources.get(
         config.workspaceSlug,
         config.sourceId,
@@ -321,6 +380,7 @@ class BackupEngine {
         key,
       );
       await runs.setLocation(run.id, location);
+      live = live.copyWith(location: Value(location));
       write(
         'Dumping into ${destination.name}: $location'
         '${gzipped ? ' (gzip)' : ''}',
@@ -332,6 +392,18 @@ class BackupEngine {
         config.workspaceSlug,
       );
       if (gzipped) data = data.transform(GZipCodec(level: 6).encoder);
+      // What the dump gave so far, finer than the parts already uploaded
+      final sinceProgress = Stopwatch()..start();
+      var dumped = 0;
+      data = data.map((chunk) {
+        dumped += chunk.length;
+        if (sinceProgress.elapsed >= progressEvery) {
+          sinceProgress.reset();
+          live = live.copyWith(sizeBytes: dumped);
+          publish();
+        }
+        return chunk;
+      });
       final size = await destinationDriver.upload(
         destinationSettings,
         destinationSecrets,
@@ -357,6 +429,7 @@ class BackupEngine {
         finishedAt: utcNow(),
         durationMs: watch.elapsedMilliseconds,
       );
+      await publishEnd();
       logger.info('Run succeeded', fields: {'run': run.id, 'bytes': size});
     } catch (e, stackTrace) {
       // The expected failures say what happened; anything else is a bug
@@ -376,8 +449,11 @@ class BackupEngine {
         finishedAt: utcNow(),
         durationMs: watch.elapsedMilliseconds,
       );
+      await publishEnd();
       logger.warning('Run failed', fields: {'run': run.id, 'error': error});
     } finally {
+      // its row is gone with its workspace: no end was published
+      _live.remove(run.id);
       _next(config.id);
     }
   }

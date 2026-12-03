@@ -192,12 +192,16 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
                         ? ErrorPage.of(state.exception, onRetry: cubit.reload)
                         : _buildSkeleton();
                   }
-                  return SingleChildScrollView(
+                  // the search stays in place: only the runs scroll
+                  return Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: app.dimensions.padding.xxl,
                       vertical: app.dimensions.padding.xl,
                     ),
-                    child: _buildList(state.data),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [Flexible(child: _buildList(state.data))],
+                    ),
                   );
                 },
               ),
@@ -267,11 +271,13 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
             ),
           ),
       ],
+      fill: true,
     );
   }
 
-  /// The log's box: [toolbar] on top, then [children]
-  Widget _panel(Widget toolbar, List<Widget> children) {
+  /// The log's box: [toolbar] on top, then [children], which scroll under it
+  /// once the box would be taller than the height it is given ([fill])
+  Widget _panel(Widget toolbar, List<Widget> children, {bool fill = false}) {
     final colors = app.colors;
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -281,6 +287,7 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
         border: Border.all(color: colors.neutral.grey5),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
@@ -297,7 +304,17 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
             ),
             child: toolbar,
           ),
-          ...children,
+          if (fill)
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
+              ),
+            )
+          else
+            ...children,
         ],
       ),
     );
@@ -491,7 +508,7 @@ class _DayHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = app.intl.runs;
     final colors = app.colors;
-    final now = DateTime.now().toUtc();
+    final now = app.clock.now().toUtc();
     final today = DateTime.utc(now.year, now.month, now.day);
     final date = app.dateFormatter.day.format(day);
     final title = switch (today.difference(day).inDays) {
@@ -563,9 +580,15 @@ class _RunRow extends StatelessWidget {
       RunStatus.failed => run.error ?? '—',
       RunStatus.queued => t.queued,
       RunStatus.running =>
-        size != null && size > 0
-            ? t.soFar(size: app.storageFormatter.formatSize(size))
-            : t.inProgress,
+        size == null || size <= 0
+            ? t.inProgress
+            : switch (run.percent) {
+                final percent? => t.soFarOf(
+                  percent: percent,
+                  size: app.storageFormatter.formatSize(size),
+                ),
+                null => t.soFar(size: app.storageFormatter.formatSize(size)),
+              },
     };
     return Container(
       constraints: const BoxConstraints(minHeight: 64),
@@ -650,19 +673,32 @@ class _RunRow extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: TextButton(
+                // under the pointer only bold: no background, the same color
+                style: ButtonStyle(
+                  overlayColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  foregroundColor: WidgetStatePropertyAll(
+                    colors.primary.primaryFaded,
+                  ),
+                  textStyle: WidgetStateProperty.resolveWith(
+                    (states) => app.styles.m.copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: colors.primary.primaryFaded,
+                      fontWeight:
+                          states.contains(WidgetState.hovered) ||
+                              states.contains(WidgetState.focused)
+                          ? FontWeight.w700
+                          : null,
+                    ),
+                  ),
+                ),
                 onPressed: () => RunsScreen.navigator.open(
                   workspace: workspace,
                   id: run.id,
                   query: filters,
                 ),
-                child: Text(
-                  t.viewRun,
-                  style: app.styles.m.copyWith(
-                    color: colors.primary.primaryFaded,
-                    decoration: TextDecoration.underline,
-                    decorationColor: colors.primary.primaryFaded,
-                  ),
-                ),
+                child: Text(t.viewRun),
               ),
             ),
           ),

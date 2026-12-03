@@ -150,7 +150,7 @@ class AppGlobal {
   factory AppGlobal() => _instance;
 
   /// The version shown under the login (the `version` of pubspec.yaml)
-  static const String version = '0.1.9';
+  static const String version = '0.2.0';
 
   BuildContext get context => navigatorKey.currentContext!;
 
@@ -178,6 +178,9 @@ class AppGlobal {
   DateFormatter dateFormatter = DateFormatter();
 
   StorageFormatter storageFormatter = StorageFormatter();
+
+  /// The time of the service, not of this browser
+  ServiceClock clock = ServiceClock();
 
   SnackBarAdapter snack = SnackBarAdapter();
 

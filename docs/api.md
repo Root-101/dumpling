@@ -1014,6 +1014,39 @@ data: {"id":"run_nxp6zspfy62edr5k","status":"success","location":"e2e-backups/�
 [`integrations.md`](integrations.md) has a pipeline that starts a backup and waits for it with
 `curl`.
 
+### Follow every run of a workspace
+
+```http
+GET /api/workspaces/e2e/runs/events
+Authorization: Bearer …
+```
+
+Every run of the workspace as it changes, as Server-Sent Events (permission `run.get`), while the
+client listens: the service never closes it. What the console follows. A key limited to some
+configs gets only their runs.
+
+- `hello` first, with `now`: the time of the service.
+- `run` with each run queued or running right now, and then on each change of any run: queued,
+  started, a line of its log, the bytes of its dump (once a second at most) and its end.
+
+```text
+event: hello
+data: {"now":"2026-12-02T20:39:04.894Z"}
+
+event: run
+data: {"now":"2026-12-02T20:39:05.120Z","next_run":"2026-12-03T02:00:00.000Z","run":{"id":"run_k7kilvjrrilpno5q","status":"running","size_bytes":1048576,"log":[…],"expected_bytes":52428800,…}}
+```
+
+| Field                | What it is                                                                                       |
+|----------------------|--------------------------------------------------------------------------------------------------|
+| `now`                | The time of the service when it sent the event: count with it, not with the clock of the client   |
+| `next_run`           | When the config of the run runs next; `null` while it is disabled                                 |
+| `run`                | The run as in [its detail](#a-run-and-its-log), with the lines of `log` written so far            |
+| `run.size_bytes`     | While it runs, what the dump gave so far (the detail only counts the parts already uploaded)      |
+| `run.expected_bytes` | The size of the last run of its config that succeeded, to estimate how far it is; `null` if none  |
+
+A connection that drops just asks again: the runs in progress come first.
+
 ## API keys
 
 Keys another system uses the API of one workspace with: a deploy pipeline that backs up before a

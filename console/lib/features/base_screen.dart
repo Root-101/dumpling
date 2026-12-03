@@ -18,6 +18,7 @@ class BaseScreen extends StatefulWidget {
 
 class _BaseScreenState extends State<BaseScreen> {
   late final WorkspacesCubit _workspaces;
+  late final LiveRunsCubit _live;
 
   /// `/workspaces/{slug}/{section}`: the slug and the section, when inside a
   /// workspace
@@ -32,6 +33,7 @@ class _BaseScreenState extends State<BaseScreen> {
   void initState() {
     super.initState();
     _workspaces = context.read<WorkspacesCubit>();
+    _live = context.read<LiveRunsCubit>();
     if (!_workspaces.state.data.loaded) _workspaces.load();
     _follow();
   }
@@ -42,11 +44,12 @@ class _BaseScreenState extends State<BaseScreen> {
     _follow();
   }
 
-  /// The workspace of the URL is the current one. After the frame: the rail
-  /// that listens to it may be building
+  /// The workspace of the URL is the current one, and its runs are followed
+  /// live. After the frame: the rail that listens to it may be building
   void _follow() {
     final slug = _slug;
-    if (slug == null) return;
+    if (slug == null) return _live.stop();
+    _live.follow(slug);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _workspaces.select(slug);
     });

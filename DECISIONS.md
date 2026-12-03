@@ -221,7 +221,11 @@ with which label.
 | Keys are not exported                                            | A key is a credential for one Dumpling; moved with the data it would grant access on another one                                                           |
 | A wrong key counts as a failed login                             | Guessing keys can't be faster than guessing the password                                                                                                   |
 | A run asked for while its config runs waits, queued              | A pipeline wants a backup from right before its migration: a 409 would make it retry, and a run already going may have started before the last writes      |
-| The run follows as Server-Sent Events                            | One connection instead of polling; `curl -N` reads it, and a comment every 15 s keeps proxies from closing it. The run log of the console still polls (its live view is for 0.2.0) |
+| The run follows as Server-Sent Events                            | One connection instead of polling; `curl -N` reads it, and a comment every 15 s keeps proxies from closing it |
+| Two streams: one run (from the database) and a whole workspace (from memory) | A pipeline follows the run it started, and its stream survives as it is. The console wants every run of the workspace with its log and bytes as they happen, which are only in the engine until the run ends: one connection per tab, not one per run |
+| The percentage is an estimate against the last successful backup | A dump doesn't know its size until it ends. The size of the last one is close enough to draw a bar, so it shows with `~`, and is left out without a previous backup and once the run wrote more than it: a bar full for minutes would say it is ending |
+| The console counts on the clock of the service                   | Every event carries the time of the service: countdowns and *started 5 min ago* are right in a browser with the wrong time |
+| The console reads the stream with `fetch`, not `EventSource`     | `EventSource` can't send `Authorization`, and the token in the URL would end in logs |
 | The admin's token gets every permission of the running version    | A token signed before an upgrade added a permission would get 403 on the new routes until signing in again                                                |
 
 ## 19. The database is migrated
@@ -232,7 +236,7 @@ Before, the file was created again and the data crossed with an export and an im
 | Decision                                                              | Why                                                                                                                                         |
 |-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | Migrations with Drift's `make-migrations` (`stepByStep`, a snapshot per version), as in feather-io | Each step sees the schema of its own version, so old steps keep compiling, and the generated tests migrate every old version and compare the result with a new database |
-| Schema 1 is the one of 0.1.6 to 0.1.9                                 | The versions before changed the tables without a version number: their file can't be told apart, so they still export and import            |
+| Schema 1 is the one of 0.1.6 to 0.2.0                                 | The versions before changed the tables without a version number: their file can't be told apart, so they still export and import            |
 | A published step is never edited                                      | A database that already ran it wouldn't run it again: a mistake is fixed by a new step                                                      |
 | No way back                                                           | An older version can't open a migrated file: the README says to copy `/data` before upgrading                                               |
 

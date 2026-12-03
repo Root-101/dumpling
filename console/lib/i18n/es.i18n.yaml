@@ -622,7 +622,7 @@ runs:
   retryNow: 'Reintentar ahora'
   runAgain: 'Ejecutar de nuevo'
   runStarted: '{name: String} empezó: síguela en el registro de ejecuciones'
-  logWhenDone: 'El log se escribe cuando termina la ejecución. Actualiza para verlo.'
+  logLive: 'El log aparece aquí a medida que la ejecución lo escribe.'
   noLog: 'Esta ejecución no tiene log.'
   today: 'Hoy · {date: String} (UTC)'
   yesterday: 'Ayer · {date: String} (UTC)'
@@ -636,6 +636,7 @@ runs:
   savedIn: '{size: String} en {duration: String}'
   inProgress: 'En curso'
   soFar: 'En curso · {size: String} hasta ahora'
+  soFarOf: 'En curso · ~{percent} % · {size} hasta ahora'
   columnStartedBy: 'Iniciada por'
   sourceType: 'Tipo de origen'
   destinationType: 'Tipo de destino'
@@ -649,7 +650,7 @@ runs:
   stepWaiting: 'En espera'
   resultSuccess: 'Backup guardado'
   resultFailed: 'El backup falló'
-  resultRunning: 'En curso. Actualiza para ver cuánto avanzó.'
+  resultRunning: 'En curso. Se actualiza solo.'
   resultQueued: 'Empieza cuando termine la ejecución en curso de esta config.'
 
 backups:
@@ -698,6 +699,7 @@ backups:
   sortManualSub: 'Arrastra las filas para ordenarlas'
   inTime: 'en {time}'
   startedAgo: 'Empezó hace {time}'
+  startedAgoOf: 'Empezó hace {time} · ~{percent} %'
   runNowFor: 'Ejecutar {name} ahora'
   showRuns: 'Ver las ejecuciones'
   hideRuns: 'Ocultar las ejecuciones'

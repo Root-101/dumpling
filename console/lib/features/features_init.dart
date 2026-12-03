@@ -69,6 +69,7 @@ class FeaturesInit {
     app.di.find<DestinationsCubit>().reset();
     app.di.find<CanvasCubit>().reset();
     app.di.find<RunsCubit>().reset();
+    app.di.find<LiveRunsCubit>().stop();
     app.di.find<BackupsCubit>().reset();
     app.di.find<ApiKeysCubit>().reset();
     app.di.find<AuthCubit>().reset();
@@ -97,6 +98,10 @@ class FeaturesInit {
     BlocProvider<CanvasCubit>(create: (context) => app.di.find<CanvasCubit>()),
     // RUNS: the run log of the open workspace
     BlocProvider<RunsCubit>(create: (context) => app.di.find<RunsCubit>()),
+    // LIVE RUNS: one connection that follows the runs of the open workspace
+    BlocProvider<LiveRunsCubit>(
+      create: (context) => app.di.find<LiveRunsCubit>(),
+    ),
     // BACKUPS: the home of the open workspace
     BlocProvider<BackupsCubit>(
       create: (context) => app.di.find<BackupsCubit>(),

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- `GET /api/workspaces/{slug}/runs/events` (permission `run.get`): every run of the workspace as
+  Server-Sent Events. A `hello` with the time of the service, then a `run` for each run in
+  progress and for each change: its log so far, its bytes (at most one event per second),
+  `expected_bytes` (the size of the last successful run of its config) and the `next_run` of the
+  config. A key limited to some configs gets only their runs. No schema change.
+
 ## 0.1.9
 
 - A source type `dumpling`, with no settings: its dump is the export of the workspace it is in

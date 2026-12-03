@@ -27,6 +27,8 @@ void main() {
 
   Future<RunsCubit> loaded() async {
     final cubit = RunsCubit(auth: auth, repo: repo);
+    // it listens to the bus until it closes: not to the tests after it
+    addTearDown(cubit.close);
     await cubit.load('production');
     return cubit;
   }
@@ -123,5 +125,68 @@ void main() {
       'Not found',
     );
     expect(cubit.state.data.runs, hasLength(3));
+  });
+
+  test('a run followed live shows in the list and in its detail', () async {
+    final cubit = await loaded();
+    // a new one goes first
+    await fireLive(
+      run('r4', status: RunStatus.running, log: ['Checking the connection']),
+    );
+    expect(cubit.state, isA<RunsFollowedState>());
+    expect(cubit.state.data.runs.map((r) => r.id), ['r4', 'r3', 'r2', 'r1']);
+
+    // one already there changes in place, with the log it has so far
+    await fireLive(
+      run(
+        'r3',
+        status: RunStatus.running,
+        size: 50,
+        expected: 200,
+        log: ['Checking the connection', 'Connected: 16.4'],
+      ),
+    );
+    final data = cubit.state.data;
+    expect(data.runs.map((r) => r.id), ['r4', 'r3', 'r2', 'r1']);
+    expect(data.details['r3']!.log, hasLength(2));
+    expect(data.details['r3']!.progress, 0.25);
+    expect(data.details['r3']!.steps.first.state, RunStepState.done);
+
+    // its dialog asks the service, which has no log until the run ends: what
+    // is followed stays
+    when(() => repo.get(workspace: 'production', id: 'r3', token: 'jwt'))
+        .thenAnswer((_) async => run('r3', status: RunStatus.running, log: []));
+    await cubit.detail(data.runs[1]);
+    expect(cubit.state.data.details['r3']!.log, hasLength(2));
+
+    // ended: as the service says
+    await fireLive(run('r3', log: ['Uploaded 5 bytes in 1 s']));
+    expect(cubit.state.data.runs[1].status, RunStatus.success);
+  });
+
+  test('a run followed before the list loads waits in its detail', () async {
+    final cubit = RunsCubit(auth: auth, repo: repo);
+    await fireLive(run('r9', status: RunStatus.running, log: ['Checking']));
+    expect(cubit.state.data.workspace, 'production');
+    expect(cubit.state.data.runs, isEmpty);
+    expect(cubit.state.data.details['r9']!.log, hasLength(1));
+  });
+
+  test('how far a run is: against the last one, unknown once past it', () {
+    expect(run('r', status: RunStatus.running, size: 5).progress, isNull);
+    expect(
+      run('r', status: RunStatus.running, size: 300, expected: 200).progress,
+      isNull,
+    );
+    expect(
+      run('r', status: RunStatus.running, size: 199, expected: 200).percent,
+      99,
+    );
+    expect(run('r', size: 100, expected: 200).progress, isNull);
+    expect(
+      run('r', status: RunStatus.running, size: 126, expected: 200).percent,
+      63,
+    );
+    expect(run('r', status: RunStatus.running, size: 5).percent, isNull);
   });
 }

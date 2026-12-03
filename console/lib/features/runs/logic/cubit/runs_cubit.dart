@@ -9,7 +9,26 @@ class RunsCubit extends Cubit<RunsState>
   final RunsRepo repo;
 
   RunsCubit({required this.auth, required this.repo})
-    : super(const RunsInitialState());
+    : super(const RunsInitialState()) {
+    onBus<LiveRunsChangedState>(_live);
+    // what ended while the connection was down was missed
+    onBus<LiveRunsConnectedState>((live) {
+      if (live.again) reload();
+    });
+    // nothing says how a run in progress goes: the service is asked
+    onBus<LiveRunsDownState>((_) {
+      if (state.data.runs.any((r) => r.running)) reload();
+    });
+  }
+
+  /// A run of the workspace followed changed: in the list (a new one first)
+  /// and in its detail, with the log it has so far
+  void _live(LiveRunsChangedState live) {
+    final data = state.data.workspace == live.workspace
+        ? state.data
+        : RunsData.empty(live.workspace);
+    emit(RunsFollowedState(live.run, data: data.withLive(live.run)));
+  }
 
   /// The service gives no refresh token: the one of the session, or none
   String? get _token => auth.auth?.accessToken;
@@ -63,7 +82,8 @@ class RunsCubit extends Cubit<RunsState>
     }
   }
 
-  /// Loads the log of [run]; a run still running is asked again every time
+  /// Loads the log of [run]. One in progress keeps what is followed live: the
+  /// service only stores its log when it ends
   ///
   /// [workspace] when it is opened out of the run log (Backups), whose list
   /// may be of another workspace or not loaded yet
@@ -80,9 +100,9 @@ class RunsCubit extends Cubit<RunsState>
         token: _token,
       );
       if (state.data.workspace != workspace) return;
-      emit(
-        RunsLoadedDetailOkState(detail, data: state.data.withDetail(detail)),
-      );
+      final live = state.data.details[run.id];
+      final shown = detail.running && (live?.running ?? false) ? live! : detail;
+      emit(RunsLoadedDetailOkState(shown, data: state.data.withDetail(shown)));
     } on Exception catch (e) {
       if (state.data.workspace != workspace) return;
       emit(
@@ -251,6 +271,14 @@ class RunsData {
     details: {...details, run.id: run},
   );
 
+  /// [run] as it is followed live: new in the list once this is loaded
+  RunsData withLive(RunModel run) => _copy(
+    runs: !loaded || runs.any((r) => r.id == run.id)
+        ? [for (final r in runs) r.id == run.id ? run : r]
+        : [run, ...runs],
+    details: {...details, run.id: run},
+  );
+
   RunsData withQuery(String query) => _copy(query: query);
 
   /// How many filters are on (the search box apart)
@@ -291,6 +319,13 @@ final class RunsSearchErrorState extends RunsSearchState {
   final GlobalException exception;
 
   const RunsSearchErrorState(this.exception, {required super.data});
+}
+
+/// A run changed while the workspace is followed live
+final class RunsFollowedState extends RunsState {
+  final RunModel run;
+
+  const RunsFollowedState(this.run, {required super.data});
 }
 
 //----------------- the detail of a run -----------------\\

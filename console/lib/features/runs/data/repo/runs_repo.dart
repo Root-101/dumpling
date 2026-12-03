@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:console/app_exporter.dart';
 
 class RunsRepo {
@@ -40,6 +42,13 @@ class RunsRepo {
       throw ExceptionConverter.parse(e);
     }
   }
+
+  /// The greeting of the service and then every run of [workspace] as it
+  /// changes; its errors as they come ([SseStatusException], a timeout)
+  Stream<RunEvent> events({required String workspace, String? token}) => client
+      .events(workspace: workspace, token: token)
+      .where((e) => e.event == 'hello' || e.event == 'run')
+      .map((e) => RunEvent.fromJson(jsonDecode(e.data)));
 
   Future<RunModel> get({
     required String workspace,
