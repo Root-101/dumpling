@@ -53,13 +53,15 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 | Check a change           | `console/` | `fvm flutter analyze && fvm flutter test`            |
 | After editing i18n yaml  | either     | `fvm dart run slang`                                 |
 | After editing drift      | `service/` | `fvm dart run build_runner build`                    |
+| After bumping the schema | `service/` | `fvm dart run drift_dev make-migrations`             |
 | Runs, drivers, image     | `service/` | `tool/e2e/run.sh` (Docker: image, PostgreSQL, S3)    |
 | Regenerate the design    | root       | `python docs/design/tool/export.py <canvas folder>`  |
 
-- The one known analyzer info (`MaterialUiCompatibilityBridge` in `console/lib/main.dart`) is on
-  purpose.
+- The known analyzer infos (`MaterialUiCompatibilityBridge` in `console/lib/main.dart`, and the
+  `flutter/material.dart` import it needs) are on purpose.
 - `dart format` on a folder reformats unrelated files: format only the files you touched.
-- Each service test file that starts a server uses its own port.
+- Service tests run in memory (`TestApp`, Winter's `WinterTestClient`); one that needs a real socket
+  calls `listen(port)` with its own port, away from 8180/8181.
 
 ## Running it locally
 
@@ -73,11 +75,18 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 
 ## Rules
 
-- **No migrations in 0.x.** A schema change edits the tables in place (no `schemaVersion` bump, no
-  `onUpgrade`); the SQLite file is created again. That version gets 🔴 in the upgrade table of the
-  README (*Upgrading*: export, upgrade, import) and a line in the changelog; tell the user to delete
-  their local `data/dumpling.sqlite`.
-- **No user-visible text hardcoded**, in English and Spanish (`console/lib/l10n/*.i18n.yaml`,
+- **A schema change is a migration** (as in feather-io): bump `schemaVersion`, run
+  `make-migrations` (a snapshot per version in `service/drift_schemas/`, `lib/db/database.steps.dart`
+  and the schema tests in `test/db/migrations/`) and add its `fromNToM` step to
+  `AppDatabase.migration`, with a test that migrates data. A published step is never edited: a
+  mistake is fixed by a new step. A database of any version since 0.1.6 (schema 1) must open with
+  the new one, keeping its data; the changelog says the database is migrated.
+- **A change of the export file keeps old files importable** (they are the backups of a Dumpling
+  source): a new field is optional or has a default. A rename, a new required field, another
+  structure of `settings` or an enum value renamed or removed raises `TransferFile.version`, with
+  its step in `TransferFile.upgrades` and a real export of the new version in
+  `service/test/features/transfer/exports/vN.json`. Those files are never regenerated.
+- **No user-visible text hardcoded**, in English and Spanish (`console/lib/i18n/*.i18n.yaml`,
   `service/lib/i18n/*.i18n.yaml`). Spanish says *origen* and *destino*, never *source* or
   *destination*.
 - **A visual change to the console**, in the same change: the Claude Design canvas first
@@ -104,10 +113,11 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 
 ## Releasing a version
 
-1. A `Version X.Y.Z` commit: `service/pubspec.yaml`, `console/pubspec.yaml`,
+1. A `Version X.Y.Z` commit: `service/pubspec.yaml`, `service/lib/config/version.dart`,
+   `console/pubspec.yaml`,
    `console/lib/main.dart` (`version`), the status line of `README.md`, the supported version in
-   `SECURITY.md`, the image tag in `docker-compose.yml` and in the README examples, a column and row
-   in the README's upgrade table, and the version in the three changelogs.
+   `SECURITY.md`, the image tag in `docker-compose.yml` and in the README examples, and the version in
+   the three changelogs.
 2. Merge the branch into `develop` (`Merge <branch> into develop`), then `develop` into `main`
    (`Merge develop into main: X.Y.Z`), `--no-ff`.
 3. Push `develop`, `main` and the tag `X.Y.Z` on the merge of `main`, one right after the other:

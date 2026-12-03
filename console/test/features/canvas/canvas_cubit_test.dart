@@ -5,14 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/fixtures.dart' as fixtures;
 
 class _MockRepo extends Mock implements CanvasRepo {}
 
 class _MockAuth extends Mock implements AuthCubit {}
 
-class _MockSources extends Mock implements SourceRepo {}
+class _MockSources extends Mock implements SourcesRepo {}
 
-class _MockDestinations extends Mock implements DestinationRepo {}
+class _MockDestinations extends Mock implements DestinationsRepo {}
 
 void main() {
   // the texts of a new config come from app.intl, which reads the navigator
@@ -24,7 +25,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const CanvasData.empty());
-    registerFallbackValue(const DestinationDraft(name: '', type: ''));
+    registerFallbackValue(const DestinationFormModel(name: '', type: ''));
   });
 
   setUp(() {
@@ -39,7 +40,14 @@ void main() {
 
   /// The cubit with [demoCanvas] loaded
   Future<CanvasCubit> loaded() async {
-    final cubit = CanvasCubit(repo, sources, destinations, auth);
+    final cubit = CanvasCubit(
+      auth: auth,
+      repo: repo,
+      sources: sources,
+      destinations: destinations,
+    );
+    // it listens to the bus until it closes: not to the tests after it
+    addTearDown(cubit.close);
     await cubit.load('production');
     return cubit;
   }
@@ -55,7 +63,12 @@ void main() {
   test('a load that fails keeps what there was and says why', () async {
     when(() => repo.get(workspace: 'production', token: 'jwt'))
         .thenThrow(apiError('down'));
-    final cubit = CanvasCubit(repo, sources, destinations, auth);
+    final cubit = CanvasCubit(
+      auth: auth,
+      repo: repo,
+      sources: sources,
+      destinations: destinations,
+    );
     await cubit.load('production');
     expect(cubit.state, isA<CanvasLoadingErrorState>());
     expect(cubit.state.data.loaded, isFalse);
@@ -276,6 +289,71 @@ void main() {
   );
 
   test(
+    'a click selects the only config of a node, and lights several',
+    () async {
+      final cubit = await loaded();
+      CanvasData data() => cubit.state.data;
+
+      // a source with one config, and a folder with one
+      cubit.tapNode(NodeKind.source, 'orders');
+      expect(data().selectedId, 'j1');
+      cubit.tapNode(
+        NodeKind.destination,
+        'bb',
+        folder: const DropTarget('bb', 'users'),
+      );
+      expect(data().selectedId, 'j2');
+      expect(data().lit, isEmpty);
+
+      // the header of a destination: every config that writes to it, none
+      // selected
+      cubit.tapNode(NodeKind.destination, 'bb');
+      expect(data().selectedId, isNull);
+      expect(data().lit, {'j1', 'j2'});
+      expect(data().shown, {'j1', 'j2'});
+      expect(cubit.dirty, isFalse);
+
+      // a destination without folders is its root
+      cubit.tapNode(
+        NodeKind.destination,
+        'ca',
+        folder: const DropTarget('ca', null),
+      );
+      expect(data().selectedId, 'j3');
+      expect(data().lit, isEmpty);
+
+      // a second config on the same source and folder: both lit
+      cubit
+        ..attachSource('orders', 'j2')
+        ..relink('j2', const DropTarget('bb', 'orders'));
+      cubit.tapNode(NodeKind.source, 'orders');
+      expect(data().selectedId, isNull);
+      expect(data().lit, {'j1', 'j2'});
+      cubit.tapNode(
+        NodeKind.destination,
+        'bb',
+        folder: const DropTarget('bb', 'orders'),
+      );
+      expect(data().lit, {'j1', 'j2'});
+      // a folder nobody writes to clears it
+      cubit.tapNode(
+        NodeKind.destination,
+        'bb',
+        folder: const DropTarget('bb', 'users'),
+      );
+      expect(data().shown, isEmpty);
+
+      // picking one of the lit ones selects it
+      cubit.tapNode(NodeKind.source, 'orders');
+      cubit.tapNode(NodeKind.config, 'j2');
+      expect(data().selectedId, 'j2');
+      expect(data().lit, isEmpty);
+      cubit.select(null);
+      expect(data().shown, isEmpty);
+    },
+  );
+
+  test(
     'only an edit not saved is a change; undoing it or saving leaves none',
     () async {
       final cubit = await loaded();
@@ -345,7 +423,7 @@ void main() {
       ),
     );
     await cubit.save();
-    expect(cubit.state, isA<CanvasProcessingOKState>());
+    expect(cubit.state, isA<CanvasSavedOkState>());
     expect(cubit.state.data.selectedId, 'cfg_new');
     expect(cubit.state.data.config('cfg_new')!.schedule, '0 3 * * *');
   });
@@ -362,7 +440,7 @@ void main() {
     await cubit.save();
     expect(
       cubit.state,
-      isA<CanvasProcessingErrorState>().having(
+      isA<CanvasSavingErrorState>().having(
         (s) => s.message,
         'message',
         'invalid',
@@ -408,7 +486,7 @@ void main() {
         token: 'jwt',
       ),
     ).thenAnswer((i) async {
-      final draft = i.namedArguments[#draft] as DestinationDraft;
+      final draft = i.namedArguments[#draft] as DestinationFormModel;
       if (draft.bucket == 'ca') throw apiError('AccessDenied');
       return ConnectionCheckModel(
         status: CheckStatus.connected,
@@ -420,7 +498,7 @@ void main() {
       ..addFolder('bb', 'billing');
     await cubit.testRun();
 
-    final state = cubit.state as CanvasTestedState;
+    final state = cubit.state as CanvasTestedOkState;
     expect(
       [for (final c in state.checks) (c.name, c.ok, c.error)],
       [
@@ -439,7 +517,7 @@ void main() {
                 token: 'jwt',
               ),
             ).captured.single
-            as DestinationDraft;
+            as DestinationFormModel;
     expect(bb.folders, ['orders', 'users', 'billing']);
     expect(bb.secretKey, isNull);
   });
@@ -452,59 +530,37 @@ void main() {
     error: error,
   );
 
-  test(
-    'run now follows the run until it ends, without moving the selection',
-    () async {
-      final cubit = CanvasCubit(
-        repo,
-        sources,
-        destinations,
-        auth,
-        pollEvery: Duration.zero,
-      );
-      await cubit.load('production');
-      cubit.select('j2');
-      when(
-        () =>
-            repo.runNow(workspace: 'production', configId: 'j1', token: 'jwt'),
-      ).thenAnswer((_) async => run(RunStatus.running));
-      final answers = [
-        run(RunStatus.running),
-        run(RunStatus.success, size: 2048),
-      ];
-      when(() => repo.run(workspace: 'production', id: 'run_1', token: 'jwt'))
-          .thenAnswer((_) async => answers.removeAt(0));
+  /// The run of [run] as it comes live
+  RunModel live(RunStatus status, {int? size}) =>
+      fixtures.run('run_1', configId: 'j1', status: status, size: size);
 
-      final seen = <RunStatus?>[];
-      final sub = cubit.stream.listen(
-        (s) => seen.add(s.data.config('j1')!.lastRun?.status),
-      );
-      await cubit.runNow('j1');
-      await sub.cancel();
+  test('run now shows the run and what comes live ends it, without moving the '
+      'selection', () async {
+    final cubit = await loaded();
+    cubit.select('j2');
+    when(
+      () => repo.runNow(workspace: 'production', configId: 'j1', token: 'jwt'),
+    ).thenAnswer((_) async => run(RunStatus.running));
 
-      expect(seen.first, RunStatus.running);
-      expect(
-        cubit.state,
-        isA<CanvasRunFinishedState>()
-            .having((s) => s.configName, 'name', 'Nightly full')
-            .having((s) => s.run.sizeBytes, 'size', 2048),
-      );
-      expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.success);
-      expect(cubit.state.data.selectedId, 'j2');
-    },
-  );
+    await cubit.runNow('j1');
+    expect(cubit.state, isA<CanvasRunningNowState>());
+    expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.running);
+
+    await fixtures.fireLive(live(RunStatus.success, size: 2048));
+    expect(
+      cubit.state,
+      isA<CanvasRanNowOkState>()
+          .having((s) => s.configName, 'name', 'Nightly full')
+          .having((s) => s.run.sizeBytes, 'size', 2048),
+    );
+    expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.success);
+    expect(cubit.state.data.selectedId, 'j2');
+  });
 
   test(
     'a run that moves during a save waits for it: the overlay stays',
     () async {
-      final cubit = CanvasCubit(
-        repo,
-        sources,
-        destinations,
-        auth,
-        pollEvery: Duration.zero,
-      );
-      await cubit.load('production');
+      final cubit = await loaded();
       final saving = Completer<CanvasModel>();
       when(
         () => repo.save(
@@ -517,21 +573,31 @@ void main() {
         () =>
             repo.runNow(workspace: 'production', configId: 'j1', token: 'jwt'),
       ).thenAnswer((_) async => run(RunStatus.running));
-      when(() => repo.run(workspace: 'production', id: 'run_1', token: 'jwt'))
-          .thenAnswer((_) async => run(RunStatus.success, size: 2048));
 
       final save = cubit.save();
       final running = cubit.runNow('j1');
-      await pumpEventQueue();
-      expect(cubit.state, isA<CanvasProcessInProgressState>());
+      await fixtures.fireLive(live(RunStatus.success, size: 2048));
+      expect(cubit.state, isA<CanvasSavingState>());
 
       saving.complete(demoCanvas());
       await Future.wait([save, running]);
-      expect(cubit.state, isA<CanvasRunFinishedState>());
+      await pumpEventQueue();
+      expect(cubit.state, isA<CanvasRanNowOkState>());
       // the saved canvas did not drop it
       expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.success);
     },
   );
+
+  test('with the connection down, a run in progress is asked for', () async {
+    final cubit = await loaded();
+    await fixtures.fireLive(live(RunStatus.running));
+    when(() => repo.run(workspace: 'production', id: 'run_1', token: 'jwt'))
+        .thenAnswer((_) async => run(RunStatus.success, size: 2048));
+    GlobalEventBus().fire(const LiveRunsDownState('production'));
+    await pumpEventQueue();
+    expect(cubit.state, isA<CanvasRanNowOkState>());
+    expect(cubit.state.data.config('j1')!.lastRun!.status, RunStatus.success);
+  });
 
   test('run now while one is running says why', () async {
     final cubit = await loaded();
@@ -539,7 +605,7 @@ void main() {
       () => repo.runNow(workspace: 'production', configId: 'j1', token: 'jwt'),
     ).thenThrow(apiError('A run of this config is already in progress'));
     await cubit.runNow('j1');
-    expect(cubit.state, isA<CanvasProcessingErrorState>());
+    expect(cubit.state, isA<CanvasRunningNowErrorState>());
     expect(cubit.state.data.config('j1')!.lastRun, isNull);
   });
 
@@ -636,7 +702,7 @@ void main() {
     );
     await cubit.save();
     expect(
-      (cubit.state as CanvasProcessingErrorState).message,
+      (cubit.state as CanvasSavingErrorState).message,
       'Nightly: Not a valid cron expression',
     );
   });

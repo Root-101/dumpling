@@ -6,6 +6,7 @@ abstract class SourceDriver {
   /// The driver of each enabled type.
   static final Map<SourceType, SourceDriver> drivers = {
     SourceType.postgres: PostgresSourceDriver(),
+    SourceType.dumpling: DumplingSourceDriver(),
   };
 
   /// Connects with [settings] and its [secrets] from the service (never from
@@ -18,14 +19,18 @@ abstract class SourceDriver {
 
   /// The whole backup as it is produced (never on disk). The stream ends with
   /// an error, never quietly, when the dump tool fails; cancelling it stops
-  /// the tool.
-  Stream<List<int>> dump(SourceSettings settings, Map<String, String> secrets);
+  /// the tool. [workspace] is the slug of the one the source is in.
+  Stream<List<int>> dump(
+    SourceSettings settings,
+    Map<String, String> secrets,
+    String workspace,
+  );
 
   /// The extension of a dump before compression (`.dump`, `.sql`).
   String extension(SourceSettings settings);
 
   /// The database it dumps, for `{db}` in the object key.
-  String databaseName(SourceSettings settings);
+  String databaseName(SourceSettings settings, String workspace);
 }
 
 /// The dump tool failed (exit code, connection lost…).

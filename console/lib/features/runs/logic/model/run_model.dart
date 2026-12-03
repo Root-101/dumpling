@@ -1,26 +1,5 @@
 import 'package:console/app_exporter.dart';
 
-/// A line of the log of a run: technical, in English, like the tools it runs
-class RunLogLine {
-  final DateTime at;
-  final String message;
-
-  const RunLogLine(this.at, this.message);
-
-  factory RunLogLine.fromJson(Map<String, dynamic> json) =>
-      RunLogLine(DateTime.parse(json['at']), json['message']);
-}
-
-enum RunStepState { done, failed, running, waiting, skipped }
-
-/// A step of a run ([RunModel.steps]) and how long it took, when known
-class RunStep {
-  final RunStepState state;
-  final Duration? duration;
-
-  const RunStep(this.state, [this.duration]);
-}
-
 /// A backup that ran (or runs): the names of its config, source and
 /// destination are those it had then
 class RunModel {
@@ -45,14 +24,22 @@ class RunModel {
   final DateTime startedAt;
   final DateTime? finishedAt;
 
+  /// Measured by the service; the times above are kept to the second
+  final int? durationMs;
+
   /// What the request that started it sent (`v1.4.2`), if any
   final String? label;
 
   /// The API key that started it, by the name it had then
   final String? keyName;
 
-  /// Only in the detail of a run; null in the list
+  /// In the detail of a run and, as far as it got, while it is followed live;
+  /// null in the list
   final List<RunLogLine>? log;
+
+  /// Only while it is followed live: the size of the last run of its config
+  /// that succeeded, if any
+  final int? expectedBytes;
 
   const RunModel({
     required this.id,
@@ -69,9 +56,11 @@ class RunModel {
     this.sizeBytes,
     this.error,
     this.finishedAt,
+    this.durationMs,
     this.label,
     this.keyName,
     this.log,
+    this.expectedBytes,
   });
 
   factory RunModel.fromJson(Map<String, dynamic> json) {
@@ -92,11 +81,39 @@ class RunModel {
       error: json['error'],
       startedAt: DateTime.parse(json['started_at']),
       finishedAt: finished == null ? null : DateTime.parse(finished),
+      durationMs: json['duration_ms'],
       label: json['label'],
       keyName: json['key_name'],
       log: log?.map((e) => RunLogLine.fromJson(e)).toList(),
+      expectedBytes: json['expected_bytes'],
     );
   }
+
+  /// The bytes written, null when nothing was: a run that failed connecting
+  /// comes with 0, which is no size
+  int? get written => (sizeBytes ?? 0) > 0 ? sizeBytes : null;
+
+  /// Queued or running: not ended yet
+  bool get running => status == RunStatus.running || status == RunStatus.queued;
+
+  /// How far a run in progress is (0 to 0.99), measured against the last one
+  /// that succeeded: an estimate, the database may have grown. Null when
+  /// there is nothing to measure against, and once it wrote more than that
+  /// one: the estimate was wrong, and a full bar would say it is ending
+  double? get progress {
+    final expected = expectedBytes ?? 0;
+    final size = sizeBytes ?? 0;
+    if (status != RunStatus.running || expected <= 0 || size >= expected) {
+      return null;
+    }
+    return (size / expected).clamp(0, 0.99).toDouble();
+  }
+
+  /// [progress] as a whole percentage, for `~63 %`
+  int? get percent => switch (progress) {
+    final p? => (p * 100).round(),
+    null => null,
+  };
 
   bool get manual => trigger == 'manual';
 
@@ -109,7 +126,9 @@ class RunModel {
       ? app.intl.runs.manual
       : app.intl.runs.scheduled;
 
-  Duration? get duration => finishedAt?.difference(startedAt);
+  Duration? get duration => durationMs != null
+      ? Duration(milliseconds: durationMs!)
+      : finishedAt?.difference(startedAt);
 
   /// Connect, then dump and upload (one stream), read from the lines the
   /// service writes. While it runs there is no log yet (written at the end):

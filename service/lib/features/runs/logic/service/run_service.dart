@@ -9,9 +9,9 @@ class RunService {
   final BackupEngine engine;
 
   RunService()
-    : repo = RunTableRepo(di.find()),
-      configs = ConfigTableRepo(di.find()),
-      workspaces = WorkspaceService(),
+    : repo = di.find(),
+      configs = di.find(),
+      workspaces = di.find(),
       engine = di.find();
 
   /// The most runs a list answers.
@@ -34,6 +34,8 @@ class RunService {
     Set<String>? only,
     int limit = maxRuns,
   }) async {
+    (ConstraintValidatorContext()..field('limit', limit).min(1).max(maxRuns))
+        .throwOnFailure();
     await workspaces.get(workspace);
     final rows = await repo.getAll(
       workspace,
@@ -67,8 +69,9 @@ class RunService {
     final config = await configs.get(workspace, configId);
     final reached = key?.configs?.contains(configId) ?? true;
     if (config == null || !reached) {
-      throw NotFoundException(
-        detail: intl.errors.configs.notFound(id: configId),
+      throw AppException(
+        ErrorCode.configsNotFound,
+        intl.errors.configs.notFound(id: configId),
       );
     }
     return RunModel(await engine.runNow(config, label: label, key: key));
@@ -119,6 +122,39 @@ class RunService {
     return controller.stream;
   }
 
+  /// Every run of [workspace] as it changes, until the client leaves: an
+  /// event `hello` with the time of the service, then an event `run` (see
+  /// [RunEvent]) with each run queued or running right now and on each change
+  /// of any (queued, started, a line of its log, the bytes of its dump,
+  /// ended). With [only], just the runs of those configs.
+  Future<Stream<ServerSentEvent>> workspaceEvents(
+    String workspace, {
+    Set<String>? only,
+  }) async {
+    await workspaces.get(workspace);
+    bool reached(RunEvent event) =>
+        event.run.workspaceSlug == workspace &&
+        (only == null || only.contains(event.run.configId));
+    ServerSentEvent sse(RunEvent event) =>
+        ServerSentEvent.json(event.toJson(), event: 'run');
+
+    late final StreamController<ServerSentEvent> controller;
+    StreamSubscription<RunEvent>? changes;
+    controller = StreamController<ServerSentEvent>(
+      onListen: () {
+        controller.add(
+          ServerSentEvent.json({'now': utcNow().toJsonDate()}, event: 'hello'),
+        );
+        engine.live.where(reached).map(sse).forEach(controller.add);
+        changes = engine.events
+            .where(reached)
+            .listen((event) => controller.add(sse(event)));
+      },
+      onCancel: () => changes?.cancel(),
+    );
+    return controller.stream;
+  }
+
   /// The run [id] of [workspace], when [only] (the configs of an API key)
   /// reaches it: a 404 otherwise, as one that doesn't exist.
   Future<RunTableData> _row(
@@ -129,7 +165,10 @@ class RunService {
     await workspaces.get(workspace);
     final row = await repo.get(workspace, id);
     if (row == null || (only != null && !only.contains(row.configId))) {
-      throw NotFoundException(detail: intl.errors.runs.notFound(id: id));
+      throw AppException(
+        ErrorCode.runsNotFound,
+        intl.errors.runs.notFound(id: id),
+      );
     }
     return row;
   }

@@ -28,14 +28,18 @@ class PostgresSourceDriver implements SourceDriver {
       };
 
   @override
-  String databaseName(SourceSettings settings) =>
+  String databaseName(SourceSettings settings, String workspace) =>
       (settings as PostgresSettings).database!.trim();
 
   /// `pg_dump` to stdout. The connection goes in its `PG*` variables, never
   /// in the arguments: any user of the machine can list those, and a
   /// `--dbname` with `=` would be read as a whole connection string.
   @override
-  Stream<List<int>> dump(SourceSettings settings, Map<String, String> secrets) {
+  Stream<List<int>> dump(
+    SourceSettings settings,
+    Map<String, String> secrets,
+    String workspace,
+  ) {
     final postgres = settings as PostgresSettings;
     late final StreamController<List<int>> controller;
     Process? process;
@@ -146,7 +150,7 @@ class PostgresSourceDriver implements SourceDriver {
       toolVersion: tool == null ? null : 'pg_dump $tool',
       message: message,
       durationMs: watch.elapsedMilliseconds,
-      checkedAt: DateTime.now().toUtc(),
+      checkedAt: utcNow(),
     );
 
     final server = await _askServer(
@@ -257,6 +261,14 @@ class PostgresSourceDriver implements SourceDriver {
     } on TimeoutException {
       return failed('Timed out after ${timeout.inSeconds} s');
     } on Object catch (e) {
+      // TLS required by the source, refused by a server without it: the
+      // driver's text names its own settings, not the source's
+      if ('$e'.contains('does not support SSL')) {
+        return failed(
+          "The server doesn't accept TLS: turn TLS off if it is on a network "
+          'you trust',
+        );
+      }
       // A TLS handshake that fails, a closed connection…
       return failed('$e', unexpected: true);
     }

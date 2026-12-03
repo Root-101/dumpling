@@ -107,8 +107,6 @@ class ServiceMessages$errors$auth$es implements ServiceMessages$errors$auth$en {
   @override
   String get tooManyLoginAttempts =>
       'Demasiados intentos de inicio de sesión fallidos';
-  @override
-  String get invalidLoginRequest => 'Petición de inicio de sesión no válida';
 }
 
 // Path: errors.workspaces
@@ -195,11 +193,6 @@ class ServiceMessages$errors$runs$es implements ServiceMessages$errors$runs$en {
   @override
   String notFound({required Object id}) =>
       'La ejecución "${id}" no existe en este workspace.';
-  @override
-  String invalidFilter({required Object name, required Object values}) =>
-      '${name} debe ser uno de: ${values}';
-  @override
-  String invalidLimit({required Object max}) => 'limit debe ir de 1 a ${max}';
 }
 
 // Path: errors.transfer
@@ -214,7 +207,7 @@ class ServiceMessages$errors$transfer$es
   String get notAnExport => 'No es un fichero exportado por Dumpling';
   @override
   String version({required Object version}) =>
-      'Este fichero es de otra versión del formato de exportación: este Dumpling lee la versión ${version}';
+      'Este fichero es de un Dumpling más nuevo: este lee el formato de exportación hasta la versión ${version}. Actualiza Dumpling para importarlo';
   @override
   String get secrets =>
       'Las credenciales de este fichero no se descifran con esta SECRETS_ENCRYPTION_KEY: impórtalo en un Dumpling con la misma clave que el que lo exportó';
@@ -304,8 +297,6 @@ extension on ServiceMessagesEs {
       'errors.auth.invalidCredentials' => 'Usuario o contraseña incorrectos',
       'errors.auth.tooManyLoginAttempts' =>
         'Demasiados intentos de inicio de sesión fallidos',
-      'errors.auth.invalidLoginRequest' =>
-        'Petición de inicio de sesión no válida',
       'errors.workspaces.notFound' => ({
         required Object slug,
       }) => 'El workspace "${slug}" no existe.',
@@ -334,18 +325,11 @@ extension on ServiceMessagesEs {
       'errors.runs.notFound' => ({
         required Object id,
       }) => 'La ejecución "${id}" no existe en este workspace.',
-      'errors.runs.invalidFilter' => ({
-        required Object name,
-        required Object values,
-      }) => '${name} debe ser uno de: ${values}',
-      'errors.runs.invalidLimit' => ({
-        required Object max,
-      }) => 'limit debe ir de 1 a ${max}',
       'errors.transfer.notAnExport' =>
         'No es un fichero exportado por Dumpling',
       'errors.transfer.version' => ({
         required Object version,
-      }) => 'Este fichero es de otra versión del formato de exportación: este Dumpling lee la versión ${version}',
+      }) => 'Este fichero es de un Dumpling más nuevo: este lee el formato de exportación hasta la versión ${version}. Actualiza Dumpling para importarlo',
       'errors.transfer.secrets' => 'Las credenciales de este fichero no se descifran con esta SECRETS_ENCRYPTION_KEY: impórtalo en un Dumpling con la misma clave que el que lo exportó',
       'errors.validations.cron' => 'No es una expresión cron válida (minuto hora día mes día-de-la-semana)',
       'errors.validations.objectKey' =>

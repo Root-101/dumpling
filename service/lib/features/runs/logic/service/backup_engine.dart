@@ -40,13 +40,45 @@ class BackupEngine {
   /// its task).
   final Set<Future<void>> _manual = {};
 
+  final _events = StreamController<RunEvent>.broadcast();
+
+  /// The runs queued or running, as last published, by id.
+  final Map<String, RunEvent> _live = {};
+
+  /// How often a run in progress publishes the bytes of its dump.
+  static Duration progressEvery = const Duration(seconds: 1);
+
   BackupEngine()
     : scheduler = di.find(),
-      configs = ConfigTableRepo(di.find()),
-      sources = SourceTableRepo(di.find()),
-      destinations = DestinationTableRepo(di.find()),
-      runs = RunTableRepo(di.find()),
+      configs = di.find(),
+      sources = di.find(),
+      destinations = di.find(),
+      runs = di.find(),
       secrets = Secrets();
+
+  /// Every change of every run, as it happens (see [RunEvent]).
+  Stream<RunEvent> get events => _events.stream;
+
+  /// The runs queued or running right now.
+  Iterable<RunEvent> get live => _live.values;
+
+  void _publish(RunEvent event) {
+    if (event.ended) {
+      _live.remove(event.run.id);
+    } else {
+      _live[event.run.id] = event;
+    }
+    _events.add(event);
+  }
+
+  /// A queued run that failed before it started.
+  Future<void> _publishFailed(RunTableData queued) async {
+    final row = await runs.get(queued.workspaceSlug, queued.id);
+    if (row != null) _publish(RunEvent(row));
+  }
+
+  static DateTime? _nextRun(ConfigTableData config) =>
+      ConfigModel.fromRow(config).nextRun();
 
   static String taskName(String configId) => 'config:$configId';
 
@@ -151,26 +183,40 @@ class BackupEngine {
       // Its row was never written: the request got the error
       return _next(configId);
     }
-    final config = await configs.byId(configId);
-    final now = DateTime.now().toUtc();
-    if (config == null) {
-      await runs.update(
-        queued.id,
-        RunTableCompanion(
-          status: const Value(RunStatus.failed),
-          error: const Value('The config was deleted before the run started'),
-          finishedAt: Value(now),
-        ),
+    final now = utcNow();
+    final ConfigTableData? config;
+    try {
+      config = await configs.byId(configId);
+      if (config == null) {
+        await runs.failBeforeStart(
+          queued.id,
+          'The config was deleted before the run started',
+          now,
+        );
+        await _publishFailed(queued);
+        return _next(configId);
+      }
+      await runs.start(queued.id, now);
+    } on Exception catch (e, stackTrace) {
+      // the database failed (a full disk): the config must not stay taken,
+      // or no later run of it would ever start
+      logger.error(
+        'A queued run could not start',
+        error: e,
+        stackTrace: stackTrace,
       );
+      try {
+        await runs.failBeforeStart(
+          queued.id,
+          'Could not start: ${clipText('$e')}',
+          now,
+        );
+        await _publishFailed(queued);
+      } on Exception {
+        // the row stays queued: the next start of the service fails it
+      }
       return _next(configId);
     }
-    await runs.update(
-      queued.id,
-      RunTableCompanion(
-        status: const Value(RunStatus.running),
-        startedAt: Value(now),
-      ),
-    );
     logger.info(
       'Queued run started',
       fields: {'config': configId, 'run': queued.id},
@@ -215,22 +261,20 @@ class BackupEngine {
     ))!.destination;
     final id = Secrets.newId('run_');
     await runs.insert(
-      RunTableCompanion.insert(
-        id: id,
-        workspaceSlug: config.workspaceSlug,
-        configId: Value(config.id),
-        configName: config.name,
-        sourceName: source.name,
-        sourceType: source.type,
-        destinationName: destination.name,
-        destinationType: destination.type,
-        trigger: trigger,
-        status: status,
-        label: Value(label),
-        keyId: Value(key?.id),
-        keyName: Value(key?.name),
-        startedAt: DateTime.now().toUtc(),
-      ),
+      id: id,
+      workspace: config.workspaceSlug,
+      configId: config.id,
+      configName: config.name,
+      sourceName: source.name,
+      sourceType: source.type,
+      destinationName: destination.name,
+      destinationType: destination.type,
+      trigger: trigger,
+      status: status,
+      label: label,
+      keyId: key?.id,
+      keyName: key?.name,
+      startedAt: utcNow(),
     );
     logger.info(
       status == RunStatus.queued ? 'Run queued' : 'Run started',
@@ -242,18 +286,41 @@ class BackupEngine {
         'label': ?label,
       },
     );
-    return (await runs.get(config.workspaceSlug, id))!;
+    final run = (await runs.get(config.workspaceSlug, id))!;
+    _publish(RunEvent(run, nextRun: _nextRun(config)));
+    return run;
   }
 
   /// Never throws: the run ends as success or failed, with its log.
   Future<void> _execute(ConfigTableData config, RunTableData run) async {
     final log = <RunLogLine>[];
     final watch = Stopwatch()..start();
-    void write(String message) =>
-        log.add(RunLogLine(DateTime.now().toUtc(), message));
+    var live = run;
+    int? expected;
+    void publish() => _publish(
+      RunEvent(
+        live,
+        log: List.of(log),
+        expectedBytes: expected,
+        nextRun: _nextRun(config),
+      ),
+    );
+    void write(String message) {
+      log.add(RunLogLine(utcNow(), message));
+      publish();
+    }
+
     String logJson() => jsonEncode(log);
+    // The run as the database has it once it ended
+    Future<void> publishEnd() async {
+      final row = await runs.get(config.workspaceSlug, run.id);
+      if (row == null) return;
+      live = row;
+      publish();
+    }
 
     try {
+      expected = await runs.lastSuccessSize(config.id);
       final source = (await sources.get(
         config.workspaceSlug,
         config.sourceId,
@@ -283,6 +350,11 @@ class BackupEngine {
         sourceSettings,
         sourceSecrets,
       );
+      // the source's last check is this one: its detail says what the run saw
+      await sources.updateLastCheck(
+        id: source.id,
+        lastCheck: jsonEncode(check),
+      );
       if (check.status != CheckStatus.connected) {
         throw RunFailure(_describe(check));
       }
@@ -294,7 +366,10 @@ class BackupEngine {
       final key = ObjectKey.render(
         config.objectKey,
         at: run.startedAt,
-        database: sourceDriver.databaseName(sourceSettings),
+        database: sourceDriver.databaseName(
+          sourceSettings,
+          config.workspaceSlug,
+        ),
         runId: run.id,
         extension:
             sourceDriver.extension(sourceSettings) + (gzipped ? '.gz' : ''),
@@ -304,14 +379,31 @@ class BackupEngine {
         config.folder,
         key,
       );
-      await runs.update(run.id, RunTableCompanion(location: Value(location)));
+      await runs.setLocation(run.id, location);
+      live = live.copyWith(location: Value(location));
       write(
         'Dumping into ${destination.name}: $location'
         '${gzipped ? ' (gzip)' : ''}',
       );
 
-      var data = sourceDriver.dump(sourceSettings, sourceSecrets);
+      var data = sourceDriver.dump(
+        sourceSettings,
+        sourceSecrets,
+        config.workspaceSlug,
+      );
       if (gzipped) data = data.transform(GZipCodec(level: 6).encoder);
+      // What the dump gave so far, finer than the parts already uploaded
+      final sinceProgress = Stopwatch()..start();
+      var dumped = 0;
+      data = data.map((chunk) {
+        dumped += chunk.length;
+        if (sinceProgress.elapsed >= progressEvery) {
+          sinceProgress.reset();
+          live = live.copyWith(sizeBytes: dumped);
+          publish();
+        }
+        return chunk;
+      });
       final size = await destinationDriver.upload(
         destinationSettings,
         destinationSecrets,
@@ -319,32 +411,25 @@ class BackupEngine {
         key,
         data,
         // The progress the console shows while it runs
-        onProgress: (bytes) => unawaited(
-          runs.update(run.id, RunTableCompanion(sizeBytes: Value(bytes))),
-        ),
+        onProgress: (bytes) => unawaited(runs.setSize(run.id, bytes)),
         onPending: (pending) => unawaited(
-          runs.update(
+          runs.setPendingUpload(
             run.id,
-            RunTableCompanion(
-              pendingUpload: Value(
-                jsonEncode({'destination': destination.id, ...pending}),
-              ),
-            ),
+            jsonEncode({'destination': destination.id, ...pending}),
           ),
         ),
       );
       write('Uploaded $size bytes in ${watch.elapsed.inSeconds} s');
 
-      await runs.update(
+      await runs.finish(
         run.id,
-        RunTableCompanion(
-          status: const Value(RunStatus.success),
-          sizeBytes: Value(size),
-          log: Value(logJson()),
-          finishedAt: Value(DateTime.now().toUtc()),
-          durationMs: Value(watch.elapsedMilliseconds),
-        ),
+        status: RunStatus.success,
+        sizeBytes: size,
+        log: logJson(),
+        finishedAt: utcNow(),
+        durationMs: watch.elapsedMilliseconds,
       );
+      await publishEnd();
       logger.info('Run succeeded', fields: {'run': run.id, 'bytes': size});
     } catch (e, stackTrace) {
       // The expected failures say what happened; anything else is a bug
@@ -356,18 +441,19 @@ class BackupEngine {
       // Kept in every run that fails, and its text may come from a server
       final error = clipText('$e');
       write('Failed: $error');
-      await runs.update(
+      await runs.finish(
         run.id,
-        RunTableCompanion(
-          status: const Value(RunStatus.failed),
-          error: Value(error),
-          log: Value(logJson()),
-          finishedAt: Value(DateTime.now().toUtc()),
-          durationMs: Value(watch.elapsedMilliseconds),
-        ),
+        status: RunStatus.failed,
+        error: error,
+        log: logJson(),
+        finishedAt: utcNow(),
+        durationMs: watch.elapsedMilliseconds,
       );
+      await publishEnd();
       logger.warning('Run failed', fields: {'run': run.id, 'error': error});
     } finally {
+      // its row is gone with its workspace: no end was published
+      _live.remove(run.id);
       _next(config.id);
     }
   }

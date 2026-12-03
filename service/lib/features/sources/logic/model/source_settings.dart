@@ -8,6 +8,7 @@ abstract class SourceSettings implements Validatable {
   static SourceSettings? fromJson(SourceType type, Map<String, dynamic> json) =>
       switch (type) {
         SourceType.postgres => PostgresSettings.fromJson(json),
+        SourceType.dumpling => DumplingSettings(),
         _ => null,
       };
 
@@ -18,4 +19,8 @@ abstract class SourceSettings implements Validatable {
 
   /// The names of the write-only values a source of this type needs.
   List<String> get requiredSecrets;
+
+  /// Where its secrets go (a subset of [toJson]): the stored ones are only
+  /// reused while it stays the same.
+  Map<String, Object?> get target;
 }

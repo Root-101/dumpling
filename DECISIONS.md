@@ -32,6 +32,7 @@ associated data.
 | Encrypted, not hashed         | They are needed back in plain text to connect                                                        |
 | The row id as associated data | A value copied onto another row (by hand in SQLite, or a bug) fails to decrypt instead of being used |
 | Never returned by the API     | The console only needs to know there is one; an edit without a new password keeps the saved one      |
+| Kept only for the same place  | An edit or a test that changes where it connects (host, user, bucket…) gets the secret typed again: whoever may edit or test (an API key) can't send the stored one to its own server |
 
 ## 4. `pg_dump` gets its connection in the environment
 
@@ -70,7 +71,7 @@ fits in one part is a single `PutObject`.
 | The extension comes from the engine      | `.dump` or `.sql` by the dump format, plus `.gz` by the compression: an object key with its own extension could lie about the file  |
 | No compression by default                | The default dump (`-Fc`) is compressed already: gzip on top costs CPU for almost nothing. A plain SQL dump can still ask for gzip     |
 | No `.` or `..` folders in an object key  | The URL drops them after signing, so S3 would reject every upload; `{db}` always renders as one folder                              |
-| A part that fails for a moment is retried | Three tries on a 5xx, a 429 or a network error: one `SlowDown` shouldn't throw away the parts already sent                         |
+| A call that fails for a moment is retried | Three tries on a 5xx, a 429 or a network error, for the single upload, the start, each part and the completion: one `SlowDown` shouldn't throw away a backup nor the parts already sent |
 
 ## 7. Tests that leave nothing behind
 
@@ -117,6 +118,7 @@ for all of them and has no daylight-saving jumps (a local 02:30 can happen twice
 | Their multipart upload is aborted at start-up             | The run keeps its upload id (`pending_upload`): parts left behind are billed until aborted                 |
 | The log of a run is written when it ends                  | One write per run instead of one per line; while it runs, its size and location already show the progress |
 | The run log lists the 200 newest runs                     | Enough for months of daily backups in a workspace, in one request; paging when someone needs more         |
+| The error of a run or a connection check is kept in English | A run has no request to take a language from, a check is kept for runs too, and PostgreSQL or S3 answer in their own words |
 
 ## 12. Authentication: one admin, a 12 h token
 
@@ -167,6 +169,8 @@ A PostgreSQL or S3 server is chosen by the admin, but it is still another machin
 | The connection test talks to PostgreSQL in its own isolate, killed after 35 s | The server picks how many times the client hashes the password (SCRAM); that loop would freeze every request and run of the service |
 | Errors, versions and messages cut to 2000 characters                  | They are kept in every check and failed run, and the run log is never pruned                                                     |
 | S3 answers read up to 1 MiB, never compressed                         | S3 answers with a few hundred bytes of XML; a small gzip could grow to gigabytes in memory                                       |
+| An UploadId over 2000 characters or an ETag over 1024 refused        | S3 sends tens of characters; a server could send 1 MiB each, kept in the run and, per part, in memory                            |
+| The connection test bounded by time, not by bytes                     | package:postgres has no public hook on the bytes it reads: a server can make one test hold a big message for up to 35 s. Known limit, until the package has one |
 | Only the end of `pg_dump`'s stderr is kept, decoded leniently         | A server can make it write without end, and in the encoding of the database (a non-UTF-8 byte used to end the service)          |
 
 ## 16. The service runs as `dumpling`, `/data` is given to it at start
@@ -213,8 +217,54 @@ with which label.
 | Optionally only some configs (run, see, edit, delete them)       | A deploy key reaches only the backup of its database                                                                                                       |
 | A limited key can't create configs nor use the canvas            | The canvas reads and saves every config at once, and a config the key created would be out of its reach: allowing them would make the limit a lie |
 | Keys don't expire; renewing is creating another                  | An expiry nobody watches breaks a pipeline at night; deleting cuts a key at once                                                                           |
+| A key can run a Dumpling source, though it never gets the export | The run sends the file where the admin chose, inside the workspace; the export route would hand it to the caller. A key with `config.update` or `canvas.save` could point it to a bucket of its own, as it already can with a whole database, and it only adds credentials useless without `SECRETS_ENCRYPTION_KEY` |
 | Keys are not exported                                            | A key is a credential for one Dumpling; moved with the data it would grant access on another one                                                           |
 | A wrong key counts as a failed login                             | Guessing keys can't be faster than guessing the password                                                                                                   |
 | A run asked for while its config runs waits, queued              | A pipeline wants a backup from right before its migration: a 409 would make it retry, and a run already going may have started before the last writes      |
-| The run follows as Server-Sent Events                            | One connection instead of polling; `curl -N` reads it, and a comment every 15 s keeps proxies from closing it. The run log of the console still polls (its live view is for 0.2.0) |
+| The run follows as Server-Sent Events                            | One connection instead of polling; `curl -N` reads it, and a comment every 15 s keeps proxies from closing it |
+| Two streams: one run (from the database) and a whole workspace (from memory) | A pipeline follows the run it started, and its stream survives as it is. The console wants every run of the workspace with its log and bytes as they happen, which are only in the engine until the run ends: one connection per tab, not one per run |
+| The percentage is an estimate against the last successful backup | A dump doesn't know its size until it ends. The size of the last one is close enough to draw a bar, so it shows with `~`, and is left out without a previous backup and once the run wrote more than it: a bar full for minutes would say it is ending |
+| The console counts on the clock of the service                   | Every event carries the time of the service: countdowns and *started 5 min ago* are right in a browser with the wrong time |
+| The console reads the stream with `fetch`, not `EventSource`     | `EventSource` can't send `Authorization`, and the token in the URL would end in logs |
 | The admin's token gets every permission of the running version    | A token signed before an upgrade added a permission would get 403 on the new routes until signing in again                                                |
+
+## 19. The database is migrated
+
+Since 0.1.8 a version that changes the schema migrates the SQLite file when the service starts.
+Before, the file was created again and the data crossed with an export and an import.
+
+| Decision                                                              | Why                                                                                                                                         |
+|-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| Migrations with Drift's `make-migrations` (`stepByStep`, a snapshot per version), as in feather-io | Each step sees the schema of its own version, so old steps keep compiling, and the generated tests migrate every old version and compare the result with a new database |
+| Schema 1 is the one of 0.1.6 to 0.2.0                                 | The versions before changed the tables without a version number: their file can't be told apart, so they still export and import            |
+| A published step is never edited                                      | A database that already ran it wouldn't run it again: a mistake is fixed by a new step                                                      |
+| No way back                                                           | An older version can't open a migrated file: the README says to copy `/data` before upgrading                                               |
+
+## 20. Dumpling as a source
+
+A workspace backs itself up with a source of type `dumpling`, to recover it when the server is lost.
+
+| Decision                                                   | Why                                                                                                                                      |
+|------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| A source like the others, with its own driver              | The schedule, the compression, the destination and the run log are already there: nothing new to configure, watch or document             |
+| Its dump is the export, and restoring is the import        | One file format and one way back, already tested; the file includes the source itself, so an imported workspace keeps backing itself up  |
+| Only its own workspace                                     | A source lives in a workspace, and so does whoever may run it (an API key): the file never carries another one                           |
+| The engine tells the driver its workspace (`dump(…, workspace)`) | Kept in `settings`, an import into `Production (2)` would go on exporting the old workspace                                        |
+| No settings and no limit per workspace                     | There is nothing to connect to; two of them to two buckets is a valid setup                                                              |
+| Its test always connects, with the version of Dumpling     | The form, the detail and each run keep the same steps as a database; the version is `dumplingVersion`, kept equal to `pubspec.yaml` by a test |
+| Readable in the bucket until dumps are encrypted           | Hosts, users, bucket names and run logs; the credentials stay encrypted. Accepted, and said in the form, `SECURITY.md` and `restore.md`  |
+| The version of the file is not raised lightly              | A new field is optional or has a default and `version` stays; it goes up only for what an older import can't read, and then the import still reads the older ones (§21) |
+
+## 21. Imports between versions
+
+The files a Dumpling source leaves in a bucket are restored by a newer Dumpling: the import reads
+an export of any earlier version of the file.
+
+| Decision                                                        | Why                                                                                                                                        |
+|-----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| A pure function per version, JSON in and JSON out (`TransferFile.upgrades`) | It converts the file of version N into the one N+1 writes, before `ImportRequest.fromJson`: the models only know the current format |
+| They chain                                                      | A file of version 1 goes straight into a Dumpling of version 4, through each step: no step knows more than the next version               |
+| Apart from the migrations of the SQLite file                    | One is a file of the user in a bucket, the other the database of a running server: they change at different times and for different reasons |
+| A real export of each version in `test/features/transfer/exports/` | The tests exported and imported with the same code, so a field renamed passed them. The file is written by the released code of that version and never regenerated: a break fails in CI |
+| A version without its file, or its step, fails the tests        | Raising `version` can't be forgotten half way                                                                                              |
+| A file of a newer version is refused, saying to update          | An older Dumpling can't know what a newer one wrote; guessing would import a workspace with pieces missing                                 |

@@ -6,7 +6,6 @@ errors:
   auth:
     invalidCredentials: 'Wrong username or password'
     tooManyLoginAttempts: 'Too many failed sign-in attempts'
-    invalidLoginRequest: 'Invalid sign-in request'
   workspaces:
     notFound: 'The workspace "{slug: String}" does not exist.'
   sources:
@@ -22,11 +21,9 @@ errors:
     notFound: 'The API key "{id: String}" does not exist in this workspace.'
   runs:
     notFound: 'The run "{id: String}" does not exist in this workspace.'
-    invalidFilter: '{name: String} must be one of: {values: String}'
-    invalidLimit: 'limit must be from 1 to {max: int}'
   transfer:
     notAnExport: 'Not a file exported by Dumpling'
-    version: 'This file is of another version of the export format: this Dumpling reads version {version: int}'
+    version: 'This file is of a newer Dumpling: this one reads the export format up to version {version: int}. Update Dumpling to import it'
     secrets: 'The credentials of this file do not decrypt with this SECRETS_ENCRYPTION_KEY: import it on a Dumpling with the same key as the one that exported it'
   # Validation rules of the service's own requests (Winter translates its validators)
   validations:

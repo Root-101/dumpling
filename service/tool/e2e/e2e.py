@@ -202,6 +202,25 @@ def main():
     failed = call('GET', f'/workspaces/{ws}/runs?status=failed', expect=200)
     check(len(failed) == 1, 'and filters them by status')
 
+    step('Dumpling as a source')
+    itself = call('POST', f'/workspaces/{ws}/sources', {
+        'name': 'this-dumpling', 'type': 'dumpling', 'settings': {}}, expect=201)['id']
+    config = call('POST', f'/workspaces/{ws}/configs', {
+        'name': 'Dumpling nightly', 'source_id': itself, 'destination_id': bucket,
+        'folder': 'nightly', 'compression': 'gzip', 'object_key': '{db}/{run_id}'}, expect=201)
+    run = run_now(ws, config['id'])
+    check(run['status'] == 'success', f'the run succeeds ({run["size_bytes"]} bytes)')
+    key = run['location'].split('/', 1)[1]
+    check(key.startswith(f'nightly/{ws}/') and key.endswith('.json.gz'), f'it wrote {key}')
+    export = json.loads(gzip.decompress(s3_get(key)))
+    check(export['format'] == 'dumpling' and len(export['workspaces']) == 1,
+          'the file is the export of the workspace')
+    check(E['S3_SECRET'] not in json.dumps(export) and E['PG_PASSWORD'] not in json.dumps(export),
+          'without a credential in clear')
+    imported = call('POST', '/import', export, expect=201)
+    check(imported[0]['name'] == 'E2E (2)', 'and the import brings it back as E2E (2)')
+    call('DELETE', f'/workspaces/{imported[0]["slug"]}', expect=204)
+
     step('the console')
     with urllib.request.urlopen(E['DUMPLING_URL']) as response:
         page = response.read().decode()

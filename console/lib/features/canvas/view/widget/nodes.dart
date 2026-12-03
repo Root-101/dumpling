@@ -24,11 +24,11 @@ BoxDecoration _nodeDecoration({List<BoxShadow>? shadow}) => BoxDecoration(
   borderRadius: app.dimensions.radius.l,
   boxShadow:
       shadow ??
-      const [
+      [
         BoxShadow(
-          color: Color(0x47000000),
+          color: app.colors.surface.shadowSoft,
           blurRadius: 18,
-          offset: Offset(0, 6),
+          offset: const Offset(0, 6),
         ),
       ],
 );
@@ -103,7 +103,8 @@ class _NodePortState extends State<NodePort> {
   }
 }
 
-/// The body of a node: grab cursor and the pointer handlers of the canvas
+/// The body of a node: the cursor of a button (a click selects it) and the
+/// pointer handlers of the canvas
 class _NodeBody extends StatelessWidget {
   final NodeKind kind;
   final String id;
@@ -120,7 +121,7 @@ class _NodeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      cursor: SystemMouseCursors.grab,
+      cursor: SystemMouseCursors.click,
       child: Listener(
         onPointerDown: (e) => handlers.nodeDown(kind, id, e),
         child: child,
@@ -214,7 +215,7 @@ class SourceNodeView extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   source.detail,
-                  style: TextStyle(fontSize: 11, color: colors.text.muted),
+                  style: app.styles.xs.copyWith(color: colors.text.muted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -248,7 +249,12 @@ class SourceNodeView extends StatelessWidget {
 
 class ConfigNodeView extends StatelessWidget {
   final BackupConfig config;
+
+  /// Lit: the one selected, or one of those of the node clicked
   final bool selected;
+
+  /// With its buttons on the corner: only the one selected
+  final bool actions;
   final NodeHandlers handlers;
   final VoidCallback onEdit;
 
@@ -259,6 +265,7 @@ class ConfigNodeView extends StatelessWidget {
   const ConfigNodeView({
     required this.config,
     required this.selected,
+    required this.actions,
     required this.handlers,
     required this.onEdit,
     required this.onRun,
@@ -287,8 +294,7 @@ class ConfigNodeView extends StatelessWidget {
       null => '',
     };
     final schedule = config.schedule;
-    final rowStyle = TextStyle(
-      fontSize: 11,
+    final rowStyle = app.styles.xs.copyWith(
       height: 16 / 11,
       color: colors.text.secondary,
     );
@@ -297,8 +303,7 @@ class ConfigNodeView extends StatelessWidget {
       padding: const EdgeInsets.only(left: 14),
       child: Text(
         app.intl.time.local(time: time.format(at.toLocal())),
-        style: TextStyle(
-          fontSize: 10,
+        style: app.styles.xxs.copyWith(
           height: 14 / 10,
           color: colors.text.subtle,
         ),
@@ -323,10 +328,10 @@ class ConfigNodeView extends StatelessWidget {
                         color: colors.brand.primary.withValues(alpha: 0.14),
                         spreadRadius: 4,
                       ),
-                      const BoxShadow(
-                        color: Color(0x59000000),
+                      BoxShadow(
+                        color: app.colors.surface.shadow,
                         blurRadius: 24,
-                        offset: Offset(0, 8),
+                        offset: const Offset(0, 8),
                       ),
                     ]
                   : null,
@@ -391,8 +396,7 @@ class ConfigNodeView extends StatelessWidget {
                                           )
                                         : Text(
                                             app.intl.canvas.disabled,
-                                            style: TextStyle(
-                                              fontSize: 11,
+                                            style: app.styles.xs.copyWith(
                                               fontWeight: FontWeight.w600,
                                               color: colors.text.secondary,
                                             ),
@@ -550,7 +554,7 @@ class ConfigNodeView extends StatelessWidget {
             onDown: (e) => handlers.portDown(NodeKind.config, config.id, e),
           ),
         ),
-        if (selected)
+        if (actions)
           // above the node: on it they would cover the cron of its title
           Positioned(
             right: -11,
@@ -627,8 +631,8 @@ class _CornerButton extends StatelessWidget {
 class DestinationNodeView extends StatelessWidget {
   final DestinationNode destination;
 
-  /// The (folder) target of the selected config here: '' = the root, null = none
-  final String? selectedFolder;
+  /// The folders the configs chosen write to here: '' = the root
+  final Set<String> selectedFolders;
 
   /// Where the wire being dragged would land: '' = the root, null = none
   final String? targetFolder;
@@ -644,7 +648,7 @@ class DestinationNodeView extends StatelessWidget {
 
   const DestinationNodeView({
     required this.destination,
-    required this.selectedFolder,
+    required this.selectedFolders,
     required this.targetFolder,
     required this.linking,
     required this.rootUsed,
@@ -659,7 +663,7 @@ class DestinationNodeView extends StatelessWidget {
     final colors = app.colors;
     final d = destination;
     final noFolders = d.folders.isEmpty;
-    final rootSel = selectedFolder == '';
+    final rootSel = selectedFolders.contains('');
 
     Widget dropOutline(bool target, Widget child) {
       if (target) {
@@ -736,7 +740,7 @@ class DestinationNodeView extends StatelessWidget {
                 for (final f in d.folders)
                   _FolderRow(
                     folder: f,
-                    selected: selectedFolder == f,
+                    selected: selectedFolders.contains(f),
                     wrap: (child) => dropOutline(targetFolder == f, child),
                   ),
                 if (noFolders)
@@ -766,9 +770,8 @@ class DestinationNodeView extends StatelessWidget {
                           onPressed: onAddFolder,
                           style: TextButton.styleFrom(
                             foregroundColor: colors.text.muted,
-                            textStyle: const TextStyle(
+                            textStyle: app.styles.s.copyWith(
                               fontFamily: AppText.sans,
-                              fontSize: 12,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: app.dimensions.radius.s,
@@ -809,10 +812,10 @@ class DestinationNodeView extends StatelessWidget {
                 14,
             child: NodePort(
               size: 12,
-              fill: selectedFolder == f
+              fill: selectedFolders.contains(f)
                   ? colors.brand.primary
                   : colors.surface.background,
-              border: selectedFolder == f
+              border: selectedFolders.contains(f)
                   ? colors.brand.primary
                   : colors.surface.wire,
             ),

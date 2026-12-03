@@ -10,6 +10,10 @@ class CanvasData {
   final List<DestinationNode> destinations;
   final String? selectedId;
 
+  /// The configs lit without one selected: those of the source, destination
+  /// or folder clicked, when it has several
+  final Set<String> lit;
+
   /// To make unique ids of new configs
   final int seq;
 
@@ -29,6 +33,7 @@ class CanvasData {
     this.workspace,
     this.loaded = false,
     this.selectedId,
+    this.lit = const {},
     this.seq = 1,
     this.order = const {},
   });
@@ -41,6 +46,7 @@ class CanvasData {
       sourcePool = const [],
       destinationPool = const [],
       selectedId = null,
+      lit = const {},
       seq = 1,
       order = const {};
 
@@ -56,12 +62,19 @@ class CanvasData {
       sourcePool: canvas.sourcePool,
       destinationPool: canvas.destinationPool,
       selectedId: canvas.configs.any((c) => c.id == selected) ? selected : null,
+      lit: {
+        for (final c in canvas.configs)
+          if (lit.any((id) => (canvas.ids[id] ?? id) == c.id)) c.id,
+      },
       seq: seq,
       order: canvas.order,
     );
   }
 
   BackupConfig? get selected => config(selectedId);
+
+  /// The configs shown as chosen: the selected one, or the [lit] ones
+  Set<String> get shown => selectedId != null ? {selectedId!} : lit;
 
   SourceNode? source(String? id) => _find(sources, id, (s) => s.id);
 
@@ -99,6 +112,7 @@ class CanvasData {
     List<BackupConfig>? configs,
     List<DestinationNode>? destinations,
     String? Function()? selectedId,
+    Set<String>? lit,
     int? seq,
     List<SourceNode>? sourcePool,
     List<DestinationNode>? destinationPool,
@@ -109,6 +123,8 @@ class CanvasData {
     configs: configs ?? this.configs,
     destinations: destinations ?? this.destinations,
     selectedId: selectedId != null ? selectedId() : this.selectedId,
+    // a selection (or its clearing) drops what was lit
+    lit: lit ?? (selectedId != null ? const {} : this.lit),
     seq: seq ?? this.seq,
     sourcePool: sourcePool ?? this.sourcePool,
     destinationPool: destinationPool ?? this.destinationPool,
@@ -117,62 +133,110 @@ class CanvasData {
 }
 
 abstract class CanvasState {
+  /// The graph of the open workspace, kept in every state
   final CanvasData data;
 
   const CanvasState({this.data = const CanvasData.empty()});
 }
 
-class CanvasInitialState extends CanvasState {
+final class CanvasInitialState extends CanvasState {
   const CanvasInitialState();
 }
 
-//------------------------- LOADING -------------------------\
-class CanvasLoadingInProgressState extends CanvasState {
-  const CanvasLoadingInProgressState({required super.data});
+//----------------- load -----------------\\
+abstract class CanvasLoadState extends CanvasState {
+  const CanvasLoadState({required super.data});
 }
 
-/// Loaded, and every edit after it
-class CanvasLoadingSuccessState extends CanvasState {
-  const CanvasLoadingSuccessState({required super.data});
+final class CanvasLoadingState extends CanvasLoadState {
+  const CanvasLoadingState({required super.data});
 }
 
-class CanvasLoadingErrorState extends CanvasState {
+final class CanvasLoadedOkState extends CanvasLoadState {
+  const CanvasLoadedOkState({required super.data});
+}
+
+final class CanvasLoadingErrorState extends CanvasLoadState {
   final GlobalException exception;
 
   const CanvasLoadingErrorState(this.exception, {required super.data});
 }
 
-//------------------------- PROCESSING -------------------------\
-class CanvasProcessInProgressState extends CanvasState {
-  const CanvasProcessInProgressState({required super.data});
+//----------------- edit -----------------\\
+/// Every edit, and the selection: not saved until [CanvasSavedOkState]
+final class CanvasEditedState extends CanvasState {
+  const CanvasEditedState({required super.data});
 }
 
-class CanvasProcessingOKState extends CanvasState {
-  const CanvasProcessingOKState({required super.data});
+//----------------- save -----------------\\
+abstract class CanvasSaveState extends CanvasState {
+  const CanvasSaveState({required super.data});
 }
 
-/// A test run is over: [checks] says how each source and destination did;
-/// empty when there was no complete flow to test
-class CanvasTestedState extends CanvasState {
-  final List<CanvasCheck> checks;
-
-  const CanvasTestedState(this.checks, {required super.data});
+final class CanvasSavingState extends CanvasSaveState {
+  const CanvasSavingState({required super.data});
 }
 
-/// A run started with Run now is over, well or not
-class CanvasRunFinishedState extends CanvasState {
-  final String configName;
-  final LastRun run;
+/// Public contract: sources, destinations, backups and workspaces may have
+/// changed (the bus)
+final class CanvasSavedOkState extends CanvasSaveState {
+  const CanvasSavedOkState({required super.data});
+}
 
-  const CanvasRunFinishedState(
-    this.configName,
-    this.run, {
+final class CanvasSavingErrorState extends CanvasSaveState {
+  final GlobalException exception;
+
+  /// What to show: a refused field says the name of its node
+  final String message;
+
+  const CanvasSavingErrorState(
+    this.exception, {
+    required this.message,
     required super.data,
   });
 }
 
-class CanvasProcessingErrorState extends CanvasState {
-  final String message;
+//----------------- test run -----------------\\
+abstract class CanvasTestState extends CanvasState {
+  const CanvasTestState({required super.data});
+}
 
-  const CanvasProcessingErrorState(this.message, {required super.data});
+final class CanvasTestingState extends CanvasTestState {
+  const CanvasTestingState({required super.data});
+}
+
+/// [checks] says how each source and destination did (a failure is a check
+/// with its error); empty when there was no complete flow to test
+final class CanvasTestedOkState extends CanvasTestState {
+  final List<CanvasCheck> checks;
+
+  const CanvasTestedOkState(this.checks, {required super.data});
+}
+
+//----------------- Run now -----------------\\
+abstract class CanvasRunNowState extends CanvasState {
+  const CanvasRunNowState({required super.data});
+}
+
+/// Each answer while it runs: its node shows how it goes
+final class CanvasRunningNowState extends CanvasRunNowState {
+  final String configName;
+  final LastRun run;
+
+  const CanvasRunningNowState(this.configName, this.run, {required super.data});
+}
+
+/// Public contract: it ended, [run] says how (the rail counts failures from
+/// the workspaces, which reload on it)
+final class CanvasRanNowOkState extends CanvasRunNowState {
+  final String configName;
+  final LastRun run;
+
+  const CanvasRanNowOkState(this.configName, this.run, {required super.data});
+}
+
+final class CanvasRunningNowErrorState extends CanvasRunNowState {
+  final GlobalException exception;
+
+  const CanvasRunningNowErrorState(this.exception, {required super.data});
 }

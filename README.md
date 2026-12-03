@@ -17,7 +17,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
   schedules and the backups, keeps its data in SQLite and serves the API and the console.
 - **`console/`**: the web console, in Flutter Web. The service serves it: one image, one port.
 
-> **Status: `0.1.7`.** It backs up and is tested end to end (a real backup
+> **Status: `0.2.0`.** It backs up and is tested end to end (a real backup
 > restored and compared), but it hasn't had long-running production use yet.
 
 ![The pipeline editor of the console](docs/design/screens/09-canvas.png)
@@ -46,7 +46,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 >
 > More robust, with more features, and a project people can trust: it backs up the databases of
 > its author's own projects, so it will keep being maintained, and it will stay open source
-> (Apache 2.0). Next, in 0.2.0: more sources and destinations behind the same contracts (MySQL,
+> (Apache 2.0). Next: more sources and destinations behind the same contracts (MySQL,
 > MongoDB, Google Drive…), retention of old backups, alerts and downloading a backup from the
 > console (see [`ROADMAP.md`](ROADMAP.md)). Always keeping its core: **easy to deploy and to use,
 > and very lightweight.**
@@ -59,7 +59,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 | **Destinations** | Storages for the dumps, at their root or in folders; today any S3-compatible one (AWS S3, MinIO, feather-io…)                       |
 | **Canvas**       | Sources, destinations and the backups between them, connected by hand and saved in one go; a test run checks every flow first       |
 | **Backups**      | Cron schedules in UTC and Run now; gzip or none; object keys with placeholders (`{db}/{yyyy}-{MM}-{dd}`); streamed in 16 MiB parts  |
-| **Monitoring**   | Health of every backup with its last and next run, and a run log with the log of each run                                           |
+| **Monitoring**   | Health of every backup with its last and next run, and a run log with the log of each run, followed live as it runs                 |
 | **Workspaces**   | Separate canvases for environments, clients or projects                                                                             |
 | **API keys**     | Per workspace, for pipelines and scripts: back up before a deploy and follow the run until it ends, with only the permissions given |
 | **Console**      | English and Spanish; times in UTC with the local time next to them                                                                  |
@@ -67,7 +67,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 |                                                                   |                                                                      |
 |-------------------------------------------------------------------|----------------------------------------------------------------------|
 | ![Backups and their health](docs/design/screens/12-backups.png)   | ![A source, created in steps](docs/design/screens/18-new-source.png) |
-| ![A config and its object key](docs/design/screens/10-config.png) | ![A run and its log](docs/design/screens/30-run-failed.png)          |
+| ![A config and its object key](docs/design/screens/10-config.png) | ![A run and its log](docs/design/screens/31-run-failed.png)          |
 
 Every screen, its URL and what it calls: [`docs/console.md`](docs/console.md). The whole design, as
 a PDF and images: [`docs/design/`](docs/design/README.md).
@@ -90,6 +90,7 @@ Each one is a driver behind the same contract, so adding one doesn't change the 
 | Database   | Supported |
 |------------|:---------:|
 | PostgreSQL |     ✅     |
+| Dumpling   |     ✅     |
 | MySQL      |           |
 | MariaDB    |           |
 | MongoDB    |           |
@@ -140,7 +141,7 @@ PostgreSQL without TLS, like the one of a plain `postgres` container, needs it o
 ```bash
 docker run -p 8080:8080 -v dumpling-data:/data \
   -e DUMPLING_ADMIN_USER=… -e DUMPLING_ADMIN_PASSWORD=… \
-  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.1.7
+  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.2.0
 ```
 
 ### Building the image
@@ -149,7 +150,7 @@ From the root of the repo. `PG_VERSION` chooses another `pg_dump`; tagged with t
 compose, `docker compose up -d` runs this one:
 
 ```bash
-docker build -t ghcr.io/root-101/dumpling:0.1.7 --build-arg PG_VERSION=18 .
+docker build -t ghcr.io/root-101/dumpling:0.2.0 --build-arg PG_VERSION=18 .
 ```
 
 ### Locally
@@ -189,30 +190,24 @@ fvm flutter run -d chrome --web-port=8081
 
 ## Upgrading
 
-In 0.x the Dumpling database has no migrations: when a version changes its schema, the SQLite file
-is created again, empty. Before upgrading to one of those, export your workspaces (*Export all* in
-Workspaces, since 0.1.2) and import the file once the new version runs, with the same
-`SECRETS_ENCRYPTION_KEY`. The backups already in your buckets are not touched.
+A new version may change the Dumpling database: it is migrated when the service starts, keeping its
+data, and an older version can't open it afterwards. Copy the data folder (`/data`) with the service
+stopped before upgrading, to go back if needed. The backups already in your buckets are not touched.
 
-From the version you run (left) to the one you upgrade to (top), 🔴 means export first and — means
-nothing to do:
-
-| From \ To | 0.1.0 | 0.1.1 | 0.1.2 | 0.1.3 | 0.1.4 | 0.1.5 | 0.1.6 | 0.1.7 |
-|-----------|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
-| 0.1.0     |   —   |   —   |   —   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |
-| 0.1.1     |       |   —   |   —   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |
-| 0.1.2     |       |       |   —   |  🔴   |  🔴   |  🔴   |  🔴   |  🔴   |
-| 0.1.3     |       |       |       |   —   |   —   |   —   |  🔴   |  🔴   |
-| 0.1.4     |       |       |       |       |   —   |   —   |  🔴   |  🔴   |
-| 0.1.5     |       |       |       |       |       |   —   |  🔴   |  🔴   |
-| 0.1.6     |       |       |       |       |       |       |   —   |   —   |
-| 0.1.7     |       |       |       |       |       |       |       |   —   |
+Migrations start at 0.1.6. From an older version, export your workspaces first (*Export all* in
+Workspaces, since 0.1.2), delete `dumpling.sqlite`, upgrade, and import the file with the same
+`SECRETS_ENCRYPTION_KEY`.
 
 ## Restoring
 
 A backup is one file in your bucket: `pg_restore` (custom format) or `psql` (plain SQL) restores it.
 The Run log shows where each run wrote; [`docs/restore.md`](docs/restore.md) has the steps, tested
 against real backups.
+
+Dumpling backs itself up too: a source of type **Dumpling** writes the export of its workspace to a
+bucket like any other backup, and **Import** brings the workspace back if the server is lost
+([Restoring a workspace](docs/restore.md#restoring-a-workspace)). Keep `SECRETS_ENCRYPTION_KEY` and
+the credentials of that bucket outside Dumpling.
 
 ## Documentation
 

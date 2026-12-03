@@ -3,14 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Dialog of a source in three steps: its type, how it connects (fields or a
-/// connection URL, TLS) with the test of that connection (always run by the
-/// service), and a summary with the dump format. Once saved it reloads the list
-class SourceForm extends StatefulWidget {
+class SourceFormNavigator {
   /// Opens the dialog with its own [SourceFormCubit]. With [source] it edits
   /// it; with [duplicate] too it creates a copy (the password isn't copied:
   /// the API never returns it)
-  static Future<void> open(
+  Future<void> open(
     BuildContext context, {
     required String workspace,
     required List<SourceTypeModel> types,
@@ -19,8 +16,8 @@ class SourceForm extends StatefulWidget {
   }) async {
     final editing = source != null && !duplicate;
     final formCubit = SourceFormCubit(
-      app.di.find(),
-      app.di.find(),
+      auth: app.di.find(),
+      repo: app.di.find(),
       workspace: workspace,
       sourceId: editing ? source.id : null,
     );
@@ -34,6 +31,13 @@ class SourceForm extends StatefulWidget {
     );
     await formCubit.close();
   }
+}
+
+/// Dialog of a source in three steps: its type, how it connects (fields or a
+/// connection URL, TLS) with the test of that connection (always run by the
+/// service), and a summary with the dump format. Once saved it reloads the list
+class SourceForm extends StatefulWidget {
+  static final SourceFormNavigator navigator = SourceFormNavigator();
 
   /// Id of the dialog's [LoadingOverlay]
   static const String loadingId = 'source-form';
@@ -129,7 +133,7 @@ class _SourceFormState extends State<SourceForm> {
     super.dispose();
   }
 
-  SourceDraft _draft() => SourceDraft(
+  SourceFormModel _draft() => SourceFormModel(
     name: _nameController.text.trim(),
     type: _type,
     connectionUrl: _byUrl ? _urlController.text.trim() : null,
@@ -149,13 +153,15 @@ class _SourceFormState extends State<SourceForm> {
 
   bool get _busy =>
       cubit.state is SourceFormProcessInProgressState ||
-      cubit.state is SourceFormTestInProgressState;
+      cubit.state is SourceFormTestingState;
 
   static const int _lastStep = 2;
 
   /// The last test reached the server (a newer server or a missing `pg_dump`
   /// still shows, but doesn't stop it from being saved)
   bool get _connected => _check != null && _check!.status != CheckStatus.failed;
+
+  bool get _dumpling => _type == SourceTypes.dumpling;
 
   /// The connection step waits for a test that connects
   bool get _blocked => _step == 1 && !_connected;
@@ -172,6 +178,8 @@ class _SourceFormState extends State<SourceForm> {
       // the next step validates once its own Next is pressed
       _submitted = false;
     });
+    // nothing to fill in: its test runs by itself, and always connects
+    if (_step == 1 && _dumpling && _check == null) cubit.test(_draft());
   }
 
   void _back() {
@@ -210,20 +218,31 @@ class _SourceFormState extends State<SourceForm> {
         } else {
           app.loading.hide(id: SourceForm.loadingId);
         }
-        if (state is SourceFormTestedState) {
+        if (state is SourceFormTestedOkState) {
           setState(() {
             _check = state.check;
             _formError = null;
           });
         }
-        if (state is SourceFormProcessingErrorState) {
+        if (state is SourceFormProcessingErrorState ||
+            state is SourceFormTestingErrorState) {
           setState(() {
-            _serverErrors = state.fieldErrors;
-            _formError = state.fieldErrors.isEmpty
-                ? state.exception.message
-                : null;
+            _serverErrors = const {};
+            _formError = switch (state) {
+              SourceFormProcessingErrorState(:final exception) ||
+              SourceFormTestingErrorState(
+                :final exception,
+              ) => exception.intlMessage,
+              _ => null,
+            };
+          });
+        }
+        if (state is SourceFormValidationErrorState) {
+          setState(() {
+            _serverErrors = state.failValidations;
+            _formError = null;
             // back to the step of the field the service refused
-            final fields = state.fieldErrors.keys;
+            final fields = state.failValidations.keys;
             if (fields.contains(SourceFormField.type) ||
                 fields.contains(SourceFormField.name)) {
               _step = 0;
@@ -234,7 +253,6 @@ class _SourceFormState extends State<SourceForm> {
         }
         if (state is SourceFormProcessingOKState) {
           Navigator.of(context).pop();
-          app.di.find<SourceCubit>().reload();
           app.snack.showSuccess(
             message: _editing
                 ? app.intl.sources.saved(name: state.source.name)
@@ -295,7 +313,11 @@ class _SourceFormState extends State<SourceForm> {
                     helperText: app.intl.sources.nameHelp,
                     autofocus: !_editing,
                     maxLength: _nameMaxLength,
-                    warningText: CanvasGeometry.longName(_nameController.text)
+                    warningText:
+                        CanvasGeometry.longName(
+                          _nameController.text,
+                          CanvasGeometry.sourceNameRoom,
+                        )
                         ? app.intl.common.longName
                         : null,
                     errorText: _serverErrors[SourceFormField.name],
@@ -311,29 +333,36 @@ class _SourceFormState extends State<SourceForm> {
                 1 => [
                   _buildSummary(full: false),
                   const StepDivider(),
-                  StepTitle(app.intl.sources.connectionTitle),
+                  StepTitle(
+                    _dumpling
+                        ? app.intl.sources.dumplingConnectionTitle
+                        : app.intl.sources.connectionTitle,
+                  ),
                   app.dimensions.padding.l.gap(),
-                  if (_type == SourceTypes.postgres) ...[
+                  if (_dumpling)
+                    _note(app.intl.sources.dumplingConnectionHelp)
+                  else if (_type == SourceTypes.postgres) ...[
                     ..._buildPostgres(),
                     app.dimensions.padding.l.gap(),
                     ..._buildSslMode(),
+                  ],
+                  if (_dumpling || _type == SourceTypes.postgres) ...[
                     app.dimensions.padding.xl.gap(),
                     BlocBuilder<SourceFormCubit, SourceFormState>(
                       builder: (context, state) => ConnectionTestBanner(
                         check: _check,
-                        testing: state is SourceFormTestInProgressState,
+                        testing: state is SourceFormTestingState,
                         onTest: _test,
-                        idleSub: app.intl.sources.testIdle,
-                        connectedSub: (check) => [
-                          app.intl.sources.connectedAs(
-                            user: _byUrl
-                                ? _urlParts()?.username ?? ''
-                                : _usernameController.text.trim(),
-                          ),
-                          if (check.serverVersion != null)
-                            'PostgreSQL ${check.serverVersion}',
-                          ?check.toolVersion,
-                        ].join(' · '),
+                        idleSub: _dumpling
+                            ? app.intl.sources.dumplingTestIdle
+                            : app.intl.sources.testIdle,
+                        connectedSub: (check) => SourceTypeLook.connectedSub(
+                          _type,
+                          check,
+                          user: _byUrl
+                              ? _urlParts()?.username ?? ''
+                              : _usernameController.text.trim(),
+                        ),
                       ),
                     ),
                   ],
@@ -342,10 +371,11 @@ class _SourceFormState extends State<SourceForm> {
                   _buildSummary(),
                   const StepDivider(),
                   StepTitle(app.intl.sources.optionsTitle),
-                  if (_type == SourceTypes.postgres) ...[
-                    app.dimensions.padding.l.gap(),
+                  app.dimensions.padding.l.gap(),
+                  if (_dumpling)
+                    _note(app.intl.sources.dumplingOptionsHelp)
+                  else if (_type == SourceTypes.postgres)
                     ..._buildDumpFormat(),
-                  ],
                 ],
               },
             ],
@@ -359,7 +389,9 @@ class _SourceFormState extends State<SourceForm> {
   /// [full], the type and name picked in the first step
   Widget _buildSummary({bool full = true}) {
     final parts = _byUrl ? _urlParts() : null;
-    final host = _byUrl
+    final host = _dumpling
+        ? app.intl.sources.thisDumpling
+        : _byUrl
         ? (parts == null ? '—' : '${parts.host}:${parts.port}')
         : '${_hostController.text.trim()}:'
               '${_portController.text.trim().isEmpty ? PostgresSettingsModel.defaultPort : _portController.text.trim()}';
@@ -387,7 +419,9 @@ class _SourceFormState extends State<SourceForm> {
       // the last step is reached only after a test that connected
       SummaryCell(
         label: app.intl.connections.connection,
-        value: _sslMode == PostgresSettingsModel.sslDisable
+        value: _dumpling
+            ? app.intl.sources.tested
+            : _sslMode == PostgresSettingsModel.sslDisable
             ? app.intl.sources.testedTlsOff
             : app.intl.sources.testedTlsOn,
         color: app.colors.status.success,
@@ -548,7 +582,7 @@ class _SourceFormState extends State<SourceForm> {
           padding: const EdgeInsets.only(top: 6),
           child: Text(
             error,
-            style: TextStyle(fontSize: 12, color: app.colors.primary.error),
+            style: app.styles.s.copyWith(color: app.colors.primary.error),
           ),
         ),
     ];
@@ -576,14 +610,14 @@ class _SourceFormState extends State<SourceForm> {
       if (_serverErrors[SourceFormField.sslMode] case final error?)
         Text(
           error,
-          style: TextStyle(fontSize: 12, color: app.colors.primary.error),
+          style: app.styles.s.copyWith(color: app.colors.primary.error),
         )
       else if (disabled)
         AppFieldWarning(t.sslDisableWarning)
       else
         Text(
           t.sslRequireHelp,
-          style: TextStyle(fontSize: 12, color: app.colors.text.secondary),
+          style: app.styles.s.copyWith(color: app.colors.text.secondary),
         ),
     ];
   }
@@ -659,10 +693,14 @@ class _SourceFormState extends State<SourceForm> {
     );
   }
 
-  Widget _label(String text) => Text(
+  /// What a type with nothing to fill in says instead of its fields
+  Widget _note(String text) => Text(
     text,
-    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+    style: app.styles.m.copyWith(color: app.colors.text.secondary),
   );
+
+  Widget _label(String text) =>
+      Text(text, style: app.styles.l.copyWith(fontWeight: FontWeight.w600));
 }
 
 /// Two or more choices in one control, like *Fields · Connection URL*
@@ -709,8 +747,7 @@ class _Segmented extends StatelessWidget {
                           option,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
+                          style: app.styles.m.copyWith(
                             fontWeight: index == selected
                                 ? FontWeight.w600
                                 : FontWeight.w400,
@@ -748,7 +785,7 @@ class _NextButton extends StatelessWidget {
       builder: (context, state) {
         final loading = state is SourceFormProcessInProgressState;
         return PrimaryButton.primary(
-          onPressed: state is SourceFormTestInProgressState ? null : onPressed,
+          onPressed: state is SourceFormTestingState ? null : onPressed,
           isLoading: loading,
           title: loading ? app.intl.common.saving : title,
           color: app.colors.primary.primaryAction,
