@@ -103,7 +103,8 @@ class _NodePortState extends State<NodePort> {
   }
 }
 
-/// The body of a node: grab cursor and the pointer handlers of the canvas
+/// The body of a node: the cursor of a button (a click selects it) and the
+/// pointer handlers of the canvas
 class _NodeBody extends StatelessWidget {
   final NodeKind kind;
   final String id;
@@ -120,7 +121,7 @@ class _NodeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      cursor: SystemMouseCursors.grab,
+      cursor: SystemMouseCursors.click,
       child: Listener(
         onPointerDown: (e) => handlers.nodeDown(kind, id, e),
         child: child,
