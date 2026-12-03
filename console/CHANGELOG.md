@@ -14,7 +14,8 @@
 - *View run* in the run log only turns bold under the pointer.
 - Pipeline editor: a click on a source or on a folder of a destination selects its config, and
   with several lights them all without selecting one; the header of a destination lights every
-  config that writes to it. Before, the first config that used the node was selected.
+  config that writes to it. Before, the first config that used the node was selected. Sources,
+  configs and destinations have the cursor of a button, as a click selects them.
 - Backups, sources, destinations, the run log and the API keys scroll only their rows: the
   summary, the search and filters, the column titles and the line under the table stay in place.
 

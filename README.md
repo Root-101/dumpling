@@ -46,7 +46,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 >
 > More robust, with more features, and a project people can trust: it backs up the databases of
 > its author's own projects, so it will keep being maintained, and it will stay open source
-> (Apache 2.0). Next, in 0.2.0: more sources and destinations behind the same contracts (MySQL,
+> (Apache 2.0). Next: more sources and destinations behind the same contracts (MySQL,
 > MongoDB, Google Drive…), retention of old backups, alerts and downloading a backup from the
 > console (see [`ROADMAP.md`](ROADMAP.md)). Always keeping its core: **easy to deploy and to use,
 > and very lightweight.**
