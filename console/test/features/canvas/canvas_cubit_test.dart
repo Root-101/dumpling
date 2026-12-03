@@ -289,6 +289,71 @@ void main() {
   );
 
   test(
+    'a click selects the only config of a node, and lights several',
+    () async {
+      final cubit = await loaded();
+      CanvasData data() => cubit.state.data;
+
+      // a source with one config, and a folder with one
+      cubit.tapNode(NodeKind.source, 'orders');
+      expect(data().selectedId, 'j1');
+      cubit.tapNode(
+        NodeKind.destination,
+        'bb',
+        folder: const DropTarget('bb', 'users'),
+      );
+      expect(data().selectedId, 'j2');
+      expect(data().lit, isEmpty);
+
+      // the header of a destination: every config that writes to it, none
+      // selected
+      cubit.tapNode(NodeKind.destination, 'bb');
+      expect(data().selectedId, isNull);
+      expect(data().lit, {'j1', 'j2'});
+      expect(data().shown, {'j1', 'j2'});
+      expect(cubit.dirty, isFalse);
+
+      // a destination without folders is its root
+      cubit.tapNode(
+        NodeKind.destination,
+        'ca',
+        folder: const DropTarget('ca', null),
+      );
+      expect(data().selectedId, 'j3');
+      expect(data().lit, isEmpty);
+
+      // a second config on the same source and folder: both lit
+      cubit
+        ..attachSource('orders', 'j2')
+        ..relink('j2', const DropTarget('bb', 'orders'));
+      cubit.tapNode(NodeKind.source, 'orders');
+      expect(data().selectedId, isNull);
+      expect(data().lit, {'j1', 'j2'});
+      cubit.tapNode(
+        NodeKind.destination,
+        'bb',
+        folder: const DropTarget('bb', 'orders'),
+      );
+      expect(data().lit, {'j1', 'j2'});
+      // a folder nobody writes to clears it
+      cubit.tapNode(
+        NodeKind.destination,
+        'bb',
+        folder: const DropTarget('bb', 'users'),
+      );
+      expect(data().shown, isEmpty);
+
+      // picking one of the lit ones selects it
+      cubit.tapNode(NodeKind.source, 'orders');
+      cubit.tapNode(NodeKind.config, 'j2');
+      expect(data().selectedId, 'j2');
+      expect(data().lit, isEmpty);
+      cubit.select(null);
+      expect(data().shown, isEmpty);
+    },
+  );
+
+  test(
     'only an edit not saved is a change; undoing it or saving leaves none',
     () async {
       final cubit = await loaded();

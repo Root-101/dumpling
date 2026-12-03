@@ -248,7 +248,12 @@ class SourceNodeView extends StatelessWidget {
 
 class ConfigNodeView extends StatelessWidget {
   final BackupConfig config;
+
+  /// Lit: the one selected, or one of those of the node clicked
   final bool selected;
+
+  /// With its buttons on the corner: only the one selected
+  final bool actions;
   final NodeHandlers handlers;
   final VoidCallback onEdit;
 
@@ -259,6 +264,7 @@ class ConfigNodeView extends StatelessWidget {
   const ConfigNodeView({
     required this.config,
     required this.selected,
+    required this.actions,
     required this.handlers,
     required this.onEdit,
     required this.onRun,
@@ -547,7 +553,7 @@ class ConfigNodeView extends StatelessWidget {
             onDown: (e) => handlers.portDown(NodeKind.config, config.id, e),
           ),
         ),
-        if (selected)
+        if (actions)
           // above the node: on it they would cover the cron of its title
           Positioned(
             right: -11,
@@ -624,8 +630,8 @@ class _CornerButton extends StatelessWidget {
 class DestinationNodeView extends StatelessWidget {
   final DestinationNode destination;
 
-  /// The (folder) target of the selected config here: '' = the root, null = none
-  final String? selectedFolder;
+  /// The folders the configs chosen write to here: '' = the root
+  final Set<String> selectedFolders;
 
   /// Where the wire being dragged would land: '' = the root, null = none
   final String? targetFolder;
@@ -641,7 +647,7 @@ class DestinationNodeView extends StatelessWidget {
 
   const DestinationNodeView({
     required this.destination,
-    required this.selectedFolder,
+    required this.selectedFolders,
     required this.targetFolder,
     required this.linking,
     required this.rootUsed,
@@ -656,7 +662,7 @@ class DestinationNodeView extends StatelessWidget {
     final colors = app.colors;
     final d = destination;
     final noFolders = d.folders.isEmpty;
-    final rootSel = selectedFolder == '';
+    final rootSel = selectedFolders.contains('');
 
     Widget dropOutline(bool target, Widget child) {
       if (target) {
@@ -733,7 +739,7 @@ class DestinationNodeView extends StatelessWidget {
                 for (final f in d.folders)
                   _FolderRow(
                     folder: f,
-                    selected: selectedFolder == f,
+                    selected: selectedFolders.contains(f),
                     wrap: (child) => dropOutline(targetFolder == f, child),
                   ),
                 if (noFolders)
@@ -805,10 +811,10 @@ class DestinationNodeView extends StatelessWidget {
                 14,
             child: NodePort(
               size: 12,
-              fill: selectedFolder == f
+              fill: selectedFolders.contains(f)
                   ? colors.brand.primary
                   : colors.surface.background,
-              border: selectedFolder == f
+              border: selectedFolders.contains(f)
                   ? colors.brand.primary
                   : colors.surface.wire,
             ),

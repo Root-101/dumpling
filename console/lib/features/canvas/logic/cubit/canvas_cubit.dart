@@ -315,17 +315,30 @@ class CanvasCubit extends Cubit<CanvasState>
   void select(String? configId) =>
       _edit(_data.copyWith(selectedId: () => configId));
 
-  /// A click (no drag) on a node selects its config, or the first config
-  /// that uses the source / destination
-  void tapNode(NodeKind kind, String id) {
-    final match = _data.configs.where(
-      (c) => switch (kind) {
-        NodeKind.config => c.id == id,
-        NodeKind.source => c.sourceId == id,
-        NodeKind.destination => c.destinationId == id,
-      },
+  /// A click (no drag) on a node. A config is selected. A source, or the
+  /// [folder] of a destination, selects its config when it has one, and with
+  /// several only lights them: none is picked by guess. The header of a
+  /// destination ([folder] null) lights all that write to it
+  void tapNode(NodeKind kind, String id, {DropTarget? folder}) {
+    final match = [
+      for (final c in _data.configs)
+        if (switch (kind) {
+          NodeKind.config => c.id == id,
+          NodeKind.source => c.sourceId == id,
+          NodeKind.destination =>
+            c.destinationId == id &&
+                (folder == null || c.folderId == folder.folderId),
+        })
+          c.id,
+    ];
+    final one =
+        match.length == 1 && (kind != NodeKind.destination || folder != null);
+    _edit(
+      _data.copyWith(
+        selectedId: () => one ? match.first : null,
+        lit: one ? const {} : match.toSet(),
+      ),
     );
-    if (match.isNotEmpty) select(match.first.id);
   }
 
   /// A wire dropped from a source creates a config halfway. Its schedule,

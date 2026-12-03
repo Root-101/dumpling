@@ -10,6 +10,10 @@ class CanvasData {
   final List<DestinationNode> destinations;
   final String? selectedId;
 
+  /// The configs lit without one selected: those of the source, destination
+  /// or folder clicked, when it has several
+  final Set<String> lit;
+
   /// To make unique ids of new configs
   final int seq;
 
@@ -29,6 +33,7 @@ class CanvasData {
     this.workspace,
     this.loaded = false,
     this.selectedId,
+    this.lit = const {},
     this.seq = 1,
     this.order = const {},
   });
@@ -41,6 +46,7 @@ class CanvasData {
       sourcePool = const [],
       destinationPool = const [],
       selectedId = null,
+      lit = const {},
       seq = 1,
       order = const {};
 
@@ -56,12 +62,19 @@ class CanvasData {
       sourcePool: canvas.sourcePool,
       destinationPool: canvas.destinationPool,
       selectedId: canvas.configs.any((c) => c.id == selected) ? selected : null,
+      lit: {
+        for (final c in canvas.configs)
+          if (lit.any((id) => (canvas.ids[id] ?? id) == c.id)) c.id,
+      },
       seq: seq,
       order: canvas.order,
     );
   }
 
   BackupConfig? get selected => config(selectedId);
+
+  /// The configs shown as chosen: the selected one, or the [lit] ones
+  Set<String> get shown => selectedId != null ? {selectedId!} : lit;
 
   SourceNode? source(String? id) => _find(sources, id, (s) => s.id);
 
@@ -99,6 +112,7 @@ class CanvasData {
     List<BackupConfig>? configs,
     List<DestinationNode>? destinations,
     String? Function()? selectedId,
+    Set<String>? lit,
     int? seq,
     List<SourceNode>? sourcePool,
     List<DestinationNode>? destinationPool,
@@ -109,6 +123,8 @@ class CanvasData {
     configs: configs ?? this.configs,
     destinations: destinations ?? this.destinations,
     selectedId: selectedId != null ? selectedId() : this.selectedId,
+    // a selection (or its clearing) drops what was lit
+    lit: lit ?? (selectedId != null ? const {} : this.lit),
     seq: seq ?? this.seq,
     sourcePool: sourcePool ?? this.sourcePool,
     destinationPool: destinationPool ?? this.destinationPool,
