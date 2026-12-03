@@ -8,7 +8,7 @@ released: what each version brought is in the [changelog](CHANGELOG.md).
 
 Already defined, what comes next. Not started.
 
-1. [ ] **Live runs in the console:** the run log and its dialog follow each run's step, bytes and
+1. [x] **Live runs in the console:** the run log and its dialog follow each run's step, bytes and
    percentage as it goes, without Refresh. The service already streams one run as Server-Sent
    Events (`GET …/runs/{id}/events`, made for pipelines); the console can follow a run with it, or
    with a stream of the whole workspace. Until then a run in progress shows a generic bar and the
