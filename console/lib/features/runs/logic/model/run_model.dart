@@ -98,11 +98,15 @@ class RunModel {
 
   /// How far a run in progress is (0 to 0.99), measured against the last one
   /// that succeeded: an estimate, the database may have grown. Null when
-  /// there is nothing to measure against
+  /// there is nothing to measure against, and once it wrote more than that
+  /// one: the estimate was wrong, and a full bar would say it is ending
   double? get progress {
     final expected = expectedBytes ?? 0;
-    if (status != RunStatus.running || expected <= 0) return null;
-    return ((sizeBytes ?? 0) / expected).clamp(0, 0.99).toDouble();
+    final size = sizeBytes ?? 0;
+    if (status != RunStatus.running || expected <= 0 || size >= expected) {
+      return null;
+    }
+    return (size / expected).clamp(0, 0.99).toDouble();
   }
 
   /// [progress] as a whole percentage, for `~63 %`

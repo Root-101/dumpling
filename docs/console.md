@@ -188,7 +188,7 @@ The screen follows the runs of the workspace on its own, whoever starts them (th
 now, a pipeline through the API): the row shows the ring and *Started 15 min ago · ~58 %* while
 it runs, then its result and its next run, with a notice when it ends. The percentage is the
 bytes written against the size of the last backup of that config that succeeded, so it is an
-estimate (`~`, never above 99) and a config without one shows no percentage. The run log, its
+estimate (`~`): a config without one shows no percentage, nor a run that already wrote more than it. The run log, its
 dialog and the canvas follow the same stream; if it drops, the console opens it again and
 meanwhile asks for the runs in progress.
 
@@ -386,7 +386,7 @@ once the run ended *Retry now* (failed) or *Run again* (succeeded) starts its co
 
 A run in progress updates on its own, in the list (*In progress · ~58 % · 612.40 MB so far*) and
 in its dialog: the bar fills with the percentage (it only moves, without a previous backup to
-compare with) and the log grows line by line. A run started elsewhere appears at the top by itself.
+compare with or once past its size), the duration counts and the log grows line by line. A run started elsewhere appears at the top by itself.
 
 To restore a backup, see [`restore.md`](restore.md).
 

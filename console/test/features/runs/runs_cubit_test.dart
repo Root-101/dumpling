@@ -172,11 +172,15 @@ void main() {
     expect(cubit.state.data.details['r9']!.log, hasLength(1));
   });
 
-  test('how far a run is: against the last one, never past 99 %', () {
+  test('how far a run is: against the last one, unknown once past it', () {
     expect(run('r', status: RunStatus.running, size: 5).progress, isNull);
     expect(
       run('r', status: RunStatus.running, size: 300, expected: 200).progress,
-      0.99,
+      isNull,
+    );
+    expect(
+      run('r', status: RunStatus.running, size: 199, expected: 200).percent,
+      99,
     );
     expect(run('r', size: 100, expected: 200).progress, isNull);
     expect(

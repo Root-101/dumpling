@@ -251,6 +251,7 @@ class _Result extends StatelessWidget {
     final colors = app.colors;
     final color = RunStatusLabel.colorOf(run.status);
     final size = run.sizeBytes;
+    final running = run.status == RunStatus.running;
     final (String title, Widget body) = switch (run.status) {
       RunStatus.success => (
         t.resultSuccess,
@@ -309,11 +310,6 @@ class _Result extends StatelessWidget {
                 backgroundColor: color.withValues(alpha: 0.16),
               ),
             ),
-            8.gap(),
-            Text(
-              t.resultRunning,
-              style: app.styles.s.copyWith(color: colors.neutral.grey3),
-            ),
           ],
         ),
       ),
@@ -328,21 +324,43 @@ class _Result extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox.square(
-            dimension: 18,
-            child: Center(child: RunStatusLabel.glyphOf(run.status, size: 14)),
-          ),
-          10.gap(),
+          // a run in progress has its bar instead, as wide as the box
+          if (!running) ...[
+            SizedBox.square(
+              dimension: 18,
+              child: Center(
+                child: RunStatusLabel.glyphOf(run.status, size: 14),
+              ),
+            ),
+            10.gap(),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  title,
-                  style: app.styles.m.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: app.styles.m.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                    if (running) ...[
+                      12.gap(),
+                      Text(
+                        t.resultRunning,
+                        style: app.styles.s.copyWith(
+                          color: colors.neutral.grey3,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 2.gap(),
                 body,
@@ -396,7 +414,15 @@ class _Meta extends StatelessWidget {
         ),
         item(
           t.columnDuration,
-          Text(RunsScreen.durationOf(run.duration), style: value),
+          Text(
+            RunsScreen.durationOf(
+              // so far, on the clock of the service: each event repaints it
+              run.status == RunStatus.running
+                  ? app.clock.now().difference(run.startedAt)
+                  : run.duration,
+            ),
+            style: value,
+          ),
         ),
         item(
           t.columnStartedBy,
