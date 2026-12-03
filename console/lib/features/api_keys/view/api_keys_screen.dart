@@ -129,7 +129,8 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
                         ? ErrorPage.of(state.exception, onRetry: cubit.reload)
                         : _buildSkeleton();
                   }
-                  return SingleChildScrollView(
+                  // the search stays in place: only the rows scroll
+                  return Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: app.dimensions.padding.xxl,
                       vertical: app.dimensions.padding.xl,
@@ -209,43 +210,48 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSimpleTable(
-          toolbar: Row(
-            children: [
-              Expanded(
-                child: AppTextSearchField(
-                  controller: _searchController,
-                  hint: t.search,
-                  // filters the keys already loaded: no wait
-                  delay: 0,
-                  onSearch: cubit.search,
+        Flexible(
+          child: AppSimpleTable(
+            fill: true,
+            toolbar: Row(
+              children: [
+                Expanded(
+                  child: AppTextSearchField(
+                    controller: _searchController,
+                    hint: t.search,
+                    // filters the keys already loaded: no wait
+                    delay: 0,
+                    onSearch: cubit.search,
+                  ),
                 ),
-              ),
-              app.dimensions.padding.sm.gap(),
-              _buildFilter(data),
+                app.dimensions.padding.sm.gap(),
+                _buildFilter(data),
+              ],
+            ),
+            columns: _columns,
+            onReorder: cubit.reorder,
+            reorderBlocked: data.filtered
+                ? app.intl.common.clearToReorder
+                : null,
+            rows: [
+              for (final key in data.visibleKeys)
+                AppTableRow(_buildCells(data, key), id: key.id),
             ],
+            placeholder: data.keys.isEmpty
+                ? AppTablePlaceholder(
+                    title: t.emptyTitle,
+                    description: t.emptyDescription,
+                    action: t.create,
+                    onPressed: () => _openForm(),
+                  )
+                : data.visibleKeys.isEmpty
+                ? AppTablePlaceholder(
+                    title: app.intl.common.noMatches,
+                    action: app.intl.common.clearSearch,
+                    onPressed: _clearFilters,
+                  )
+                : null,
           ),
-          columns: _columns,
-          onReorder: cubit.reorder,
-          reorderBlocked: data.filtered ? app.intl.common.clearToReorder : null,
-          rows: [
-            for (final key in data.visibleKeys)
-              AppTableRow(_buildCells(data, key), id: key.id),
-          ],
-          placeholder: data.keys.isEmpty
-              ? AppTablePlaceholder(
-                  title: t.emptyTitle,
-                  description: t.emptyDescription,
-                  action: t.create,
-                  onPressed: () => _openForm(),
-                )
-              : data.visibleKeys.isEmpty
-              ? AppTablePlaceholder(
-                  title: app.intl.common.noMatches,
-                  action: app.intl.common.clearSearch,
-                  onPressed: _clearFilters,
-                )
-              : null,
         ),
         12.gap(),
         Text(

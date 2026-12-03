@@ -204,7 +204,8 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
                         ? ErrorPage.of(state.exception, onRetry: cubit.reload)
                         : _buildSkeleton(state.data);
                   }
-                  return SingleChildScrollView(
+                  // the summary stays in place: only the rows scroll
+                  return Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: app.dimensions.padding.xxl,
                       vertical: app.dimensions.padding.xl,
@@ -221,7 +222,7 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
                         ],
                         _buildSummary(state.data),
                         SizedBox(height: app.dimensions.padding.l),
-                        _buildTable(state.data),
+                        Flexible(child: _buildTable(state.data)),
                       ],
                     ),
                   );
@@ -455,6 +456,7 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
     final t = app.intl.backups;
     final format = app.dateFormatter.time;
     return AppSimpleTable(
+      fill: true,
       minWidth: 1120,
       toolbar: Row(
         children: [

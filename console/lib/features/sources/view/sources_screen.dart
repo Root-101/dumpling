@@ -162,12 +162,16 @@ class _SourcesScreenState extends State<SourcesScreen> with UrlDialog {
                         ? ErrorPage.of(state.exception, onRetry: cubit.reload)
                         : _buildSkeleton();
                   }
-                  return SingleChildScrollView(
+                  // the search stays in place: only the rows scroll
+                  return Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: app.dimensions.padding.xxl,
                       vertical: app.dimensions.padding.xl,
                     ),
-                    child: _buildTable(state.data),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [Flexible(child: _buildTable(state.data))],
+                    ),
                   );
                 },
               ),
@@ -238,6 +242,7 @@ class _SourcesScreenState extends State<SourcesScreen> with UrlDialog {
 
   Widget _buildTable(SourcesData data) {
     return AppSimpleTable(
+      fill: true,
       toolbar: Row(
         children: [
           Expanded(

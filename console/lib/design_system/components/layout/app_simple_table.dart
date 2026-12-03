@@ -86,6 +86,11 @@ class AppSimpleTable extends StatelessWidget {
   /// Why the rows can't move now (a filter on): the handles are dimmed
   final String? reorderBlocked;
 
+  /// Never taller than the height it is given (inside a `Flexible`): past it
+  /// the rows scroll, and the toolbar, the column titles and the hint stay in
+  /// place
+  final bool fill;
+
   const AppSimpleTable({
     required this.columns,
     required this.rows,
@@ -97,6 +102,7 @@ class AppSimpleTable extends StatelessWidget {
     this.body,
     this.onReorder,
     this.reorderBlocked,
+    this.fill = false,
     super.key,
   });
 
@@ -107,7 +113,24 @@ class AppSimpleTable extends StatelessWidget {
     final divider = BorderSide(
       color: app.colors.neutral.white.withValues(alpha: 0.08),
     );
+    final body = [
+      if (onReorder == null)
+        for (final row in rows) _buildBodyRow(row, divider)
+      else
+        AppReorderableList<AppTableRow>(
+          items: rows,
+          keyOf: (row) => row.id!,
+          onReorder: onReorder!,
+          itemBuilder: (index, row) => _buildBodyRow(
+            row,
+            divider,
+            handle: AppDragHandle(index: index, blocked: reorderBlocked),
+          ),
+        ),
+      ?placeholder,
+    ];
     final table = Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           height: headerHeight,
@@ -123,20 +146,12 @@ class AppSimpleTable extends StatelessWidget {
               ),
           ]),
         ),
-        if (onReorder == null)
-          for (final row in rows) _buildBodyRow(row, divider)
+        if (fill)
+          Flexible(
+            child: SingleChildScrollView(child: Column(children: body)),
+          )
         else
-          AppReorderableList<AppTableRow>(
-            items: rows,
-            keyOf: (row) => row.id!,
-            onReorder: onReorder!,
-            itemBuilder: (index, row) => _buildBodyRow(
-              row,
-              divider,
-              handle: AppDragHandle(index: index, blocked: reorderBlocked),
-            ),
-          ),
-        ?placeholder,
+          ...body,
         if (hint != null) _buildHint(hint!),
       ],
     );
@@ -148,6 +163,7 @@ class AppSimpleTable extends StatelessWidget {
         border: Border.all(color: app.colors.neutral.grey5),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (toolbar != null)
@@ -165,21 +181,38 @@ class AppSimpleTable extends StatelessWidget {
               ),
               child: toolbar,
             ),
-          if (body != null) ...[body!, ?placeholder],
-          if (body == null)
-            LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth >= minWidth) return table;
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(width: minWidth, child: table),
-                );
-              },
+          if (this.body != null)
+            ...filling(
+              fill,
+              fill
+                  ? SingleChildScrollView(
+                      child: Column(children: [this.body!, ?placeholder]),
+                    )
+                  : Column(children: [this.body!, ?placeholder]),
+            ),
+          if (this.body == null)
+            ...filling(
+              fill,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth >= minWidth) return table;
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(width: minWidth, child: table),
+                  );
+                },
+              ),
             ),
         ],
       ),
     );
   }
+
+  /// [child] in the height left at most when the table [fill]s, as high as
+  /// it is otherwise
+  static List<Widget> filling(bool fill, Widget child) => [
+    fill ? Flexible(child: child) : child,
+  ];
 
   Widget _buildBodyRow(AppTableRow row, BorderSide divider, {Widget? handle}) {
     return Container(

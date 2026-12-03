@@ -192,12 +192,16 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
                         ? ErrorPage.of(state.exception, onRetry: cubit.reload)
                         : _buildSkeleton();
                   }
-                  return SingleChildScrollView(
+                  // the search stays in place: only the runs scroll
+                  return Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: app.dimensions.padding.xxl,
                       vertical: app.dimensions.padding.xl,
                     ),
-                    child: _buildList(state.data),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [Flexible(child: _buildList(state.data))],
+                    ),
                   );
                 },
               ),
@@ -267,11 +271,13 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
             ),
           ),
       ],
+      fill: true,
     );
   }
 
-  /// The log's box: [toolbar] on top, then [children]
-  Widget _panel(Widget toolbar, List<Widget> children) {
+  /// The log's box: [toolbar] on top, then [children], which scroll under it
+  /// once the box would be taller than the height it is given ([fill])
+  Widget _panel(Widget toolbar, List<Widget> children, {bool fill = false}) {
     final colors = app.colors;
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -281,6 +287,7 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
         border: Border.all(color: colors.neutral.grey5),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
@@ -297,7 +304,17 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
             ),
             child: toolbar,
           ),
-          ...children,
+          if (fill)
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
+              ),
+            )
+          else
+            ...children,
         ],
       ),
     );
