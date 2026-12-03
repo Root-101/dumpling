@@ -736,11 +736,18 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
                       : app.storageFormatter.formatSize(last.sizeBytes!),
                 RunStatus.failed => last.error ?? '',
                 RunStatus.queued => app.intl.canvas.runStatus.queued,
-                RunStatus.running => t.startedAgo(
-                  time: RunsScreen.durationOf(
+                RunStatus.running => switch ((
+                  RunsScreen.durationOf(
                     app.clock.now().difference(last.startedAt),
                   ),
-                ),
+                  last.percent,
+                )) {
+                  (final time, final percent?) => t.startedAgoOf(
+                    time: time,
+                    percent: percent,
+                  ),
+                  (final time, null) => t.startedAgo(time: time),
+                },
               },
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -1110,8 +1110,8 @@ class AppTexts$runs$es implements AppTexts$runs$en {
   String runStarted({required String name}) =>
       '${name} empezó: síguela en el registro de ejecuciones';
   @override
-  String get logWhenDone =>
-      'El log se escribe cuando termina la ejecución. Actualiza para verlo.';
+  String get logLive =>
+      'El log aparece aquí a medida que la ejecución lo escribe.';
   @override
   String get noLog => 'Esta ejecución no tiene log.';
   @override
@@ -1142,6 +1142,9 @@ class AppTexts$runs$es implements AppTexts$runs$en {
   @override
   String soFar({required String size}) => 'En curso · ${size} hasta ahora';
   @override
+  String soFarOf({required Object percent, required Object size}) =>
+      'En curso · ~${percent} % · ${size} hasta ahora';
+  @override
   String get columnStartedBy => 'Iniciada por';
   @override
   String get sourceType => 'Tipo de origen';
@@ -1168,7 +1171,7 @@ class AppTexts$runs$es implements AppTexts$runs$en {
   @override
   String get resultFailed => 'El backup falló';
   @override
-  String get resultRunning => 'En curso. Actualiza para ver cuánto avanzó.';
+  String get resultRunning => 'En curso. Se actualiza solo.';
   @override
   String get resultQueued =>
       'Empieza cuando termine la ejecución en curso de esta config.';
@@ -1275,6 +1278,9 @@ class AppTexts$backups$es implements AppTexts$backups$en {
   String inTime({required Object time}) => 'en ${time}';
   @override
   String startedAgo({required Object time}) => 'Empezó hace ${time}';
+  @override
+  String startedAgoOf({required Object time, required Object percent}) =>
+      'Empezó hace ${time} · ~${percent} %';
   @override
   String runNowFor({required Object name}) => 'Ejecutar ${name} ahora';
   @override
@@ -2982,7 +2988,8 @@ extension on AppTextsEs {
           'runs.runStarted' => ({
             required String name,
           }) => '${name} empezó: síguela en el registro de ejecuciones',
-          'runs.logWhenDone' => 'El log se escribe cuando termina la ejecución. Actualiza para verlo.',
+          'runs.logLive' =>
+            'El log aparece aquí a medida que la ejecución lo escribe.',
           'runs.noLog' => 'Esta ejecución no tiene log.',
           'runs.today' => ({required String date}) => 'Hoy · ${date} (UTC)',
           'runs.yesterday' => ({
@@ -3013,6 +3020,10 @@ extension on AppTextsEs {
           'runs.soFar' => ({
             required String size,
           }) => 'En curso · ${size} hasta ahora',
+          'runs.soFarOf' => ({
+            required Object percent,
+            required Object size,
+          }) => 'En curso · ~${percent} % · ${size} hasta ahora',
           'runs.columnStartedBy' => 'Iniciada por',
           'runs.sourceType' => 'Tipo de origen',
           'runs.destinationType' => 'Tipo de destino',
@@ -3031,7 +3042,7 @@ extension on AppTextsEs {
           'runs.stepWaiting' => 'En espera',
           'runs.resultSuccess' => 'Backup guardado',
           'runs.resultFailed' => 'El backup falló',
-          'runs.resultRunning' => 'En curso. Actualiza para ver cuánto avanzó.',
+          'runs.resultRunning' => 'En curso. Se actualiza solo.',
           'runs.resultQueued' =>
             'Empieza cuando termine la ejecución en curso de esta config.',
           'backups.title' => 'Backups',
@@ -3098,6 +3109,10 @@ extension on AppTextsEs {
           'backups.startedAgo' => ({
             required Object time,
           }) => 'Empezó hace ${time}',
+          'backups.startedAgoOf' => ({
+            required Object time,
+            required Object percent,
+          }) => 'Empezó hace ${time} · ~${percent} %',
           'backups.runNowFor' => ({
             required Object name,
           }) => 'Ejecutar ${name} ahora',

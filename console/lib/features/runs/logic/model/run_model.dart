@@ -105,6 +105,12 @@ class RunModel {
     return ((sizeBytes ?? 0) / expected).clamp(0, 0.99).toDouble();
   }
 
+  /// [progress] as a whole percentage, for `~63 %`
+  int? get percent => switch (progress) {
+    final p? => (p * 100).round(),
+    null => null,
+  };
+
   bool get manual => trigger == 'manual';
 
   bool get byApi => trigger == 'api';

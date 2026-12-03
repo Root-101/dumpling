@@ -1449,9 +1449,8 @@ class AppTexts$runs$en {
   String runStarted({required String name}) =>
       '${name} started: it follows in the run log';
 
-  /// en: 'The log is written when the run ends. Refresh to see it.'
-  String get logWhenDone =>
-      'The log is written when the run ends. Refresh to see it.';
+  /// en: 'The log shows here as the run writes it.'
+  String get logLive => 'The log shows here as the run writes it.';
 
   /// en: 'This run has no log.'
   String get noLog => 'This run has no log.';
@@ -1490,6 +1489,10 @@ class AppTexts$runs$en {
 
   /// en: 'In progress · {size: String} so far'
   String soFar({required String size}) => 'In progress · ${size} so far';
+
+  /// en: 'In progress · ~{percent: int} % · {size: String} so far'
+  String soFarOf({required int percent, required String size}) =>
+      'In progress · ~${percent} % · ${size} so far';
 
   /// en: 'Started by'
   String get columnStartedBy => 'Started by';
@@ -1530,8 +1533,8 @@ class AppTexts$runs$en {
   /// en: 'The backup failed'
   String get resultFailed => 'The backup failed';
 
-  /// en: 'Running. Refresh to see how far it got.'
-  String get resultRunning => 'Running. Refresh to see how far it got.';
+  /// en: 'Running. It updates on its own.'
+  String get resultRunning => 'Running. It updates on its own.';
 
   /// en: 'It starts when the run of this config in progress ends.'
   String get resultQueued =>
@@ -1684,6 +1687,10 @@ class AppTexts$backups$en {
 
   /// en: 'Started {time: String} ago'
   String startedAgo({required String time}) => 'Started ${time} ago';
+
+  /// en: 'Started {time: String} ago · ~{percent: int} %'
+  String startedAgoOf({required String time, required int percent}) =>
+      'Started ${time} ago · ~${percent} %';
 
   /// en: 'Run {name: String} now'
   String runNowFor({required String name}) => 'Run ${name} now';
@@ -3649,8 +3656,7 @@ extension on AppTexts {
           'runs.runStarted' => ({
             required String name,
           }) => '${name} started: it follows in the run log',
-          'runs.logWhenDone' =>
-            'The log is written when the run ends. Refresh to see it.',
+          'runs.logLive' => 'The log shows here as the run writes it.',
           'runs.noLog' => 'This run has no log.',
           'runs.today' => ({required String date}) => 'Today · ${date} (UTC)',
           'runs.yesterday' => ({
@@ -3681,6 +3687,10 @@ extension on AppTexts {
           'runs.soFar' => ({
             required String size,
           }) => 'In progress · ${size} so far',
+          'runs.soFarOf' => ({
+            required int percent,
+            required String size,
+          }) => 'In progress · ~${percent} % · ${size} so far',
           'runs.columnStartedBy' => 'Started by',
           'runs.sourceType' => 'Source type',
           'runs.destinationType' => 'Destination type',
@@ -3698,7 +3708,7 @@ extension on AppTexts {
           'runs.stepWaiting' => 'Waiting',
           'runs.resultSuccess' => 'Backup saved',
           'runs.resultFailed' => 'The backup failed',
-          'runs.resultRunning' => 'Running. Refresh to see how far it got.',
+          'runs.resultRunning' => 'Running. It updates on its own.',
           'runs.resultQueued' =>
             'It starts when the run of this config in progress ends.',
           'backups.title' => 'Backups',
@@ -3764,6 +3774,10 @@ extension on AppTexts {
           'backups.startedAgo' => ({
             required String time,
           }) => 'Started ${time} ago',
+          'backups.startedAgoOf' => ({
+            required String time,
+            required int percent,
+          }) => 'Started ${time} ago · ~${percent} %',
           'backups.runNowFor' => ({required String name}) => 'Run ${name} now',
           'backups.showRuns' => 'Show run history',
           'backups.hideRuns' => 'Hide run history',

@@ -563,9 +563,15 @@ class _RunRow extends StatelessWidget {
       RunStatus.failed => run.error ?? '—',
       RunStatus.queued => t.queued,
       RunStatus.running =>
-        size != null && size > 0
-            ? t.soFar(size: app.storageFormatter.formatSize(size))
-            : t.inProgress,
+        size == null || size <= 0
+            ? t.inProgress
+            : switch (run.percent) {
+                final percent? => t.soFarOf(
+                  percent: percent,
+                  size: app.storageFormatter.formatSize(size),
+                ),
+                null => t.soFar(size: app.storageFormatter.formatSize(size)),
+              },
     };
     return Container(
       constraints: const BoxConstraints(minHeight: 64),

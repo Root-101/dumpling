@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Backups, the run log, the dialog of a run and the canvas follow the runs of the workspace live,
+  whoever started them: no more polling after Run now, and no Refresh to see how far a run got.
+- A run in progress shows an estimated percentage (*~58 %*) next to its bytes, a bar that fills
+  with it, and its log as it is written.
+- Countdowns and *started … ago* use the clock of the service.
+- If the stream drops the console opens it again (2 s to 30 s apart) and meanwhile asks for the
+  runs in progress.
+
 ## 0.1.9
 
 - Sources: the type *Dumpling* backs up the workspace itself. Its form has nothing to fill in (the

@@ -39,6 +39,12 @@ class LastRun {
     error: json['error'],
   );
 
+  /// [progress] as a whole percentage, for `~63 %`
+  int? get percent => switch (progress) {
+    final p? => (p * 100).round(),
+    null => null,
+  };
+
   /// Queued or running: not ended yet
   bool get running => status == RunStatus.running || status == RunStatus.queued;
 }

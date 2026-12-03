@@ -278,8 +278,6 @@ class _Result extends StatelessWidget {
           ),
         ),
       ),
-      // shortcut: no live progress (the service only stores the bytes so far),
-      // a generic bar until the run updates come over a websocket (ROADMAP)
       RunStatus.queued => (
         RunStatusLabel.labelOf(run.status),
         Text(
@@ -288,16 +286,24 @@ class _Result extends StatelessWidget {
         ),
       ),
       RunStatus.running => (
-        size != null && size > 0
-            ? t.soFar(size: app.storageFormatter.formatSize(size))
-            : t.inProgress,
+        size == null || size <= 0
+            ? t.inProgress
+            : switch (run.percent) {
+                final percent? => t.soFarOf(
+                  percent: percent,
+                  size: app.storageFormatter.formatSize(size),
+                ),
+                null => t.soFar(size: app.storageFormatter.formatSize(size)),
+              },
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             4.gap(),
             ClipRRect(
               borderRadius: BorderRadius.circular(3),
+              // how far it is against the last backup; moving, without one
               child: LinearProgressIndicator(
+                value: run.progress,
                 minHeight: 6,
                 color: color,
                 backgroundColor: color.withValues(alpha: 0.16),
@@ -608,11 +614,11 @@ class _Log extends StatelessWidget {
                   ),
                 )
               : log.isEmpty
-              // the service writes the log when the run ends
+              // not a line yet: queued, or just started
               ? Text(
                   run.status == RunStatus.running ||
                           run.status == RunStatus.queued
-                      ? t.logWhenDone
+                      ? t.logLive
                       : t.noLog,
                   style: app.styles.s.copyWith(color: colors.neutral.grey3),
                 )

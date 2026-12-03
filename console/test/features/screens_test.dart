@@ -5,7 +5,8 @@ import 'package:console/app_exporter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Size, TextField;
+import 'package:material_ui/material_ui.dart'
+    show LinearProgressIndicator, Size, TextField;
 import 'package:mocktail/mocktail.dart';
 
 import '../support/fixtures.dart';
@@ -831,6 +832,52 @@ void main() {
     await tester.tap(find.text('Close'));
     await settle(tester);
     expect(find.text('The backup failed'), findsNothing);
+  });
+
+  testWidgets('A run in progress shows how far it is, and its log', (
+    tester,
+  ) async {
+    when(() => auth.auth).thenReturn(session());
+    final live = run(
+      'r9',
+      config: 'Live one',
+      status: RunStatus.running,
+      size: 126 * 1024 * 1024,
+      expected: 200 * 1024 * 1024,
+      log: ['Dumping into bucket'],
+    );
+    final loaded = runs.state;
+    whenListen(
+      runs,
+      const Stream<RunsState>.empty(),
+      initialState: RunsFollowedState(live, data: loaded.data.withLive(live)),
+    );
+    addTearDown(
+      () => whenListen(
+        runs,
+        const Stream<RunsState>.empty(),
+        initialState: loaded,
+      ),
+    );
+    await pumpApp(tester);
+    RouteConfig.router.go('/workspaces/production/runs/r9');
+    await settle(tester);
+
+    // in its row and in its dialog
+    expect(
+      find.text('In progress · ~63 % · 126.00 MB so far'),
+      findsNWidgets(2),
+    );
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      0.63,
+    );
+    expect(
+      find.textContaining('Dumping into bucket', findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Run again closes the run, and it stays closed', (tester) async {

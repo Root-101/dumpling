@@ -622,7 +622,7 @@ runs:
   retryNow: 'Retry now'
   runAgain: 'Run again'
   runStarted: '{name: String} started: it follows in the run log'
-  logWhenDone: 'The log is written when the run ends. Refresh to see it.'
+  logLive: 'The log shows here as the run writes it.'
   noLog: 'This run has no log.'
   today: 'Today · {date: String} (UTC)'
   yesterday: 'Yesterday · {date: String} (UTC)'
@@ -636,6 +636,7 @@ runs:
   savedIn: '{size: String} in {duration: String}'
   inProgress: 'In progress'
   soFar: 'In progress · {size: String} so far'
+  soFarOf: 'In progress · ~{percent: int} % · {size: String} so far'
   columnStartedBy: 'Started by'
   sourceType: 'Source type'
   destinationType: 'Destination type'
@@ -649,7 +650,7 @@ runs:
   stepWaiting: 'Waiting'
   resultSuccess: 'Backup saved'
   resultFailed: 'The backup failed'
-  resultRunning: 'Running. Refresh to see how far it got.'
+  resultRunning: 'Running. It updates on its own.'
   resultQueued: 'It starts when the run of this config in progress ends.'
 
 backups:
@@ -698,6 +699,7 @@ backups:
   sortManualSub: 'Drag the rows to order them'
   inTime: 'in {time: String}'
   startedAgo: 'Started {time: String} ago'
+  startedAgoOf: 'Started {time: String} ago · ~{percent: int} %'
   runNowFor: 'Run {name: String} now'
   showRuns: 'Show run history'
   hideRuns: 'Hide run history'

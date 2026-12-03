@@ -179,5 +179,10 @@ void main() {
       0.99,
     );
     expect(run('r', size: 100, expected: 200).progress, isNull);
+    expect(
+      run('r', status: RunStatus.running, size: 126, expected: 200).percent,
+      63,
+    );
+    expect(run('r', status: RunStatus.running, size: 5).percent, isNull);
   });
 }
