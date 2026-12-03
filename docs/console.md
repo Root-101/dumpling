@@ -50,6 +50,10 @@ then **Backups** and the **Pipeline editor**, **Sources** and **Destinations**, 
 with the number of failing backups, and the **API keys**. At its foot the **language** and **Sign out**. The notch in the
 middle of its edge expands it to show the names, and folds it again.
 
+A list longer than the screen (Backups, Sources, Destinations, the Run log, the API keys) scrolls
+only its rows: the summary, the search and filters, the column titles and the line under the table
+stay in place.
+
 **Behind it:** the failing count comes from the statistics of the workspace
 ([`GET /api/workspaces`](api.md#list-workspaces)).
 
@@ -117,6 +121,11 @@ The heart of Dumpling: **sources** on the left, **destinations** on the right an
 its folders, and a config is created between them. Each config node shows its name, its schedule,
 its last run (with its result) and its next one, in UTC with the local time under them; each
 source and destination shows the logo of its type.
+
+A click on a config selects it: its flow lights up and its buttons (edit, run, delete) show over
+its corner. A click on a source, or on a folder of a destination, selects the config that uses it;
+when several do, they all light up and none is selected, so the next click picks one. The header
+of a destination lights every config that writes to it. A click on empty space clears it.
 
 Sources, destinations and configs made through the API come without a place: the ones a config
 uses land on the canvas (sources on the left, destinations on the right, each config between its

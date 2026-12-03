@@ -5,10 +5,18 @@
 - Backups, the run log, the dialog of a run and the canvas follow the runs of the workspace live,
   whoever started them: no more polling after Run now, and no Refresh to see how far a run got.
 - A run in progress shows an estimated percentage (*~58 %*) next to its bytes, a bar that fills
-  with it, and its log as it is written.
+  with it, how long it has been running and its log as it is written. Without a previous backup
+  to compare with, or once the run wrote more than it, there is no percentage and the bar only
+  moves.
 - Countdowns and *started … ago* use the clock of the service.
 - If the stream drops the console opens it again (2 s to 30 s apart) and meanwhile asks for the
   runs in progress.
+- *View run* in the run log only turns bold under the pointer.
+- Pipeline editor: a click on a source or on a folder of a destination selects its config, and
+  with several lights them all without selecting one; the header of a destination lights every
+  config that writes to it. Before, the first config that used the node was selected.
+- Backups, sources, destinations, the run log and the API keys scroll only their rows: the
+  summary, the search and filters, the column titles and the line under the table stay in place.
 
 ## 0.1.9
 

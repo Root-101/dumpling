@@ -13,6 +13,9 @@ have the release candidates before 0.1.0 one by one.
   so a browser with the wrong time shows the same. For scripts,
   [`GET /api/workspaces/{slug}/runs/events`](docs/api.md#follow-every-run-of-a-workspace) streams
   them as Server-Sent Events. No database change.
+- **Console:** lists scroll only their rows, with the search and the column titles in place; in
+  the pipeline editor a click on a folder of a destination selects the config that writes to it,
+  or lights them all when there are several.
 
 ## 0.1.9
 
