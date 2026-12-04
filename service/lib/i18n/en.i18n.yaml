@@ -19,6 +19,8 @@ errors:
     notFound: 'The config "{id: String}" does not exist in this workspace.'
   apiKeys:
     notFound: 'The API key "{id: String}" does not exist in this workspace.'
+  alerts:
+    notFound: 'The alert "{id: String}" does not exist in this workspace.'
   runs:
     notFound: 'The run "{id: String}" does not exist in this workspace.'
   transfer:
@@ -51,3 +53,12 @@ errors:
     label: 'Up to {max: int} letters, digits, . _ or -'
     canvasPosition: 'x and y must be between -{max: int} and {max}'
     postgresUrl: 'Not a PostgreSQL connection URL (postgresql://user:password@host:5432/database)'
+    alertTypeDisabled: 'This type of alert is not available yet'
+    webhookUrl: 'Not a URL (https://host/path)'
+    alertSubjectLines: 'The subject is one line'
+    alertPlaceholder: 'Unknown placeholder "{name: String}": use {known: String}'
+# What a test of an alert sends, in the language of who asks for it
+alerts:
+  test:
+    subject: 'Dumpling test alert'
+    message: 'This is a test of the alerts of the workspace "{workspace: String}" in Dumpling. If you can read it, they work.'

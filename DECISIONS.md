@@ -268,3 +268,24 @@ an export of any earlier version of the file.
 | A real export of each version in `test/features/transfer/exports/` | The tests exported and imported with the same code, so a field renamed passed them. The file is written by the released code of that version and never regenerated: a break fails in CI |
 | A version without its file, or its step, fails the tests        | Raising `version` can't be forgotten half way                                                                                              |
 | A file of a newer version is refused, saying to update          | An older Dumpling can't know what a newer one wrote; guessing would import a workspace with pieces missing                                 |
+
+## 22. Alerts
+
+An alert tells someone outside the console that a backup failed. Built like sources and
+destinations (a type with its driver and its settings as JSON), but apart from them.
+
+| Decision                                                              | Why                                                                                                                                  |
+|-----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| A driver per type (`AlertDriver`), with one method that sends         | A new way to tell (Telegram, ntfy) is one more enum value with its driver, as a new database is                                      |
+| Their own table and section, not nodes of the canvas                  | They are not part of what is backed up nor where: `CanvasService.save` stays as it is                                                |
+| The message and the subject live in the settings JSON, not in columns | A later type without a message would leave a column unused                                                                           |
+| The URL of a webhook is the secret; only its host is stored in clear  | The URLs of Slack or Discord carry their token. The host is enough to recognize it in the list and in an error                       |
+| `AlertService` listens to `BackupEngine.events`                       | The engine doesn't know alerts exist, and a send that fails can't change a run                                                       |
+| Only failed runs, of the whole workspace                              | The least that is useful. Which events and which configs each alert covers can come later without changing the table                 |
+| The last send is kept in memory                                       | A column or a table that the events feed would replace is not worth a migration; a restart forgets it                                |
+| The test sends a fixed text in the language of the request            | The test proves the connection; a run has no request to take a language from, so the real message is in English (§11)                |
+| "No saving without a test" is a rule of the form, not of the API      | As sources and destinations: the API saves what is valid, and a script may create an alert for a server that is not up yet           |
+| Only the admin, no `alert.*` for API keys                             | An alert makes the service connect and send data wherever it says                                                                    |
+| 10 s per answer, no redirects, the answer of a webhook never read, 3 tries | §15: the server is another machine. A failed webhook can only say `host answered HTTP 404`                                      |
+| `mailer` for SMTP, the one dependency added                           | SMTP with STARTTLS and its sign-in is not in Dart nor in Winter, and writing it by hand is where mistakes with credentials are made  |
+| Exported with the workspace, in an optional field                     | A Dumpling source backs them up too; files without them stay importable, so `TransferFile.version` doesn't change                    |

@@ -28,6 +28,9 @@ dependencies:
   crypto: 3.0.8                 #sha256 of the encryption key
   pointycastle: 4.0.0           #AES-GCM
 
+  #alerts
+  mailer: 7.3.1                 #SMTP, for the email alerts
+
 dev_dependencies:
   lints: 6.1.0
   test: 1.33.0

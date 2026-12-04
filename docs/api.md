@@ -190,6 +190,19 @@ GET /api/destination-types
 ]
 ```
 
+```http
+GET /api/alert-types
+```
+
+```json
+[
+  {"type": "webhook", "enabled": true},
+  {"type": "email", "enabled": true}
+]
+```
+
+Only for the admin, as every route of [the alerts](#alerts).
+
 ## Workspaces
 
 Separate canvases, each one with its sources, destinations, configs and runs. A workspace is named
@@ -299,16 +312,18 @@ Without `workspace`, every workspace. The file an import reads back:
       "workspace": {"name": "Docs tour", "description": "Examples of api.md", "color": 4280391411, "defaults": {"schedule": "30 1 * * *", "compression": "none", "object_key": "{db}/{yyyy}-{MM}-{dd}-{run_id}"}},
       "canvas": {"sources": […], "destinations": […], "configs": […]},
       "secrets": {"src_qnr4bf2dwuxtg3uz": "q1Zk…", "dst_6zzbgd4gbnfidygl": "Rw0C…"},
-      "runs": […]
+      "runs": […],
+      "alerts": [{"id": "alr_c5m2xkq7hd3wfz4a", "name": "ops-channel", "type": "webhook", "settings": {"host": "hooks.slack.com", "message": null}, "enabled": true}]
     }
   ]
 }
 ```
 
 `canvas` is what [Get the canvas](#get-the-canvas) answers (each node with its `position`).
-`secrets` holds the credentials of each source and destination as they are stored: encrypted with
+`secrets` holds the credentials of each source, destination and alert as they are stored: encrypted with
 `SECRETS_ENCRYPTION_KEY` and bound to the id of their row, never in clear. `runs` are the runs of
-the last 30 days that ended, with their log, oldest first. `version` is the version of the format,
+the last 30 days that ended, with their log, oldest first. `alerts` are [the alerts](#alerts) of
+the workspace; a file without them (of 0.2.0 or before) is imported the same. `version` is the version of the format,
 not of Dumpling: it goes up only when a newer Dumpling writes something an older import can't read.
 
 ### Import workspaces
@@ -332,7 +347,8 @@ ones already added: all or none. Its runs are finished ones: a `status` other th
 A `422` names what failed: `format` when it isn't an export, `version` when it is one of a newer
 Dumpling,
 `workspaces[0].secrets.src_…` when a credential doesn't decrypt (another `SECRETS_ENCRYPTION_KEY`),
-or a field under `workspaces[0].canvas` as in [Save the canvas](#save-the-canvas). The configs come
+a field under `workspaces[0].canvas` as in [Save the canvas](#save-the-canvas), or one under
+`workspaces[0].alerts[0]` as in [Create an alert](#create-an-alert). The configs come
 back enabled or disabled as they were, and their schedules start.
 
 ## Sources
@@ -1135,3 +1151,131 @@ DELETE /api/workspaces/e2e/keys/key_7h2k9q4mxcd5fe3a
 ```
 
 `204`. Whatever uses it gets a `401` from its next request; the runs it started stay, with its name.
+
+## Alerts
+
+Who is told, outside the console, when a backup fails. A workspace has any number of alerts, each
+of a type (`webhook`, `email`) with the settings of that type. Every run of the workspace that ends
+`failed` (by its schedule, by hand or by a key) is sent to every enabled alert: three tries, and a
+send that fails changes nothing of the run. Only the admin manages them (`alert.list`, `alert.get`,
+`alert.create`, `alert.update`, `alert.delete`, `alert.test`): no API key can have those
+permissions. Deleting the workspace deletes them.
+
+### List alerts
+
+```http
+GET /api/workspaces/e2e/alerts
+```
+
+```json
+[
+  {
+    "id": "alr_c5m2xkq7hd3wfz4a", "workspace": "e2e", "name": "ops-channel", "type": "webhook",
+    "settings": {"host": "hooks.slack.com", "message": null},
+    "enabled": true,
+    "last_send": {"status": "sent", "message": null, "test": false, "duration_ms": 214, "sent_at": "2026-12-04T03:00:12.000Z"},
+    "created_at": "2026-12-03T18:02:11.000Z", "updated_at": "2026-12-03T18:02:11.000Z"
+  },
+  {
+    "id": "alr_w7d3p9nb2k5vxe6r", "workspace": "e2e", "name": "dba-mail", "type": "email",
+    "settings": {"host": "smtp.example.com", "port": 587, "security": "starttls", "username": "dumpling", "from": "dumpling@example.com", "to": ["dba@example.com"], "subject": null, "message": null},
+    "enabled": false, "last_send": null, …
+  }
+]
+```
+
+In their order. The secrets never come back: the URL of a webhook (only its `host` is kept in
+clear) and the password of an email. `last_send` is the last thing it sent, a failed run or a test
+(`test`), with `status` `sent` or `failed` and, when it failed, why in `message`
+(`hooks.slack.com answered HTTP 404`). It is kept in memory: `null` until it sends something after
+the service starts. `GET …/alerts/{id}` answers one.
+
+### Create an alert
+
+```http
+POST /api/workspaces/e2e/alerts
+Content-Type: application/json
+
+{"name": "ops-channel", "type": "webhook", "settings": {"url": "https://hooks.slack.com/services/T0/B0/x", "message": "Backup failed: {config} · {error}"}}
+```
+
+`201` with the alert as in the list, enabled.
+
+| Type      | `settings`                                                                                                                                         |
+|-----------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `webhook` | `url` (`http://` or `https://`, write-only), `message`                                                                                               |
+| `email`   | `host`, `port` (by default the one of `security`), `security` (`starttls` 587, the default; `tls` 465; `none` 25), `username` and `password` (write-only; both or none), `from`, `to` (1 to 20 addresses), `subject`, `message` |
+
+`message` and `subject` are optional templates. Without them: `Backup failed: {config} ({source} →
+{destination}) · {error}` and `Backup failed: {config}`. They take `{workspace}`, `{config}`,
+`{source}`, `{destination}`, `{error}`, `{run_id}`, `{started_at}` and `{duration}`; any other
+`{name}` is a `422`. The subject is one line. What is sent is in English, as the errors of a run.
+
+A webhook gets a `POST` with this JSON (`run` as in [the run log](#run-log)); `text` and `content`
+are the message, for Slack and Discord. Its answer is not read beyond the status: any `2xx` is
+sent, a redirect is not followed.
+
+```json
+{
+  "event": "run.failed",
+  "workspace": "e2e",
+  "run": {"id": "run_nxp6zspfy62edr5k", "config_id": "cfg_b2n23owtlcev45ue", "config_name": "Nightly custom", "status": "failed", "error": "pg_dump: connection refused", …},
+  "text": "Backup failed: Nightly custom (orders-db → r2-backups) · pg_dump: connection refused",
+  "content": "Backup failed: Nightly custom (orders-db → r2-backups) · pg_dump: connection refused"
+}
+```
+
+### Edit an alert
+
+```http
+PUT /api/workspaces/e2e/alerts/alr_c5m2xkq7hd3wfz4a
+```
+
+The same body as to create it. A secret left out keeps the stored one; the password of an email
+only while `host`, `port`, `security` and `username` stay the same, otherwise it is a `422` asking
+for it. Another `type` needs its own secrets.
+
+### Enable or disable an alert
+
+```http
+PUT /api/workspaces/e2e/alerts/alr_c5m2xkq7hd3wfz4a/enabled
+Content-Type: application/json
+
+{"enabled": false}
+```
+
+The alert as in the list. A disabled one keeps everything and sends nothing but tests.
+
+### Test an alert
+
+```http
+POST /api/workspaces/e2e/alerts/test
+POST /api/workspaces/e2e/alerts/test?alert=alr_c5m2xkq7hd3wfz4a
+POST /api/workspaces/e2e/alerts/alr_c5m2xkq7hd3wfz4a/test
+```
+
+The first two take the body of [Create an alert](#create-an-alert) and save nothing: the form
+before it is saved, and with `?alert=` the stored secrets of the alert being edited fill the ones
+left out. The third sends with a saved alert and keeps the result as its `last_send`. All send a
+fixed test message in the language of the request (`Accept-Language`), not the alert's own; a
+webhook gets `"event": "test"`. `200` with what happened, at most 10 s later:
+
+```json
+{"status": "failed", "message": "hooks.slack.com answered HTTP 404", "test": true, "duration_ms": 187, "sent_at": "2026-12-04T15:02:11.000Z"}
+```
+
+### Reorder alerts
+
+```http
+PUT /api/workspaces/e2e/alerts/order
+```
+
+As [the sources](#reorder-sources): every alert of the workspace, each once, in the new order.
+
+### Delete an alert
+
+```http
+DELETE /api/workspaces/e2e/alerts/alr_c5m2xkq7hd3wfz4a
+```
+
+`204`.

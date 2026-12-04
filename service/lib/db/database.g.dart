@@ -4160,6 +4160,637 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
   }
 }
 
+class $AlertTableTable extends AlertTable
+    with TableInfo<$AlertTableTable, AlertTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlertTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workspaceSlugMeta = const VerificationMeta(
+    'workspaceSlug',
+  );
+  @override
+  late final GeneratedColumn<String> workspaceSlug = GeneratedColumn<String>(
+    'workspace_slug',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES workspace (slug) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AlertType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AlertType>($AlertTableTable.$convertertype);
+  static const VerificationMeta _settingsMeta = const VerificationMeta(
+    'settings',
+  );
+  @override
+  late final GeneratedColumn<String> settings = GeneratedColumn<String>(
+    'settings',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _secretsEncryptedMeta = const VerificationMeta(
+    'secretsEncrypted',
+  );
+  @override
+  late final GeneratedColumn<String> secretsEncrypted = GeneratedColumn<String>(
+    'secrets_encrypted',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    workspaceSlug,
+    name,
+    type,
+    settings,
+    secretsEncrypted,
+    enabled,
+    position,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alert';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AlertTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_slug')) {
+      context.handle(
+        _workspaceSlugMeta,
+        workspaceSlug.isAcceptableOrUnknown(
+          data['workspace_slug']!,
+          _workspaceSlugMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_workspaceSlugMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('settings')) {
+      context.handle(
+        _settingsMeta,
+        settings.isAcceptableOrUnknown(data['settings']!, _settingsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_settingsMeta);
+    }
+    if (data.containsKey('secrets_encrypted')) {
+      context.handle(
+        _secretsEncryptedMeta,
+        secretsEncrypted.isAcceptableOrUnknown(
+          data['secrets_encrypted']!,
+          _secretsEncryptedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_secretsEncryptedMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AlertTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AlertTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      workspaceSlug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workspace_slug'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      type: $AlertTableTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      settings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}settings'],
+      )!,
+      secretsEncrypted: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}secrets_encrypted'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AlertTableTable createAlias(String alias) {
+    return $AlertTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AlertType, String, String> $convertertype =
+      const EnumNameConverter<AlertType>(AlertType.values);
+}
+
+class AlertTableData extends DataClass implements Insertable<AlertTableData> {
+  /// `alr_` and 16 random characters.
+  final String id;
+
+  /// Deleting the workspace deletes its alerts.
+  final String workspaceSlug;
+  final String name;
+  final AlertType type;
+
+  /// [AlertSettings.stored]: never a secret.
+  final String settings;
+
+  /// The secrets as JSON (`{"url": …}`), encrypted with [SecretCipher] bound
+  /// to [id].
+  final String secretsEncrypted;
+
+  /// A disabled alert keeps everything but sends nothing.
+  final bool enabled;
+
+  /// Its place in the list, set by hand (dragging); new ones go last.
+  final int position;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const AlertTableData({
+    required this.id,
+    required this.workspaceSlug,
+    required this.name,
+    required this.type,
+    required this.settings,
+    required this.secretsEncrypted,
+    required this.enabled,
+    required this.position,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_slug'] = Variable<String>(workspaceSlug);
+    map['name'] = Variable<String>(name);
+    {
+      map['type'] = Variable<String>(
+        $AlertTableTable.$convertertype.toSql(type),
+      );
+    }
+    map['settings'] = Variable<String>(settings);
+    map['secrets_encrypted'] = Variable<String>(secretsEncrypted);
+    map['enabled'] = Variable<bool>(enabled);
+    map['position'] = Variable<int>(position);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  AlertTableCompanion toCompanion(bool nullToAbsent) {
+    return AlertTableCompanion(
+      id: Value(id),
+      workspaceSlug: Value(workspaceSlug),
+      name: Value(name),
+      type: Value(type),
+      settings: Value(settings),
+      secretsEncrypted: Value(secretsEncrypted),
+      enabled: Value(enabled),
+      position: Value(position),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AlertTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AlertTableData(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceSlug: serializer.fromJson<String>(json['workspaceSlug']),
+      name: serializer.fromJson<String>(json['name']),
+      type: $AlertTableTable.$convertertype.fromJson(
+        serializer.fromJson<String>(json['type']),
+      ),
+      settings: serializer.fromJson<String>(json['settings']),
+      secretsEncrypted: serializer.fromJson<String>(json['secretsEncrypted']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      position: serializer.fromJson<int>(json['position']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceSlug': serializer.toJson<String>(workspaceSlug),
+      'name': serializer.toJson<String>(name),
+      'type': serializer.toJson<String>(
+        $AlertTableTable.$convertertype.toJson(type),
+      ),
+      'settings': serializer.toJson<String>(settings),
+      'secretsEncrypted': serializer.toJson<String>(secretsEncrypted),
+      'enabled': serializer.toJson<bool>(enabled),
+      'position': serializer.toJson<int>(position),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AlertTableData copyWith({
+    String? id,
+    String? workspaceSlug,
+    String? name,
+    AlertType? type,
+    String? settings,
+    String? secretsEncrypted,
+    bool? enabled,
+    int? position,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => AlertTableData(
+    id: id ?? this.id,
+    workspaceSlug: workspaceSlug ?? this.workspaceSlug,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    settings: settings ?? this.settings,
+    secretsEncrypted: secretsEncrypted ?? this.secretsEncrypted,
+    enabled: enabled ?? this.enabled,
+    position: position ?? this.position,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AlertTableData copyWithCompanion(AlertTableCompanion data) {
+    return AlertTableData(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceSlug: data.workspaceSlug.present
+          ? data.workspaceSlug.value
+          : this.workspaceSlug,
+      name: data.name.present ? data.name.value : this.name,
+      type: data.type.present ? data.type.value : this.type,
+      settings: data.settings.present ? data.settings.value : this.settings,
+      secretsEncrypted: data.secretsEncrypted.present
+          ? data.secretsEncrypted.value
+          : this.secretsEncrypted,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      position: data.position.present ? data.position.value : this.position,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertTableData(')
+          ..write('id: $id, ')
+          ..write('workspaceSlug: $workspaceSlug, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('settings: $settings, ')
+          ..write('secretsEncrypted: $secretsEncrypted, ')
+          ..write('enabled: $enabled, ')
+          ..write('position: $position, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    workspaceSlug,
+    name,
+    type,
+    settings,
+    secretsEncrypted,
+    enabled,
+    position,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AlertTableData &&
+          other.id == this.id &&
+          other.workspaceSlug == this.workspaceSlug &&
+          other.name == this.name &&
+          other.type == this.type &&
+          other.settings == this.settings &&
+          other.secretsEncrypted == this.secretsEncrypted &&
+          other.enabled == this.enabled &&
+          other.position == this.position &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AlertTableCompanion extends UpdateCompanion<AlertTableData> {
+  final Value<String> id;
+  final Value<String> workspaceSlug;
+  final Value<String> name;
+  final Value<AlertType> type;
+  final Value<String> settings;
+  final Value<String> secretsEncrypted;
+  final Value<bool> enabled;
+  final Value<int> position;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const AlertTableCompanion({
+    this.id = const Value.absent(),
+    this.workspaceSlug = const Value.absent(),
+    this.name = const Value.absent(),
+    this.type = const Value.absent(),
+    this.settings = const Value.absent(),
+    this.secretsEncrypted = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.position = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AlertTableCompanion.insert({
+    required String id,
+    required String workspaceSlug,
+    required String name,
+    required AlertType type,
+    required String settings,
+    required String secretsEncrypted,
+    this.enabled = const Value.absent(),
+    this.position = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       workspaceSlug = Value(workspaceSlug),
+       name = Value(name),
+       type = Value(type),
+       settings = Value(settings),
+       secretsEncrypted = Value(secretsEncrypted);
+  static Insertable<AlertTableData> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceSlug,
+    Expression<String>? name,
+    Expression<String>? type,
+    Expression<String>? settings,
+    Expression<String>? secretsEncrypted,
+    Expression<bool>? enabled,
+    Expression<int>? position,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceSlug != null) 'workspace_slug': workspaceSlug,
+      if (name != null) 'name': name,
+      if (type != null) 'type': type,
+      if (settings != null) 'settings': settings,
+      if (secretsEncrypted != null) 'secrets_encrypted': secretsEncrypted,
+      if (enabled != null) 'enabled': enabled,
+      if (position != null) 'position': position,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AlertTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? workspaceSlug,
+    Value<String>? name,
+    Value<AlertType>? type,
+    Value<String>? settings,
+    Value<String>? secretsEncrypted,
+    Value<bool>? enabled,
+    Value<int>? position,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return AlertTableCompanion(
+      id: id ?? this.id,
+      workspaceSlug: workspaceSlug ?? this.workspaceSlug,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      settings: settings ?? this.settings,
+      secretsEncrypted: secretsEncrypted ?? this.secretsEncrypted,
+      enabled: enabled ?? this.enabled,
+      position: position ?? this.position,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceSlug.present) {
+      map['workspace_slug'] = Variable<String>(workspaceSlug.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $AlertTableTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (settings.present) {
+      map['settings'] = Variable<String>(settings.value);
+    }
+    if (secretsEncrypted.present) {
+      map['secrets_encrypted'] = Variable<String>(secretsEncrypted.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertTableCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceSlug: $workspaceSlug, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('settings: $settings, ')
+          ..write('secretsEncrypted: $secretsEncrypted, ')
+          ..write('enabled: $enabled, ')
+          ..write('position: $position, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ApiKeyTableTable extends ApiKeyTable
     with TableInfo<$ApiKeyTableTable, ApiKeyTableData> {
   @override
@@ -5088,6 +5719,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ConfigTableTable configTable = $ConfigTableTable(this);
   late final $RunTableTable runTable = $RunTableTable(this);
+  late final $AlertTableTable alertTable = $AlertTableTable(this);
   late final $ApiKeyTableTable apiKeyTable = $ApiKeyTableTable(this);
   late final $DestinationFolderTableTable destinationFolderTable =
       $DestinationFolderTableTable(this);
@@ -5109,6 +5741,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     destinationTable,
     configTable,
     runTable,
+    alertTable,
     apiKeyTable,
     destinationFolderTable,
     runConfigStarted,
@@ -5150,6 +5783,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('run', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'workspace',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('alert', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -5276,6 +5916,23 @@ final class $$WorkspaceTableTableReferences
     );
 
     final cache = $_typedResult.readTableOrNull(_runTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AlertTableTable, List<AlertTableData>>
+  _alertTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.alertTable,
+    aliasName: 'workspace__slug__alert__workspace_slug',
+  );
+
+  $$AlertTableTableProcessedTableManager get alertTableRefs {
+    final manager = $$AlertTableTableTableManager($_db, $_db.alertTable).filter(
+      (f) => f.workspaceSlug.slug.sqlEquals($_itemColumn<String>('slug')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_alertTableRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5446,6 +6103,31 @@ class $$WorkspaceTableTableFilterComposer
           }) => $$RunTableTableFilterComposer(
             $db: $db,
             $table: $db.runTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> alertTableRefs(
+    Expression<bool> Function($$AlertTableTableFilterComposer f) f,
+  ) {
+    final $$AlertTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.slug,
+      referencedTable: $db.alertTable,
+      getReferencedColumn: (t) => t.workspaceSlug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlertTableTableFilterComposer(
+            $db: $db,
+            $table: $db.alertTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5681,6 +6363,31 @@ class $$WorkspaceTableTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> alertTableRefs<T extends Object>(
+    Expression<T> Function($$AlertTableTableAnnotationComposer a) f,
+  ) {
+    final $$AlertTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.slug,
+      referencedTable: $db.alertTable,
+      getReferencedColumn: (t) => t.workspaceSlug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlertTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.alertTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> apiKeyTableRefs<T extends Object>(
     Expression<T> Function($$ApiKeyTableTableAnnotationComposer a) f,
   ) {
@@ -5725,6 +6432,7 @@ class $$WorkspaceTableTableTableManager
             bool destinationTableRefs,
             bool configTableRefs,
             bool runTableRefs,
+            bool alertTableRefs,
             bool apiKeyTableRefs,
           })
         > {
@@ -5803,6 +6511,7 @@ class $$WorkspaceTableTableTableManager
                 destinationTableRefs = false,
                 configTableRefs = false,
                 runTableRefs = false,
+                alertTableRefs = false,
                 apiKeyTableRefs = false,
               }) {
                 return PrefetchHooks(
@@ -5812,6 +6521,7 @@ class $$WorkspaceTableTableTableManager
                     if (destinationTableRefs) db.destinationTable,
                     if (configTableRefs) db.configTable,
                     if (runTableRefs) db.runTable,
+                    if (alertTableRefs) db.alertTable,
                     if (apiKeyTableRefs) db.apiKeyTable,
                   ],
                   addJoins: null,
@@ -5897,6 +6607,26 @@ class $$WorkspaceTableTableTableManager
                           referencedColumn: 'workspace_slug',
                           typedResults: items,
                         ),
+                      if (alertTableRefs)
+                        await $_getPrefetchedDataByColumns<
+                          WorkspaceTableData,
+                          $WorkspaceTableTable,
+                          AlertTableData,
+                          $AlertTableTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WorkspaceTableTableReferences
+                              ._alertTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WorkspaceTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).alertTableRefs,
+                          currentColumn: 'slug',
+                          referencedColumn: 'workspace_slug',
+                          typedResults: items,
+                        ),
                       if (apiKeyTableRefs)
                         await $_getPrefetchedDataByColumns<
                           WorkspaceTableData,
@@ -5942,6 +6672,7 @@ typedef $$WorkspaceTableTableProcessedTableManager =
         bool destinationTableRefs,
         bool configTableRefs,
         bool runTableRefs,
+        bool alertTableRefs,
         bool apiKeyTableRefs,
       })
     >;
@@ -8661,6 +9392,417 @@ typedef $$RunTableTableProcessedTableManager =
       RunTableData,
       PrefetchHooks Function({bool workspaceSlug, bool configId})
     >;
+typedef $$AlertTableTableCreateCompanionBuilder = AlertTableCompanion Function({
+  required String id,
+  required String workspaceSlug,
+  required String name,
+  required AlertType type,
+  required String settings,
+  required String secretsEncrypted,
+  Value<bool> enabled,
+  Value<int> position,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+typedef $$AlertTableTableUpdateCompanionBuilder = AlertTableCompanion Function({
+  Value<String> id,
+  Value<String> workspaceSlug,
+  Value<String> name,
+  Value<AlertType> type,
+  Value<String> settings,
+  Value<String> secretsEncrypted,
+  Value<bool> enabled,
+  Value<int> position,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$AlertTableTableReferences
+    extends BaseReferences<_$AppDatabase, $AlertTableTable, AlertTableData> {
+  $$AlertTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $WorkspaceTableTable _workspaceSlugTable(_$AppDatabase db) =>
+      db.workspaceTable.createAlias('alert__workspace_slug__workspace__slug');
+
+  $$WorkspaceTableTableProcessedTableManager get workspaceSlug {
+    final $_column = $_itemColumn<String>('workspace_slug')!;
+
+    final manager = $$WorkspaceTableTableTableManager(
+      $_db,
+      $_db.workspaceTable,
+    ).filter((f) => f.slug.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_workspaceSlugTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AlertTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AlertTableTable> {
+  $$AlertTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AlertType, AlertType, String> get type =>
+      $composableBuilder(
+        column: $table.type,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get settings => $composableBuilder(
+    column: $table.settings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get secretsEncrypted => $composableBuilder(
+    column: $table.secretsEncrypted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$WorkspaceTableTableFilterComposer get workspaceSlug {
+    final $$WorkspaceTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workspaceSlug,
+      referencedTable: $db.workspaceTable,
+      getReferencedColumn: (t) => t.slug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkspaceTableTableFilterComposer(
+            $db: $db,
+            $table: $db.workspaceTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AlertTableTable> {
+  $$AlertTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get settings => $composableBuilder(
+    column: $table.settings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get secretsEncrypted => $composableBuilder(
+    column: $table.secretsEncrypted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$WorkspaceTableTableOrderingComposer get workspaceSlug {
+    final $$WorkspaceTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workspaceSlug,
+      referencedTable: $db.workspaceTable,
+      getReferencedColumn: (t) => t.slug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkspaceTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.workspaceTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AlertTableTable> {
+  $$AlertTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AlertType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get settings =>
+      $composableBuilder(column: $table.settings, builder: (column) => column);
+
+  GeneratedColumn<String> get secretsEncrypted => $composableBuilder(
+    column: $table.secretsEncrypted,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$WorkspaceTableTableAnnotationComposer get workspaceSlug {
+    final $$WorkspaceTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workspaceSlug,
+      referencedTable: $db.workspaceTable,
+      getReferencedColumn: (t) => t.slug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkspaceTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.workspaceTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AlertTableTable,
+          AlertTableData,
+          $$AlertTableTableFilterComposer,
+          $$AlertTableTableOrderingComposer,
+          $$AlertTableTableAnnotationComposer,
+          $$AlertTableTableCreateCompanionBuilder,
+          $$AlertTableTableUpdateCompanionBuilder,
+          (AlertTableData, $$AlertTableTableReferences),
+          AlertTableData,
+          PrefetchHooks Function({bool workspaceSlug})
+        > {
+  $$AlertTableTableTableManager(_$AppDatabase db, $AlertTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AlertTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AlertTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AlertTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> workspaceSlug = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<AlertType> type = const Value.absent(),
+                Value<String> settings = const Value.absent(),
+                Value<String> secretsEncrypted = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AlertTableCompanion(
+                id: id,
+                workspaceSlug: workspaceSlug,
+                name: name,
+                type: type,
+                settings: settings,
+                secretsEncrypted: secretsEncrypted,
+                enabled: enabled,
+                position: position,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String workspaceSlug,
+                required String name,
+                required AlertType type,
+                required String settings,
+                required String secretsEncrypted,
+                Value<bool> enabled = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AlertTableCompanion.insert(
+                id: id,
+                workspaceSlug: workspaceSlug,
+                name: name,
+                type: type,
+                settings: settings,
+                secretsEncrypted: secretsEncrypted,
+                enabled: enabled,
+                position: position,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AlertTableTable, AlertTableData>(table),
+                  $$AlertTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({workspaceSlug = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (workspaceSlug) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.workspaceSlug,
+                        referencedTable: $$AlertTableTableReferences
+                            ._workspaceSlugTable(db),
+                        referencedColumn: $$AlertTableTableReferences
+                            ._workspaceSlugTable(db)
+                            .slug,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AlertTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AlertTableTable,
+      AlertTableData,
+      $$AlertTableTableFilterComposer,
+      $$AlertTableTableOrderingComposer,
+      $$AlertTableTableAnnotationComposer,
+      $$AlertTableTableCreateCompanionBuilder,
+      $$AlertTableTableUpdateCompanionBuilder,
+      (AlertTableData, $$AlertTableTableReferences),
+      AlertTableData,
+      PrefetchHooks Function({bool workspaceSlug})
+    >;
 typedef $$ApiKeyTableTableCreateCompanionBuilder =
     ApiKeyTableCompanion Function({
       required String id,
@@ -9393,6 +10535,8 @@ class $AppDatabaseManager {
       $$ConfigTableTableTableManager(_db, _db.configTable);
   $$RunTableTableTableManager get runTable =>
       $$RunTableTableTableManager(_db, _db.runTable);
+  $$AlertTableTableTableManager get alertTable =>
+      $$AlertTableTableTableManager(_db, _db.alertTable);
   $$ApiKeyTableTableTableManager get apiKeyTable =>
       $$ApiKeyTableTableTableManager(_db, _db.apiKeyTable);
   $$DestinationFolderTableTableTableManager get destinationFolderTable =>

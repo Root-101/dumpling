@@ -173,6 +173,6 @@ curl -u "key_7h2k9q4mxcd5fe3a:4fKq9ZtR2wLx8NvB1cHs6YpJ0eMa3UdG" \
 ## What a key can't do
 
 A key reaches only its workspace and the permissions it was given; never the admin's session, other
-workspaces, export, import or the keys themselves. A wrong key is a `401` and counts as a failed
+workspaces, export, import, the alerts or the keys themselves. A wrong key is a `401` and counts as a failed
 login of its IP. Deleting a key cuts it at its next request; the runs it started stay in the run
 log. More in [`SECURITY.md`](../SECURITY.md).

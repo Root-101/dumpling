@@ -43,6 +43,15 @@ abstract final class Permissions {
   static const String apiKeyUpdate = 'apikey.update';
   static const String apiKeyDelete = 'apikey.delete';
 
+  /// Only the admin: an alert sends what happens in a workspace wherever it
+  /// says, so none of these is in [grantable].
+  static const String alertList = 'alert.list';
+  static const String alertGet = 'alert.get';
+  static const String alertCreate = 'alert.create';
+  static const String alertUpdate = 'alert.update';
+  static const String alertDelete = 'alert.delete';
+  static const String alertTest = 'alert.test';
+
   /// Every permission: add each new one here too.
   static const List<String> all = [
     authSession,
@@ -79,11 +88,17 @@ abstract final class Permissions {
     apiKeyCreate,
     apiKeyUpdate,
     apiKeyDelete,
+    alertList,
+    alertGet,
+    alertCreate,
+    alertUpdate,
+    alertDelete,
+    alertTest,
   ];
 
   /// What an API key may be given: the routes of one workspace. Never the
-  /// session, the other workspaces (list, create, delete, export, import) nor
-  /// the keys themselves, so a key can't make another.
+  /// session, the other workspaces (list, create, delete, export, import), the
+  /// alerts, nor the keys themselves, so a key can't make another.
   static const List<String> grantable = [
     workspaceGet,
     workspaceUpdate,

@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:service/dumpling.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 
+import 'database.steps.dart';
+
 part 'database.g.dart';
 
 // Generate the code with: fvm dart run build_runner build
@@ -19,6 +21,7 @@ part 'database.g.dart';
 @DriftDatabase(
   tables: [
     RunTable,
+    AlertTable,
     ApiKeyTable,
     ConfigTable,
     DestinationFolderTable,
@@ -32,12 +35,21 @@ class AppDatabase extends _$AppDatabase {
 
   /// 1 is the schema of 0.1.6 to 0.2.0.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
+  /// One step per version, run in order from the version of the file. Each
+  /// step only sees the schema of its own version.
+  ///
   /// SQLite leaves the foreign keys off unless asked, on every connection:
   /// without them deleting a workspace would leave its sources behind.
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      // 0.2.0 → the alerts
+      from1To2: (m, schema) async {
+        await m.createTable(schema.alert);
+      },
+    ),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 

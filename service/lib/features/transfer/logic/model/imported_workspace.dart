@@ -10,11 +10,15 @@ class ImportedWorkspace {
   final Map<String, String> secrets;
   final List<ImportedRun> runs;
 
+  /// As exported; none in a file of before they existed.
+  final List<Map<String, dynamic>> alerts;
+
   ImportedWorkspace({
     required this.workspace,
     required this.canvas,
     required this.secrets,
     required this.runs,
+    this.alerts = const [],
   });
 
   factory ImportedWorkspace.fromJson(
@@ -42,6 +46,17 @@ class ImportedWorkspace {
           throw DeserializationException(
             'expected an object',
             path: '$path.runs[$i]',
+          ),
+    ],
+    alerts: [
+      for (final (i, alert)
+          in (json.field<List<Object?>?>('alerts') ?? const []).indexed)
+        if (alert is Map<String, dynamic>)
+          alert
+        else
+          throw DeserializationException(
+            'expected an object',
+            path: '$path.alerts[$i]',
           ),
     ],
   );

@@ -52,6 +52,9 @@ class ServiceMessages
   late final ServiceMessages$errors$en errors = ServiceMessages$errors$en._(
     _root,
   );
+  late final ServiceMessages$alerts$en alerts = ServiceMessages$alerts$en._(
+    _root,
+  );
 }
 
 // Path: errors
@@ -73,12 +76,25 @@ class ServiceMessages$errors$en {
       ServiceMessages$errors$configs$en._(_root);
   late final ServiceMessages$errors$apiKeys$en apiKeys =
       ServiceMessages$errors$apiKeys$en._(_root);
+  late final ServiceMessages$errors$alerts$en alerts =
+      ServiceMessages$errors$alerts$en._(_root);
   late final ServiceMessages$errors$runs$en runs =
       ServiceMessages$errors$runs$en._(_root);
   late final ServiceMessages$errors$transfer$en transfer =
       ServiceMessages$errors$transfer$en._(_root);
   late final ServiceMessages$errors$validations$en validations =
       ServiceMessages$errors$validations$en._(_root);
+}
+
+// Path: alerts
+class ServiceMessages$alerts$en {
+  ServiceMessages$alerts$en._(this._root);
+
+  final ServiceMessages _root; // ignore: unused_field
+
+  // Translations
+  late final ServiceMessages$alerts$test$en test =
+      ServiceMessages$alerts$test$en._(_root);
 }
 
 // Path: errors.auth
@@ -171,6 +187,19 @@ class ServiceMessages$errors$apiKeys$en {
   /// en: 'The API key "{id: String}" does not exist in this workspace.'
   String notFound({required String id}) =>
       'The API key "${id}" does not exist in this workspace.';
+}
+
+// Path: errors.alerts
+class ServiceMessages$errors$alerts$en {
+  ServiceMessages$errors$alerts$en._(this._root);
+
+  final ServiceMessages _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'The alert "{id: String}" does not exist in this workspace.'
+  String notFound({required String id}) =>
+      'The alert "${id}" does not exist in this workspace.';
 }
 
 // Path: errors.runs
@@ -300,6 +329,35 @@ class ServiceMessages$errors$validations$en {
   /// en: 'Not a PostgreSQL connection URL (postgresql://user:password@host:5432/database)'
   String get postgresUrl =>
       'Not a PostgreSQL connection URL (postgresql://user:password@host:5432/database)';
+
+  /// en: 'This type of alert is not available yet'
+  String get alertTypeDisabled => 'This type of alert is not available yet';
+
+  /// en: 'Not a URL (https://host/path)'
+  String get webhookUrl => 'Not a URL (https://host/path)';
+
+  /// en: 'The subject is one line'
+  String get alertSubjectLines => 'The subject is one line';
+
+  /// en: 'Unknown placeholder "{name: String}": use {known: String}'
+  String alertPlaceholder({required String name, required String known}) =>
+      'Unknown placeholder "${name}": use ${known}';
+}
+
+// Path: alerts.test
+class ServiceMessages$alerts$test$en {
+  ServiceMessages$alerts$test$en._(this._root);
+
+  final ServiceMessages _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Dumpling test alert'
+  String get subject => 'Dumpling test alert';
+
+  /// en: 'This is a test of the alerts of the workspace "{workspace: String}" in Dumpling. If you can read it, they work.'
+  String message({required String workspace}) =>
+      'This is a test of the alerts of the workspace "${workspace}" in Dumpling. If you can read it, they work.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -337,6 +395,9 @@ extension on ServiceMessages {
       'errors.apiKeys.notFound' => ({
         required String id,
       }) => 'The API key "${id}" does not exist in this workspace.',
+      'errors.alerts.notFound' => ({
+        required String id,
+      }) => 'The alert "${id}" does not exist in this workspace.',
       'errors.runs.notFound' => ({
         required String id,
       }) => 'The run "${id}" does not exist in this workspace.',
@@ -384,6 +445,18 @@ extension on ServiceMessages {
         required Object max,
       }) => 'x and y must be between -${max} and ${max}',
       'errors.validations.postgresUrl' => 'Not a PostgreSQL connection URL (postgresql://user:password@host:5432/database)',
+      'errors.validations.alertTypeDisabled' =>
+        'This type of alert is not available yet',
+      'errors.validations.webhookUrl' => 'Not a URL (https://host/path)',
+      'errors.validations.alertSubjectLines' => 'The subject is one line',
+      'errors.validations.alertPlaceholder' => ({
+        required String name,
+        required String known,
+      }) => 'Unknown placeholder "${name}": use ${known}',
+      'alerts.test.subject' => 'Dumpling test alert',
+      'alerts.test.message' => ({
+        required String workspace,
+      }) => 'This is a test of the alerts of the workspace "${workspace}" in Dumpling. If you can read it, they work.',
       _ => null,
     };
   }

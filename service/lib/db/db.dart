@@ -1,4 +1,5 @@
 export 'database.dart';
+export 'tables/alerts_table.dart';
 export 'tables/api_keys_table.dart';
 export 'tables/configs_table.dart';
 export 'tables/destination_folders_table.dart';

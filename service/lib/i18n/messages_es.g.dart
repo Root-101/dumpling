@@ -57,6 +57,10 @@ class ServiceMessagesEs
   late final ServiceMessages$errors$es errors = ServiceMessages$errors$es._(
     _root,
   );
+  @override
+  late final ServiceMessages$alerts$es alerts = ServiceMessages$alerts$es._(
+    _root,
+  );
 }
 
 // Path: errors
@@ -85,6 +89,9 @@ class ServiceMessages$errors$es implements ServiceMessages$errors$en {
   late final ServiceMessages$errors$apiKeys$es apiKeys =
       ServiceMessages$errors$apiKeys$es._(_root);
   @override
+  late final ServiceMessages$errors$alerts$es alerts =
+      ServiceMessages$errors$alerts$es._(_root);
+  @override
   late final ServiceMessages$errors$runs$es runs =
       ServiceMessages$errors$runs$es._(_root);
   @override
@@ -93,6 +100,18 @@ class ServiceMessages$errors$es implements ServiceMessages$errors$en {
   @override
   late final ServiceMessages$errors$validations$es validations =
       ServiceMessages$errors$validations$es._(_root);
+}
+
+// Path: alerts
+class ServiceMessages$alerts$es implements ServiceMessages$alerts$en {
+  ServiceMessages$alerts$es._(this._root);
+
+  final ServiceMessagesEs _root; // ignore: unused_field
+
+  // Translations
+  @override
+  late final ServiceMessages$alerts$test$es test =
+      ServiceMessages$alerts$test$es._(_root);
 }
 
 // Path: errors.auth
@@ -181,6 +200,19 @@ class ServiceMessages$errors$apiKeys$es
   @override
   String notFound({required Object id}) =>
       'La API key "${id}" no existe en este workspace.';
+}
+
+// Path: errors.alerts
+class ServiceMessages$errors$alerts$es
+    implements ServiceMessages$errors$alerts$en {
+  ServiceMessages$errors$alerts$es._(this._root);
+
+  final ServiceMessagesEs _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String notFound({required Object id}) =>
+      'La alerta "${id}" no existe en este workspace.';
 }
 
 // Path: errors.runs
@@ -284,6 +316,30 @@ class ServiceMessages$errors$validations$es
   @override
   String get postgresUrl =>
       'No es una URL de conexión de PostgreSQL (postgresql://usuario:contraseña@host:5432/base)';
+  @override
+  String get alertTypeDisabled =>
+      'Este tipo de alerta todavía no está disponible';
+  @override
+  String get webhookUrl => 'No es una URL (https://host/ruta)';
+  @override
+  String get alertSubjectLines => 'El asunto es una sola línea';
+  @override
+  String alertPlaceholder({required Object name, required Object known}) =>
+      'Placeholder desconocido "${name}": usa ${known}';
+}
+
+// Path: alerts.test
+class ServiceMessages$alerts$test$es implements ServiceMessages$alerts$test$en {
+  ServiceMessages$alerts$test$es._(this._root);
+
+  final ServiceMessagesEs _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get subject => 'Prueba de envío de alertas de Dumpling';
+  @override
+  String message({required Object workspace}) =>
+      'Esta es una prueba de las alertas del workspace "${workspace}" en Dumpling. Si puedes leerla, funcionan.';
 }
 
 /// The flat map containing all translations for locale <es>.
@@ -322,6 +378,9 @@ extension on ServiceMessagesEs {
       'errors.apiKeys.notFound' => ({
         required Object id,
       }) => 'La API key "${id}" no existe en este workspace.',
+      'errors.alerts.notFound' => ({
+        required Object id,
+      }) => 'La alerta "${id}" no existe en este workspace.',
       'errors.runs.notFound' => ({
         required Object id,
       }) => 'La ejecución "${id}" no existe en este workspace.',
@@ -370,6 +429,18 @@ extension on ServiceMessagesEs {
         required Object max,
       }) => 'x e y deben estar entre -${max} y ${max}',
       'errors.validations.postgresUrl' => 'No es una URL de conexión de PostgreSQL (postgresql://usuario:contraseña@host:5432/base)',
+      'errors.validations.alertTypeDisabled' =>
+        'Este tipo de alerta todavía no está disponible',
+      'errors.validations.webhookUrl' => 'No es una URL (https://host/ruta)',
+      'errors.validations.alertSubjectLines' => 'El asunto es una sola línea',
+      'errors.validations.alertPlaceholder' => ({
+        required Object name,
+        required Object known,
+      }) => 'Placeholder desconocido "${name}": usa ${known}',
+      'alerts.test.subject' => 'Prueba de envío de alertas de Dumpling',
+      'alerts.test.message' => ({
+        required Object workspace,
+      }) => 'Esta es una prueba de las alertas del workspace "${workspace}" en Dumpling. Si puedes leerla, funcionan.',
       _ => null,
     };
   }

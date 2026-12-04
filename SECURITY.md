@@ -68,6 +68,13 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
   of the service nor any other `PG*` variable of the machine.
 - A destination only writes: `PutObject` (multipart included) and `AbortMultipartUpload`. It never
   lists, reads nor deletes objects.
+- An alert sends what failed in a workspace (names of configs, sources and destinations, the error
+  of the run) wherever it says, so only the admin manages them: no API key can have `alert.*`.
+  The URL of a webhook and the password of an SMTP server are credentials like the others:
+  encrypted, bound to their row, never returned, logged nor shown in an error (only the host is).
+  An email alert with `security` `none` sends that password in clear if the server offers no
+  STARTTLS: only for a server on a network you trust. A webhook doesn't follow redirects and
+  its answer is never read.
 
 **The container**
 

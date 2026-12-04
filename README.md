@@ -47,7 +47,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 > More robust, with more features, and a project people can trust: it backs up the databases of
 > its author's own projects, so it will keep being maintained, and it will stay open source
 > (Apache 2.0). Next: more sources and destinations behind the same contracts (MySQL,
-> MongoDB, Google Drive…), retention of old backups, alerts and downloading a backup from the
+> MongoDB, Google Drive…), retention of old backups and downloading a backup from the
 > console (see [`ROADMAP.md`](ROADMAP.md)). Always keeping its core: **easy to deploy and to use,
 > and very lightweight.**
 
@@ -73,7 +73,7 @@ Every screen, its URL and what it calls: [`docs/console.md`](docs/console.md). T
 a PDF and images: [`docs/design/`](docs/design/README.md).
 
 **What it doesn't do (yet):** restore from the console (it is plain `pg_restore`, see
-[`docs/restore.md`](docs/restore.md)), retention of old backups, alerts, the sources and
+[`docs/restore.md`](docs/restore.md)), retention of old backups, the sources and
 destinations still planned (below; the console shows them as *Soon*), more than one user,
 checking the certificate of a database (`verify-full`). It serves HTTP: put a proxy in front for
 TLS, and publish the port only to it (`127.0.0.1:8080:8080`).

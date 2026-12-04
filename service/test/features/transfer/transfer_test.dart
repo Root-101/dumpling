@@ -27,14 +27,9 @@ void main() {
   );
 
   Future<List<String>> names() async => [
-    for (final w
-        in jsonDecode(
-              (await server.get(
-                '/api/workspaces',
-                headers: server.auth(),
-              )).body,
-            )
-            as List)
+    for (final w in jsonDecode(
+      (await server.get('/api/workspaces', headers: server.auth())).body,
+    ) as List)
       w['name'] as String,
   ];
 
@@ -176,14 +171,12 @@ void main() {
         'password': 'pg-secret',
       });
 
-      final runs =
-          jsonDecode(
-                (await server.get(
-                  '/api/workspaces/$slug/runs',
-                  headers: server.auth(),
-                )).body,
-              )
-              as List;
+      final runs = jsonDecode(
+        (await server.get(
+          '/api/workspaces/$slug/runs',
+          headers: server.auth(),
+        )).body,
+      ) as List;
       expect(runs.single['config_id'], config['id']);
       expect(runs.single['location'], 'backups/orders/x.dump.gz');
     });
@@ -202,9 +195,8 @@ void main() {
           (file['workspaces'] as List).single['secrets']
               as Map<String, dynamic>;
       final id = secrets.keys.first;
-      secrets[id] = SecretCipher(
-        'another-key',
-      ).encrypt('{"password":"x"}', associatedData: id);
+      secrets[id] = SecretCipher('another-key')
+          .encrypt('{"password":"x"}', associatedData: id);
       final before = await names();
 
       final response = await import(file);
@@ -258,6 +250,74 @@ void main() {
       final response = await import({'format': 'other', 'workspaces': []});
       expect(response.statusCode, 422, reason: response.body);
       expect(response.body, contains('format'));
+    });
+
+    test('Should move the alerts, their URL encrypted', () async {
+      await server.createWorkspace('Alerting');
+      const base = '/api/workspaces/alerting/alerts';
+      final headers = {...server.auth(), 'content-type': 'application/json'};
+      Future<String> alert(String name) async {
+        final response = await server.post(
+          base,
+          headers: headers,
+          body: jsonEncode({
+            'name': name,
+            'type': 'webhook',
+            'settings': {
+              'url': 'https://hooks.example.com/$name-t0ken',
+              'message': 'Down: {config}',
+            },
+          }),
+        );
+        expect(response.statusCode, 201, reason: response.body);
+        return response.json['id'] as String;
+      }
+
+      await alert('on');
+      final off = await alert('off');
+      await server.put(
+        '$base/$off/enabled',
+        headers: headers,
+        body: jsonEncode({'enabled': false}),
+      );
+
+      final file = await export('alerting');
+      expect(jsonEncode(file), isNot(contains('t0ken')));
+      final exported = (file['workspaces'] as List).single['alerts'] as List;
+      expect(exported.map((a) => a['name']), ['on', 'off']);
+
+      final response = await import(file);
+      expect(response.statusCode, 201, reason: response.body);
+      final slug = (jsonDecode(response.body) as List).single['slug'];
+      final db = di.find<AppDatabase>();
+      final rows = await (db.select(
+        db.alertTable,
+      )..where((t) => t.workspaceSlug.equals(slug as String))).get();
+      expect(
+        {for (final row in rows) row.name: row.enabled},
+        {'on': true, 'off': false},
+      );
+      for (final row in rows) {
+        expect(jsonDecode(row.settings), {
+          'host': 'hooks.example.com',
+          'message': 'Down: {config}',
+        });
+        expect(Secrets().decrypt(row.id, row.secretsEncrypted), {
+          'url': 'https://hooks.example.com/${row.name}-t0ken',
+        });
+      }
+
+      // Encrypted with another key: nothing is added
+      final secrets =
+          (file['workspaces'] as List).single['secrets']
+              as Map<String, dynamic>;
+      secrets[off] = SecretCipher('another-key')
+          .encrypt('{"url":"https://x.example.com"}', associatedData: off);
+      final before = await names();
+      final refused = await import(file);
+      expect(refused.statusCode, 422, reason: refused.body);
+      expect(refused.body, contains('workspaces[0].secrets.$off'));
+      expect(await names(), before);
     });
   });
 }

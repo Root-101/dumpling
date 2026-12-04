@@ -17,6 +17,8 @@ errors:
     notFound: 'La config "{id}" no existe en este workspace.'
   apiKeys:
     notFound: 'La API key "{id}" no existe en este workspace.'
+  alerts:
+    notFound: 'La alerta "{id}" no existe en este workspace.'
   runs:
     notFound: 'La ejecución "{id}" no existe en este workspace.'
   transfer:
@@ -48,3 +50,12 @@ errors:
     label: 'Hasta {max} letras, dígitos, . _ o -'
     canvasPosition: 'x e y deben estar entre -{max} y {max}'
     postgresUrl: 'No es una URL de conexión de PostgreSQL (postgresql://usuario:contraseña@host:5432/base)'
+    alertTypeDisabled: 'Este tipo de alerta todavía no está disponible'
+    webhookUrl: 'No es una URL (https://host/ruta)'
+    alertSubjectLines: 'El asunto es una sola línea'
+    alertPlaceholder: 'Placeholder desconocido "{name}": usa {known}'
+# What a test of an alert sends, in the language of who asks for it
+alerts:
+  test:
+    subject: 'Prueba de envío de alertas de Dumpling'
+    message: 'Esta es una prueba de las alertas del workspace "{workspace}" en Dumpling. Si puedes leerla, funcionan.'

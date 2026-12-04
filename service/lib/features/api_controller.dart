@@ -14,6 +14,7 @@ class ApiController {
   final CanvasController canvasController;
   final TransferController transferController;
   final ApiKeyController apiKeyController;
+  final AlertController alertController;
 
   ApiController()
     : authController = di.find(),
@@ -24,7 +25,8 @@ class ApiController {
       runController = di.find(),
       canvasController = di.find(),
       transferController = di.find(),
-      apiKeyController = di.find();
+      apiKeyController = di.find(),
+      alertController = di.find();
 
   Route get routing => Route.parent(
     path: '/api',
@@ -312,6 +314,66 @@ class ApiController {
         path: '/workspaces/{workspace}/keys/{key}',
         handler: apiKeyController.delete,
         filterConfig: _permission(Permissions.apiKeyDelete),
+      ),
+      Route.get(
+        key: 'alert.types',
+        path: '/alert-types',
+        handler: alertController.types,
+        filterConfig: _permission(Permissions.alertList),
+      ),
+      Route.get(
+        key: 'alert.list',
+        path: '/workspaces/{workspace}/alerts',
+        handler: alertController.list,
+        filterConfig: _permission(Permissions.alertList),
+      ),
+      Route.post(
+        key: 'alert.create',
+        path: '/workspaces/{workspace}/alerts',
+        handler: alertController.create,
+        filterConfig: _permission(Permissions.alertCreate),
+      ),
+      Route.post(
+        key: 'alert.test-unsaved',
+        path: '/workspaces/{workspace}/alerts/test',
+        handler: alertController.testUnsaved,
+        filterConfig: _permission(Permissions.alertTest),
+      ),
+      Route.put(
+        key: 'alert.reorder',
+        path: '/workspaces/{workspace}/alerts/order',
+        handler: alertController.reorder,
+        filterConfig: _permission(Permissions.alertUpdate),
+      ),
+      Route.get(
+        key: 'alert.get',
+        path: '/workspaces/{workspace}/alerts/{alert}',
+        handler: alertController.get,
+        filterConfig: _permission(Permissions.alertGet),
+      ),
+      Route.put(
+        key: 'alert.update',
+        path: '/workspaces/{workspace}/alerts/{alert}',
+        handler: alertController.update,
+        filterConfig: _permission(Permissions.alertUpdate),
+      ),
+      Route.put(
+        key: 'alert.enabled',
+        path: '/workspaces/{workspace}/alerts/{alert}/enabled',
+        handler: alertController.setEnabled,
+        filterConfig: _permission(Permissions.alertUpdate),
+      ),
+      Route.delete(
+        key: 'alert.delete',
+        path: '/workspaces/{workspace}/alerts/{alert}',
+        handler: alertController.delete,
+        filterConfig: _permission(Permissions.alertDelete),
+      ),
+      Route.post(
+        key: 'alert.test',
+        path: '/workspaces/{workspace}/alerts/{alert}/test',
+        handler: alertController.testSaved,
+        filterConfig: _permission(Permissions.alertTest),
       ),
     ],
   );

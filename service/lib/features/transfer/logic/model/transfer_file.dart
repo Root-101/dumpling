@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:service/dumpling.dart';
 
 /// The file of an export, and the body of an import: workspaces with their
@@ -55,15 +57,17 @@ class TransferWorkspace {
   final WorkspaceModel workspace;
   final CanvasModel canvas;
 
-  /// The encrypted secrets of each source and destination, by its id.
+  /// The encrypted secrets of each source, destination and alert, by its id.
   final Map<String, String> secrets;
   final List<RunTableData> runs;
+  final List<AlertTableData> alerts;
 
   TransferWorkspace({
     required this.workspace,
     required this.canvas,
     required this.secrets,
     required this.runs,
+    this.alerts = const [],
   });
 
   Map<String, Object?> toJson() {
@@ -82,6 +86,17 @@ class TransferWorkspace {
       },
       'secrets': secrets,
       'runs': [for (final run in runs) RunModel(run, withLog: true)],
+      // Not in the files of before 0.3.0: optional on import
+      'alerts': [
+        for (final alert in alerts)
+          {
+            'id': alert.id,
+            'name': alert.name,
+            'type': alert.type.name,
+            'settings': jsonDecode(alert.settings),
+            'enabled': alert.enabled,
+          },
+      ],
     };
   }
 }

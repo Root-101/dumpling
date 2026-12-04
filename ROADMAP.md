@@ -12,8 +12,9 @@ Nothing defined yet: the next one comes from *Later*.
 
 By priority, highest first. 🔴 changes the database schema: it comes with its migration.
 
-1. [ ] 🔴 **Run alerts:** a webhook when a backup fails, when it works again, and when a config
-   has had no successful backup for longer than it should.
+1. [x] 🔴 **Run alerts:** a webhook or an email when a backup fails.
+   - [ ] More to tell: when it works again, when a config has had no successful backup for longer
+     than it should, a run cut by a stop of the service. And which configs each alert covers.
 2. [ ] 🔴 **Retention** (needs ListObjects and DeleteObject in the destination).
 3. [ ] 🔴 **Download a backup** from the console.
 4. [ ] 🔴 **Restore a backup** into a database, losing nothing: back up the target database first,
