@@ -33,8 +33,17 @@ abstract final class ApiKeyPermissions {
   ];
 
   /// What a key limited to some configs can't have: the canvas reaches every
-  /// config, and one it created would be out of its reach
+  /// config, one it created would be out of its reach, and a source or
+  /// destination is shared with the other configs
   static const List<String> notLimitable = [
+    'source.create',
+    'source.update',
+    'source.delete',
+    'source.test',
+    'destination.create',
+    'destination.update',
+    'destination.delete',
+    'destination.test',
     'config.create',
     'canvas.get',
     'canvas.save',

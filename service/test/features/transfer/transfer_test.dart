@@ -27,9 +27,14 @@ void main() {
   );
 
   Future<List<String>> names() async => [
-    for (final w in jsonDecode(
-      (await server.get('/api/workspaces', headers: server.auth())).body,
-    ) as List)
+    for (final w
+        in jsonDecode(
+              (await server.get(
+                '/api/workspaces',
+                headers: server.auth(),
+              )).body,
+            )
+            as List)
       w['name'] as String,
   ];
 
@@ -171,12 +176,14 @@ void main() {
         'password': 'pg-secret',
       });
 
-      final runs = jsonDecode(
-        (await server.get(
-          '/api/workspaces/$slug/runs',
-          headers: server.auth(),
-        )).body,
-      ) as List;
+      final runs =
+          jsonDecode(
+                (await server.get(
+                  '/api/workspaces/$slug/runs',
+                  headers: server.auth(),
+                )).body,
+              )
+              as List;
       expect(runs.single['config_id'], config['id']);
       expect(runs.single['location'], 'backups/orders/x.dump.gz');
     });
@@ -195,8 +202,9 @@ void main() {
           (file['workspaces'] as List).single['secrets']
               as Map<String, dynamic>;
       final id = secrets.keys.first;
-      secrets[id] = SecretCipher('another-key')
-          .encrypt('{"password":"x"}', associatedData: id);
+      secrets[id] = SecretCipher(
+        'another-key',
+      ).encrypt('{"password":"x"}', associatedData: id);
       final before = await names();
 
       final response = await import(file);
@@ -230,6 +238,20 @@ void main() {
       expect(response.statusCode, 422, reason: response.body);
       expect(response.body, contains('newer Dumpling'));
       expect(await names(), before);
+    });
+
+    test('Should refuse a run that is not finished', () async {
+      for (final status in ['queued', 'running']) {
+        final file = await export('production');
+        ((file['workspaces'] as List).single['runs'] as List).first['status'] =
+            status;
+        final before = await names();
+
+        final response = await import(file);
+        expect(response.statusCode, 400, reason: response.body);
+        expect(response.body, contains('runs[0].status'));
+        expect(await names(), before);
+      }
     });
 
     test('Should refuse a file that is not an export', () async {

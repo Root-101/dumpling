@@ -274,7 +274,7 @@ class ServiceMessages$errors$validations$es
       'Limitar a algunas configs necesita un permiso sobre configs o ejecuciones';
   @override
   String get notLimitable =>
-      'Una API key limitada a algunas configs no puede crear configs ni usar el canvas';
+      'Una API key limitada a algunas configs no puede crear configs, usar el canvas, ni cambiar o probar orígenes y destinos';
   @override
   String label({required Object max}) =>
       'Hasta ${max} letras, dígitos, . _ o -';
@@ -362,7 +362,7 @@ extension on ServiceMessagesEs {
       'errors.validations.unknownConfig' =>
         'No existe esa config en este workspace',
       'errors.validations.limitWithout' => 'Limitar a algunas configs necesita un permiso sobre configs o ejecuciones',
-      'errors.validations.notLimitable' => 'Una API key limitada a algunas configs no puede crear configs ni usar el canvas',
+      'errors.validations.notLimitable' => 'Una API key limitada a algunas configs no puede crear configs, usar el canvas, ni cambiar o probar orígenes y destinos',
       'errors.validations.label' => ({
         required Object max,
       }) => 'Hasta ${max} letras, dígitos, . _ o -',

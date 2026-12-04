@@ -14,7 +14,7 @@ In the console, **API keys** in the rail of the workspace, then **New API key**:
   The permissions can also be marked one by one; each one says what it allows. The least this
   guide needs is `config.run` (start the backup) and `run.get` (follow it).
 - **Only some configs:** limit it to the backup of the database the pipeline deploys. It runs only
-  those configs and sees only their runs, and can't create configs nor use the canvas. The switch
+  those configs and sees only their runs, and can't create configs, use the canvas nor change sources and destinations. The switch
   is off while the key has no permission on configs or runs: there is nothing for it to limit.
 
 The key (`dmp_…`) is shown once: copy it into a secret of your pipeline (`DUMPLING_KEY`). Keys

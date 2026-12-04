@@ -1422,7 +1422,7 @@ class AppTexts$apiKeys$es implements AppTexts$apiKeys$en {
       'Solo para configs y ejecuciones: dale a la key un permiso sobre ellas para limitarla.';
   @override
   String get notLimitable =>
-      'No con Solo algunas configs: alcanza todas las configs';
+      'No con Solo algunas configs: llega más allá de ellas';
   @override
   String get noConfigs => 'Este workspace aún no tiene configs.';
   @override
@@ -3189,7 +3189,7 @@ extension on AppTextsEs {
           'apiKeys.limitHint' => 'Ejecuta solo estas y ve solo sus ejecuciones, y no puede crear configs ni usar el canvas. Apagado: todas las configs del workspace, también las nuevas.',
           'apiKeys.limitOff' => 'Solo para configs y ejecuciones: dale a la key un permiso sobre ellas para limitarla.',
           'apiKeys.notLimitable' =>
-            'No con Solo algunas configs: alcanza todas las configs',
+            'No con Solo algunas configs: llega más allá de ellas',
           'apiKeys.noConfigs' => 'Este workspace aún no tiene configs.',
           'apiKeys.renewNote' =>
             'La key no cambia. Para renovarla, crea otra y borra esta.',

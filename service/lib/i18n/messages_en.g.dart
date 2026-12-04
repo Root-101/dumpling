@@ -286,9 +286,9 @@ class ServiceMessages$errors$validations$en {
   String get limitWithout =>
       'Limiting to some configs needs a permission on configs or runs';
 
-  /// en: 'A key limited to some configs cannot create configs nor use the canvas'
+  /// en: 'A key limited to some configs cannot create configs, use the canvas, nor change or test sources and destinations'
   String get notLimitable =>
-      'A key limited to some configs cannot create configs nor use the canvas';
+      'A key limited to some configs cannot create configs, use the canvas, nor change or test sources and destinations';
 
   /// en: 'Up to {max: int} letters, digits, . _ or -'
   String label({required int max}) => 'Up to ${max} letters, digits, . _ or -';
@@ -376,7 +376,7 @@ extension on ServiceMessages {
         'There is no such config in this workspace',
       'errors.validations.limitWithout' =>
         'Limiting to some configs needs a permission on configs or runs',
-      'errors.validations.notLimitable' => 'A key limited to some configs cannot create configs nor use the canvas',
+      'errors.validations.notLimitable' => 'A key limited to some configs cannot create configs, use the canvas, nor change or test sources and destinations',
       'errors.validations.label' => ({
         required int max,
       }) => 'Up to ${max} letters, digits, . _ or -',

@@ -124,8 +124,18 @@ abstract final class Permissions {
   ];
 
   /// What a key limited to some configs can't have: the canvas reads and
-  /// saves every config, and a config it creates would be out of its reach.
+  /// saves every config, a config it creates would be out of its reach, and
+  /// a source or destination is shared with the configs it doesn't reach (a
+  /// new one, or a test, makes the service connect where the key says).
   static const List<String> notLimitable = [
+    sourceCreate,
+    sourceUpdate,
+    sourceDelete,
+    sourceTest,
+    destinationCreate,
+    destinationUpdate,
+    destinationDelete,
+    destinationTest,
     configCreate,
     canvasGet,
     canvasSave,

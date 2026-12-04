@@ -36,8 +36,9 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
   sent as a Bearer token or with Basic auth, never in a URL. It reaches only its workspace and the
   permissions it was given, never the session, other workspaces, export, import nor the keys (a
   key can't make another), and optionally only some configs and their runs; a limited key can't
-  create configs nor use the canvas, which reaches every config (refused when it is saved, and
-  dropped when it is used if stored anyway). A wrong key counts as
+  create configs, use the canvas, reorder the configs, nor create, change, delete or test sources
+  and destinations, which reach other configs (refused when it is saved, and dropped when it is
+  used if stored anyway). A wrong key counts as
   a failed login of its IP (the same wait and lock). Keys don't expire: deleting one cuts it at its
   next request. They are not exported. The logs name the key of a run, never its secret.
 - The stream of the runs of a workspace (`GET /api/workspaces/{slug}/runs/events`) asks for the

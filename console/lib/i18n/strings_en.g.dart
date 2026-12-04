@@ -1890,9 +1890,9 @@ class AppTexts$apiKeys$en {
   String get limitOff =>
       'Only for configs and runs: give the key a permission on them to limit it.';
 
-  /// en: 'Not with Only some configs: it reaches every config'
+  /// en: 'Not with Only some configs: it reaches beyond them'
   String get notLimitable =>
-      'Not with Only some configs: it reaches every config';
+      'Not with Only some configs: it reaches beyond them';
 
   /// en: 'This workspace has no configs yet.'
   String get noConfigs => 'This workspace has no configs yet.';
@@ -3850,7 +3850,7 @@ extension on AppTexts {
           'apiKeys.limitHint' => 'It runs only these and sees only their runs, and can\'t create configs nor use the canvas. Off: every config of the workspace, new ones too.',
           'apiKeys.limitOff' => 'Only for configs and runs: give the key a permission on them to limit it.',
           'apiKeys.notLimitable' =>
-            'Not with Only some configs: it reaches every config',
+            'Not with Only some configs: it reaches beyond them',
           'apiKeys.noConfigs' => 'This workspace has no configs yet.',
           'apiKeys.renewNote' => 'The key itself doesn\'t change. To renew it, create another and delete this one.',
           'apiKeys.summaryAll' => ({

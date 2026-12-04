@@ -62,7 +62,9 @@ class ImportedWorkspace {
       destinationName: json.field<String>('destination_name'),
       destinationType: byName(DestinationType.values, 'destination_type'),
       trigger: byName(RunTrigger.values, 'trigger'),
-      status: byName(RunStatus.values, 'status'),
+      // Only finished ones: a queued or running run nothing runs would show
+      // as live until a restart
+      status: byName(const [RunStatus.success, RunStatus.failed], 'status'),
       label: json.field<String?>('label'),
       // The keys are not exported: the name stays, the id would point nowhere
       keyName: json.field<String?>('key_name'),

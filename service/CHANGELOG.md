@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A key limited to some configs can't have `source.create`, `source.update`, `source.delete`,
+  `source.test` nor those of destinations (a `422` when it is saved, dropped when it is used if
+  stored), and gets a `403` from `PUT …/configs/order`. No schema change.
+- `POST /api/import` answers `400` to a run whose `status` is `queued` or `running`.
+
 ## 0.2.0
 
 - `GET /api/workspaces/{slug}/runs/events` (permission `run.get`): every run of the workspace as

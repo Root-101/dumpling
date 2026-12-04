@@ -326,7 +326,8 @@ read, so the file a Dumpling left in a bucket is imported by a newer one. A file
 `version` is refused: update Dumpling to import it. Each workspace is added, never merged: a name already taken gets the first
 free `Name (2)`, `Name (3)`…, and its nodes and runs get new ids (the same file can be imported
 twice). Everything is checked before the first workspace is written, and a failure deletes the
-ones already added: all or none.
+ones already added: all or none. Its runs are finished ones: a `status` other than `success` or
+`failed` is a `400`.
 
 A `422` names what failed: `format` when it isn't an export, `version` when it is one of a newer
 Dumpling,
@@ -1103,8 +1104,10 @@ service keeps only its hash.
 A permission a key can't have, none, or a config of another workspace is a `422` on `permissions`
 or `config_ids`. The limit to some configs applies to `config.list`, `config.get`, `config.update`,
 `config.delete`, `config.run`, `run.list` and `run.get`: `config_ids` without one of them is a
-`422`, and so is a limited key with `config.create`, `canvas.get` or `canvas.save` (the canvas reads
-and saves every config, and a config it created would be out of its reach). Keys don't expire: to renew one, create another and delete the old one.
+`422`, and so is a limited key with `config.create`, `canvas.get`, `canvas.save` or the `create`,
+`update`, `delete` and `test` of sources and destinations (the canvas reads and saves every config,
+a config it created would be out of its reach, and a source or destination is shared with the
+other configs). A limited key gets a `403` from `PUT …/configs/order`. Keys don't expire: to renew one, create another and delete the old one.
 
 ### Edit an API key
 

@@ -4,6 +4,14 @@ What changes in each version of Dumpling, from 0.1.0. The detail of each package
 changelogs of [`service/`](service/CHANGELOG.md) and [`console/`](console/CHANGELOG.md), which also
 have the release candidates before 0.1.0 one by one.
 
+## Unreleased
+
+- **API keys limited to some configs** can no longer create, edit, delete or test sources and
+  destinations, nor reorder the configs: a source or destination is shared with configs the key
+  doesn't reach. A key stored with those permissions loses them when it is used; no schema change.
+- **Import:** a file with a run `queued` or `running` (edited by hand) is refused, instead of
+  showing a run that never ends.
+
 ## 0.2.0
 
 - **Live runs:** Backups, the run log, the dialog of a run and the canvas follow every run of the

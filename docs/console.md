@@ -429,8 +429,9 @@ permissions, and the permissions themselves by resource, each with a tooltip of 
 (changing one makes it *Custom*). **Only some configs** limits it to the ones chosen, in two columns
 with the id of each (and a button to copy it) and its source → destination: it runs only those and
 sees only their runs. It is off and dimmed, with the reason under it, while the key has no
-permission on configs or runs (the limit wouldn't change anything); on, *Create* configs and the
-*Canvas* are unchecked and dimmed, since they reach every config. Editing a key changes all of that, never the key itself.
+permission on configs or runs (the limit wouldn't change anything); on, *Create* configs, the
+*Canvas* and creating, editing, deleting and testing sources and destinations are unchecked and
+dimmed, since they reach beyond those configs. Editing a key changes all of that, never the key itself.
 
 ![New API key](design/screens/36-new-api-key.png)
 

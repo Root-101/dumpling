@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The form of an API key with *Only some configs* on unchecks and dims creating, editing, deleting
+  and testing sources and destinations, as the service refuses them.
+
 ## 0.2.0
 
 - Backups, the run log, the dialog of a run and the canvas follow the runs of the workspace live,

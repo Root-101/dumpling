@@ -213,7 +213,15 @@ class ApiController {
         key: 'config.reorder',
         path: '/workspaces/{workspace}/configs/order',
         handler: configController.reorder,
-        filterConfig: _permission(Permissions.configUpdate),
+        // The order is of every config: not for a key limited to some
+        filterConfig: FilterConfig([
+          AuthFilter(
+            rule:
+                hasPermission(Permissions.configUpdate) &
+                _ownWorkspace &
+                _notLimited,
+          ),
+        ]),
       ),
       Route.get(
         key: 'config.get',
@@ -320,4 +328,9 @@ class ApiController {
     final workspace = request.pathParams['workspace'];
     return workspace == null || workspace == principal.workspace;
   }, describe: 'ownWorkspace');
+
+  static final AuthorizationRule _notLimited = rule((auth, _) {
+    final principal = auth.principal;
+    return principal is! ApiKeyPrincipal || principal.configs == null;
+  }, describe: 'notLimited');
 }

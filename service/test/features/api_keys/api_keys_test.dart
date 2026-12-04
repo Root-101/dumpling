@@ -109,9 +109,11 @@ void main() {
       expect(row.secretHash, isNot(contains(secret)));
       expect(row.secretHash, ApiKeyToken.hash(secret));
 
-      final listed = jsonDecode(
-        (await server.get('$base/keys', headers: server.auth())).body,
-      ) as List;
+      final listed =
+          jsonDecode(
+                (await server.get('$base/keys', headers: server.auth())).body,
+              )
+              as List;
       final again = listed.firstWhere((k) => k['id'] == created['id']);
       expect(again.containsKey('key'), isFalse);
     });
@@ -129,9 +131,11 @@ void main() {
       );
       expect(viaBasic.statusCode, 200, reason: viaBasic.body);
 
-      final listed = jsonDecode(
-        (await server.get('$base/keys', headers: server.auth())).body,
-      ) as List;
+      final listed =
+          jsonDecode(
+                (await server.get('$base/keys', headers: server.auth())).body,
+              )
+              as List;
       expect(
         listed.firstWhere((k) => k['id'] == created['id'])['last_used_at'],
         isNotNull,
@@ -188,9 +192,11 @@ void main() {
                 configs: [nightly],
               ))['key']
               as String;
-      final configs = jsonDecode(
-        (await server.get('$base/configs', headers: bearer(text))).body,
-      ) as List;
+      final configs =
+          jsonDecode(
+                (await server.get('$base/configs', headers: bearer(text))).body,
+              )
+              as List;
       expect(configs.map((c) => c['id']), [nightly]);
 
       final outside = await server.get(
@@ -246,8 +252,9 @@ void main() {
           'permissions': ['source.list'],
           'config_ids': [nightly],
         },
-        // the canvas and a new config would get out of the limit
-        for (final p in ['canvas.get', 'canvas.save', 'config.create'])
+        // the canvas, a new config and what other configs share would get
+        // out of the limit
+        for (final p in Permissions.notLimitable)
           {
             'name': 'x',
             'permissions': ['config.run', p],
@@ -276,6 +283,47 @@ void main() {
       expect(canvas.statusCode, 403);
     });
 
+    test('Should keep a limited key off what other configs share', () async {
+      final created = await key(['config.update'], configs: [nightly]);
+      final db = di.find<AppDatabase>();
+      await (db.update(
+        db.apiKeyTable,
+      )..where((t) => t.id.equals(created['id']))).write(
+        const ApiKeyTableCompanion(
+          permissions: Value(
+            '["config.update","source.update","destination.update",'
+            '"source.test","destination.create"]',
+          ),
+        ),
+      );
+      final headers = jsonHeaders(bearer(created['key']));
+      for (final (method, path) in [
+        ('PUT', 'sources/src_any'),
+        ('PUT', 'destinations/dst_any'),
+        ('POST', 'sources/test'),
+        ('POST', 'destinations'),
+        // the order is of every config
+        ('PUT', 'configs/order'),
+      ]) {
+        final response = await (method == 'PUT' ? server.put : server.post)(
+          '$base/$path',
+          headers: headers,
+          body: '{}',
+        );
+        expect(response.statusCode, 403, reason: '$method $path');
+      }
+      // a key of every config still reorders them
+      final whole = await key(['config.update']);
+      final reordered = await server.put(
+        '$base/configs/order',
+        headers: jsonHeaders(bearer(whole['key'])),
+        body: jsonEncode({
+          'ids': [hourly, nightly],
+        }),
+      );
+      expect(reordered.statusCode, 200, reason: reordered.body);
+    });
+
     test('Should change a key without changing its secret', () async {
       final created = await key(['run.list'], name: 'grafana');
       final text = created['key'] as String;
@@ -298,9 +346,11 @@ void main() {
     });
 
     test('Should reorder the keys and delete one', () async {
-      final keys = jsonDecode(
-        (await server.get('$base/keys', headers: server.auth())).body,
-      ) as List;
+      final keys =
+          jsonDecode(
+                (await server.get('$base/keys', headers: server.auth())).body,
+              )
+              as List;
       final ids = [for (final k in keys) k['id'] as String].reversed.toList();
       final reordered = await server.put(
         '$base/keys/order',
