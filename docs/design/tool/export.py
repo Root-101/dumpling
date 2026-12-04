@@ -66,6 +66,11 @@ SCREENS = [
     ('API keys', 'api-keys-filters', 'ApiKeys', 'API keys: filters by access, config and permission', 'panel=Filters'),
     ('API keys', 'new-api-key', 'ApiKeys-New', 'New API key: a template, and the permissions one by one'),
     ('API keys', 'api-key-created', 'ApiKeys-Created', 'A new key, shown once, and how to use it'),
+    ('Alerts', 'alerts', 'Alerts', 'Alerts: who is told when a backup fails, and how the last send went'),
+    ('Alerts', 'alert-menu', 'Alerts', 'The options of an alert', 'dialog=Row menu'),
+    ('Alerts', 'new-alert', 'Alerts-New', 'New alert: a webhook, and the test that lets it continue'),
+    ('Alerts', 'new-alert-email', 'Alerts-New', 'New alert: an email whose test failed', 'type=Email&test=Failed'),
+    ('Alerts', 'alert-message', 'Alerts-New', 'New alert: what it says, with its preview', 'step=Message%20%26%20save'),
     ('Errors', 'not-found', 'Errors', 'Not found', 'error=Not found'),
     ('Errors', 'connection-lost', 'Backups', 'Connection lost', 'state=Offline'),
     ('Errors', 'session-expired', 'Errors', 'Session expired', 'error=Session expired'),
@@ -137,7 +142,7 @@ def main(source: Path) -> None:
     pages = []
     for i, (section, name, board, caption, *tweaks) in enumerate(SCREENS, 1):
         frame = canvas['boards'][f'{board}.dc.html']
-        page = f'{board}.dc.html' + (f'?{quote(tweaks[0], safe="=&")}' if tweaks else '')
+        page = f'{board}.dc.html' + (f'?{quote(tweaks[0], safe="=&%")}' if tweaks else '')
         out = screens / f'{i:02d}-{name}.png'
         shot(port, page, frame['w'], frame['h'], out)
         pages.append(f'<div class="p"><div><div class="s">{section}</div><h1>{caption}</h1></div>'
