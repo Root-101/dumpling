@@ -8,7 +8,13 @@ class TypeLook {
   final Color color;
   final SvgAsset? logo;
 
-  const TypeLook(this.abbr, this.color, [this.logo]);
+  /// A stroke icon drawn in [color] on its tint, for a type that is not a
+  /// product (a webhook, an email)
+  final SvgAsset? icon;
+
+  const TypeLook(this.abbr, this.color, [this.logo]) : icon = null;
+
+  const TypeLook.icon(this.abbr, this.color, SvgAsset this.icon) : logo = null;
 
   Color get tint => color.withValues(alpha: 0.16);
 }
@@ -34,6 +40,8 @@ class TypeBadge extends StatelessWidget {
       ),
       child: logo != null
           ? logo.build(size: size * 0.6)
+          : look.icon != null
+          ? look.icon!.build(size: size * 0.55, color: look.color)
           : Text(
               look.abbr,
               style: TextStyle(

@@ -87,6 +87,8 @@ class AppTextsEs
   late final AppTexts$backups$es backups = AppTexts$backups$es._(_root);
   @override
   late final AppTexts$apiKeys$es apiKeys = AppTexts$apiKeys$es._(_root);
+  @override
+  late final AppTexts$alerts$es alerts = AppTexts$alerts$es._(_root);
 }
 
 // Path: app
@@ -285,6 +287,8 @@ class AppTexts$nav$es implements AppTexts$nav$en {
   String get runs => 'Registro de ejecuciones';
   @override
   String get apiKeys => 'API keys';
+  @override
+  String get alerts => 'Alertas';
   @override
   String failedRuns({required Object count}) => '${count} con fallos';
   @override
@@ -1416,7 +1420,7 @@ class AppTexts$apiKeys$es implements AppTexts$apiKeys$en {
   String get limit => 'Solo algunas configs';
   @override
   String get limitHint =>
-      'Ejecuta solo estas y ve solo sus ejecuciones, y no puede crear configs ni usar el canvas. Apagado: todas las configs del workspace, también las nuevas.';
+      'Ejecuta solo estas y ve solo sus ejecuciones, y no puede crear configs, usar el canvas ni cambiar orígenes o destinos. Apagado: todas las configs del workspace, también las nuevas.';
   @override
   String get limitOff =>
       'Solo para configs y ejecuciones: dale a la key un permiso sobre ellas para limitarla.';
@@ -1476,6 +1480,205 @@ class AppTexts$apiKeys$es implements AppTexts$apiKeys$en {
   );
   @override
   late final AppTexts$apiKeys$perm$es perm = AppTexts$apiKeys$perm$es._(_root);
+}
+
+// Path: alerts
+class AppTexts$alerts$es implements AppTexts$alerts$en {
+  AppTexts$alerts$es._(this._root);
+
+  final AppTextsEs _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => 'Alertas';
+  @override
+  String get description => 'Quién se entera cuando un backup falla.';
+  @override
+  String get info =>
+      'Cada ejecución fallida de este workspace se envía a todas las alertas activas.';
+  @override
+  String get create => 'Nueva alerta';
+  @override
+  String get search => 'Buscar alertas';
+  @override
+  String get columnName => 'Nombre';
+  @override
+  String get columnType => 'Tipo';
+  @override
+  String get columnSendsTo => 'Envía a';
+  @override
+  String get columnLastSend => 'Último envío';
+  @override
+  String get columnStatus => 'Estado';
+  @override
+  String get webhook => 'Webhook';
+  @override
+  String get email => 'Correo';
+  @override
+  String get webhookSub =>
+      'Un POST con un JSON a una URL: Slack, Discord, ntfy o la tuya';
+  @override
+  String get emailSub => 'Por tu servidor SMTP';
+  @override
+  String get active => 'Activa';
+  @override
+  String get inactive => 'Inactiva';
+  @override
+  String get sent => 'Enviada';
+  @override
+  String get failed => 'Falló';
+  @override
+  String get nothingSent => 'Nada enviado desde que arrancó el servicio';
+  @override
+  String get justNow => 'ahora mismo';
+  @override
+  String minutesAgo({required Object n}) => 'hace ${n} min';
+  @override
+  String hoursAgo({required Object n}) => 'hace ${n} h';
+  @override
+  String daysAgo({required Object n}) => 'hace ${n} d';
+  @override
+  String get sendTest => 'Enviar prueba';
+  @override
+  String get sendAgain => 'Enviar de nuevo';
+  @override
+  String get sending => 'Enviando…';
+  @override
+  String get enable => 'Activar';
+  @override
+  String get disable => 'Desactivar';
+  @override
+  String enabled({required Object name}) => 'Alerta ${name} activada';
+  @override
+  String disabled({required Object name}) => 'Alerta ${name} desactivada';
+  @override
+  String created({required Object name}) => 'Alerta ${name} creada';
+  @override
+  String saved({required Object name}) => 'Alerta ${name} guardada';
+  @override
+  String deleted({required Object name}) => 'Alerta ${name} eliminada';
+  @override
+  String testSent({required Object name}) => 'Prueba enviada por ${name}';
+  @override
+  String testFailed({required Object name, required Object error}) =>
+      'La prueba de ${name} falló: ${error}';
+  @override
+  String get testFailedTitle => 'No se pudo enviar';
+  @override
+  String testOk({required Object host}) => '${host} la aceptó';
+  @override
+  String get notTestedYet => 'Todavía sin probar';
+  @override
+  String get testIdle =>
+      'Envía un mensaje de prueba corto, en el idioma de la consola.';
+  @override
+  String get testToContinue => 'Envía una prueba que funcione para continuar';
+  @override
+  String get notChanged => 'Sin cambios: no hace falta probar';
+  @override
+  String get emptyTitle => 'Todavía no hay alertas';
+  @override
+  String get emptyDescription => 'Nadie se entera cuando un backup falla.';
+  @override
+  String deleteTitle({required Object name}) => '¿Eliminar la alerta ${name}?';
+  @override
+  String get deleteConfirm =>
+      'Deja de avisar cuando un backup falla. Sus ajustes y su secreto guardados se borran de este workspace.';
+  @override
+  String get filterType => 'Tipo';
+  @override
+  String get filterStatus => 'Estado';
+  @override
+  String get newTitle => 'Nueva alerta';
+  @override
+  String get editTitle => 'Editar alerta';
+  @override
+  String get formDescription => 'Avisa a alguien cuando un backup falla.';
+  @override
+  String get createButton => 'Crear alerta';
+  @override
+  String get stepType => 'Nombre y tipo';
+  @override
+  String get stepConnection => 'Conexión';
+  @override
+  String get stepMessage => 'Mensaje y guardar';
+  @override
+  String get name => 'Nombre';
+  @override
+  String get nameHint => 'Slack de ops';
+  @override
+  String get nameHelp => 'Cómo aparece en la lista de alertas.';
+  @override
+  String get typeTitle => '¿Cómo se envía?';
+  @override
+  String get webhookTitle => '¿A dónde se envía?';
+  @override
+  String get url => 'URL';
+  @override
+  String get urlHelp =>
+      'Es secreta: se guarda cifrada y no se vuelve a mostrar. La lista muestra solo su host.';
+  @override
+  String get urlInvalid => 'No es una URL (https://host/ruta)';
+  @override
+  String get webhookNote =>
+      'Dumpling envía un POST con un JSON: el workspace, la ejecución y su error, y una frase que Slack y Discord muestran.';
+  @override
+  String get savedKeep => 'Guardada. Déjala vacía para mantenerla.';
+  @override
+  String get emailTitle => '¿Qué servidor lo envía, y a quién?';
+  @override
+  String get host => 'Host SMTP';
+  @override
+  String get port => 'Puerto';
+  @override
+  String get portInvalid => 'De 1 a 65535';
+  @override
+  String get security => 'Seguridad';
+  @override
+  String get securityStarttls => 'STARTTLS';
+  @override
+  String get securityTls => 'TLS';
+  @override
+  String get securityNone => 'Ninguna';
+  @override
+  String get starttlsHelp =>
+      'Empieza en claro y pasa a TLS antes de enviar la contraseña. Normalmente el puerto 587.';
+  @override
+  String get tlsHelp =>
+      'Cifrada desde el primer byte. Normalmente el puerto 465.';
+  @override
+  String get noneWarning =>
+      'Sin cifrado la contraseña y el mensaje viajan en claro: solo para un servidor en una red de confianza.';
+  @override
+  String get username => 'Usuario';
+  @override
+  String get password => 'Contraseña';
+  @override
+  String get passwordHelp => 'Se guarda cifrada y no se vuelve a mostrar.';
+  @override
+  String get from => 'De';
+  @override
+  String get to => 'Para';
+  @override
+  String get toHelp => 'Separa varias direcciones con comas.';
+  @override
+  String get emailInvalid => 'No es una dirección de correo';
+  @override
+  String get messageTitle => '¿Qué dice?';
+  @override
+  String get subject => 'Asunto';
+  @override
+  String get message => 'Mensaje';
+  @override
+  String get messageHelp =>
+      'Opcional: vacío envía el texto por defecto. Lo que va entre llaves se reemplaza con los datos de la ejecución.';
+  @override
+  String get messageHelpEmail =>
+      'Opcional: vacío envía el texto por defecto. Lo que va entre llaves se reemplaza con los datos de la ejecución, en el asunto y en el mensaje.';
+  @override
+  String get preview => 'Vista previa';
+  @override
+  String get exampleError => 'Could not connect: connection refused';
 }
 
 // Path: workspaces.transfer
@@ -2262,6 +2465,7 @@ extension on AppTextsEs {
           'nav.destinations' => 'Destinos',
           'nav.runs' => 'Registro de ejecuciones',
           'nav.apiKeys' => 'API keys',
+          'nav.alerts' => 'Alertas',
           'nav.failedRuns' => ({
             required Object count,
           }) => '${count} con fallos',
@@ -2934,10 +3138,10 @@ extension on AppTextsEs {
           'canvas.columns.configs' => 'Config · una por conexión',
           'canvas.columns.destinations' => 'Destinos',
           'canvas.folder' => 'Carpeta',
-          'canvas.testRun.button' => 'Probar',
           _ => null,
         } ??
         switch (path) {
+          'canvas.testRun.button' => 'Probar',
           'canvas.testRun.help' => 'Comprueba que cada flujo completo podría ejecutarse, sin hacer backups: cada origen conecta y pg_dump puede respaldarlo, cada destino acepta escrituras en sus carpetas.',
           'canvas.testRun.ok' => ({
             required int n,
@@ -3186,7 +3390,7 @@ extension on AppTextsEs {
             required Object total,
           }) => 'Permisos · ${n} de ${total}',
           'apiKeys.limit' => 'Solo algunas configs',
-          'apiKeys.limitHint' => 'Ejecuta solo estas y ve solo sus ejecuciones, y no puede crear configs ni usar el canvas. Apagado: todas las configs del workspace, también las nuevas.',
+          'apiKeys.limitHint' => 'Ejecuta solo estas y ve solo sus ejecuciones, y no puede crear configs, usar el canvas ni cambiar orígenes o destinos. Apagado: todas las configs del workspace, también las nuevas.',
           'apiKeys.limitOff' => 'Solo para configs y ejecuciones: dale a la key un permiso sobre ellas para limitarla.',
           'apiKeys.notLimitable' =>
             'No con Solo algunas configs: llega más allá de ellas',
@@ -3275,6 +3479,118 @@ extension on AppTextsEs {
           'apiKeys.perm.canvasGet' =>
             'Leer el lienzo completo: nodos, configs y dónde están',
           'apiKeys.perm.canvasSave' => 'Guardar el lienzo completo: puede agregar, cambiar y borrar orígenes, destinos y configs',
+          'alerts.title' => 'Alertas',
+          'alerts.description' => 'Quién se entera cuando un backup falla.',
+          'alerts.info' => 'Cada ejecución fallida de este workspace se envía a todas las alertas activas.',
+          'alerts.create' => 'Nueva alerta',
+          'alerts.search' => 'Buscar alertas',
+          'alerts.columnName' => 'Nombre',
+          'alerts.columnType' => 'Tipo',
+          'alerts.columnSendsTo' => 'Envía a',
+          'alerts.columnLastSend' => 'Último envío',
+          'alerts.columnStatus' => 'Estado',
+          'alerts.webhook' => 'Webhook',
+          'alerts.email' => 'Correo',
+          'alerts.webhookSub' =>
+            'Un POST con un JSON a una URL: Slack, Discord, ntfy o la tuya',
+          'alerts.emailSub' => 'Por tu servidor SMTP',
+          'alerts.active' => 'Activa',
+          'alerts.inactive' => 'Inactiva',
+          'alerts.sent' => 'Enviada',
+          'alerts.failed' => 'Falló',
+          'alerts.nothingSent' => 'Nada enviado desde que arrancó el servicio',
+          'alerts.justNow' => 'ahora mismo',
+          'alerts.minutesAgo' => ({required Object n}) => 'hace ${n} min',
+          'alerts.hoursAgo' => ({required Object n}) => 'hace ${n} h',
+          'alerts.daysAgo' => ({required Object n}) => 'hace ${n} d',
+          'alerts.sendTest' => 'Enviar prueba',
+          'alerts.sendAgain' => 'Enviar de nuevo',
+          'alerts.sending' => 'Enviando…',
+          'alerts.enable' => 'Activar',
+          'alerts.disable' => 'Desactivar',
+          'alerts.enabled' => ({
+            required Object name,
+          }) => 'Alerta ${name} activada',
+          'alerts.disabled' => ({
+            required Object name,
+          }) => 'Alerta ${name} desactivada',
+          'alerts.created' => ({
+            required Object name,
+          }) => 'Alerta ${name} creada',
+          'alerts.saved' => ({
+            required Object name,
+          }) => 'Alerta ${name} guardada',
+          'alerts.deleted' => ({
+            required Object name,
+          }) => 'Alerta ${name} eliminada',
+          'alerts.testSent' => ({
+            required Object name,
+          }) => 'Prueba enviada por ${name}',
+          'alerts.testFailed' => ({
+            required Object name,
+            required Object error,
+          }) => 'La prueba de ${name} falló: ${error}',
+          'alerts.testFailedTitle' => 'No se pudo enviar',
+          'alerts.testOk' => ({required Object host}) => '${host} la aceptó',
+          'alerts.notTestedYet' => 'Todavía sin probar',
+          'alerts.testIdle' =>
+            'Envía un mensaje de prueba corto, en el idioma de la consola.',
+          'alerts.testToContinue' =>
+            'Envía una prueba que funcione para continuar',
+          'alerts.notChanged' => 'Sin cambios: no hace falta probar',
+          'alerts.emptyTitle' => 'Todavía no hay alertas',
+          'alerts.emptyDescription' =>
+            'Nadie se entera cuando un backup falla.',
+          'alerts.deleteTitle' => ({
+            required Object name,
+          }) => '¿Eliminar la alerta ${name}?',
+          'alerts.deleteConfirm' => 'Deja de avisar cuando un backup falla. Sus ajustes y su secreto guardados se borran de este workspace.',
+          'alerts.filterType' => 'Tipo',
+          'alerts.filterStatus' => 'Estado',
+          'alerts.newTitle' => 'Nueva alerta',
+          'alerts.editTitle' => 'Editar alerta',
+          'alerts.formDescription' => 'Avisa a alguien cuando un backup falla.',
+          'alerts.createButton' => 'Crear alerta',
+          'alerts.stepType' => 'Nombre y tipo',
+          'alerts.stepConnection' => 'Conexión',
+          'alerts.stepMessage' => 'Mensaje y guardar',
+          'alerts.name' => 'Nombre',
+          'alerts.nameHint' => 'Slack de ops',
+          'alerts.nameHelp' => 'Cómo aparece en la lista de alertas.',
+          'alerts.typeTitle' => '¿Cómo se envía?',
+          'alerts.webhookTitle' => '¿A dónde se envía?',
+          'alerts.url' => 'URL',
+          'alerts.urlHelp' => 'Es secreta: se guarda cifrada y no se vuelve a mostrar. La lista muestra solo su host.',
+          'alerts.urlInvalid' => 'No es una URL (https://host/ruta)',
+          'alerts.webhookNote' => 'Dumpling envía un POST con un JSON: el workspace, la ejecución y su error, y una frase que Slack y Discord muestran.',
+          'alerts.savedKeep' => 'Guardada. Déjala vacía para mantenerla.',
+          'alerts.emailTitle' => '¿Qué servidor lo envía, y a quién?',
+          'alerts.host' => 'Host SMTP',
+          'alerts.port' => 'Puerto',
+          'alerts.portInvalid' => 'De 1 a 65535',
+          'alerts.security' => 'Seguridad',
+          'alerts.securityStarttls' => 'STARTTLS',
+          'alerts.securityTls' => 'TLS',
+          'alerts.securityNone' => 'Ninguna',
+          'alerts.starttlsHelp' => 'Empieza en claro y pasa a TLS antes de enviar la contraseña. Normalmente el puerto 587.',
+          'alerts.tlsHelp' =>
+            'Cifrada desde el primer byte. Normalmente el puerto 465.',
+          'alerts.noneWarning' => 'Sin cifrado la contraseña y el mensaje viajan en claro: solo para un servidor en una red de confianza.',
+          'alerts.username' => 'Usuario',
+          'alerts.password' => 'Contraseña',
+          'alerts.passwordHelp' =>
+            'Se guarda cifrada y no se vuelve a mostrar.',
+          'alerts.from' => 'De',
+          'alerts.to' => 'Para',
+          'alerts.toHelp' => 'Separa varias direcciones con comas.',
+          'alerts.emailInvalid' => 'No es una dirección de correo',
+          'alerts.messageTitle' => '¿Qué dice?',
+          'alerts.subject' => 'Asunto',
+          'alerts.message' => 'Mensaje',
+          'alerts.messageHelp' => 'Opcional: vacío envía el texto por defecto. Lo que va entre llaves se reemplaza con los datos de la ejecución.',
+          'alerts.messageHelpEmail' => 'Opcional: vacío envía el texto por defecto. Lo que va entre llaves se reemplaza con los datos de la ejecución, en el asunto y en el mensaje.',
+          'alerts.preview' => 'Vista previa',
+          'alerts.exampleError' => 'Could not connect: connection refused',
           _ => null,
         };
   }

@@ -182,6 +182,11 @@ class _RailState extends State<_Rail> {
                   app.intl.nav.apiKeys,
                   icons.navigation.keys,
                 ),
+                item(
+                  AlertsScreen.navigator,
+                  app.intl.nav.alerts,
+                  icons.navigation.alerts,
+                ),
               ],
               const Spacer(),
               LanguageWidget(expanded: expanded),

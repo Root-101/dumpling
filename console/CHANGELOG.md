@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Alerts**, a new section of each workspace (the bell in the rail): who is told when a backup
+  fails, by a webhook (Slack, Discord, ntfy or your own URL) or by email through your SMTP server.
+  The form tests the connection before it lets you continue, the message can be written with
+  the data of the run in braces and a preview, and each alert can be tested, disabled and
+  reordered from the list, which shows how its last send went.
+- The header of a screen can carry an info icon after its description.
 - The form of an API key with *Only some configs* on unchecks and dims creating, editing, deleting
   and testing sources and destinations, as the service refuses them.
 

@@ -67,6 +67,8 @@ class NavigationIcons {
   SvgAsset get settings => const SvgAsset('$_navigation/settings.svg');
 
   SvgAsset get keys => const SvgAsset('$_navigation/keys.svg');
+
+  SvgAsset get alerts => const SvgAsset('$_navigation/alerts.svg');
 }
 
 /// What the canvas shows: sources, configs, destinations and folders
@@ -133,6 +135,14 @@ class ActionsIcons {
 
   /// A bolt: test a connection
   SvgAsset get test => const SvgAsset('$_actions/test.svg');
+
+  SvgAsset get send => const SvgAsset('$_actions/send.svg');
+
+  SvgAsset get power => const SvgAsset('$_actions/power.svg');
+
+  SvgAsset get link => const SvgAsset('$_actions/link.svg');
+
+  SvgAsset get mail => const SvgAsset('$_actions/mail.svg');
 
   /// A triangle: run now
   SvgAsset get play => const SvgAsset('$_actions/play.svg');

@@ -1,3 +1,4 @@
+export 'alerts/alerts.dart';
 export 'api_keys/api_keys.dart';
 export 'auth/auth.dart';
 export 'base_client.dart';

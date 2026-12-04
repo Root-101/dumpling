@@ -36,21 +36,21 @@ hours. In a window narrower than 900 px the brand goes above the form.
 When the token expires, the screen you were on stays (an unsaved canvas too) under a dialog that
 signs in again, or goes to this page:
 
-![Session expired](design/screens/40-session-expired.png)
+![Session expired](design/screens/45-session-expired.png)
 
 **Behind it:** [`POST /api/auth/login`](api.md#log-in) with `{"username", "password"}`, which
 answers the token every other call sends as `Authorization: Bearer …`. Signing out only forgets it.
 
 ## Navigation
 
-![The rail, expanded](design/screens/41-rail-expanded.png)
+![The rail, expanded](design/screens/46-rail-expanded.png)
 
 The rail on the left: at the top the **current workspace**, which opens the list of workspaces;
 then **Backups** and the **Pipeline editor**, **Sources** and **Destinations**, the **Run log**,
-with the number of failing backups, and the **API keys**. At its foot the **language** and **Sign out**. The notch in the
+with the number of failing backups, the **API keys** and the **Alerts**. At its foot the **language** and **Sign out**. The notch in the
 middle of its edge expands it to show the names, and folds it again.
 
-A list longer than the screen (Backups, Sources, Destinations, the Run log, the API keys) scrolls
+A list longer than the screen (Backups, Sources, Destinations, the Run log, the API keys, the Alerts) scrolls
 only its rows: the summary, the search and filters, the column titles and the line under the table
 stay in place.
 
@@ -447,23 +447,66 @@ sources for the form; [`POST`](api.md#create-an-api-key) and
 [`PUT …/keys/{id}`](api.md#edit-an-api-key) to save one, [`PUT …/keys/order`](api.md#reorder-api-keys)
 when a row is dropped, and [`DELETE …/keys/{id}`](api.md#delete-an-api-key).
 
+## Alerts
+
+![Alerts](design/screens/38-alerts.png)
+
+**URL:** `/#/workspaces/{slug}/alerts`
+
+Who is told when a backup of the workspace fails: every failed run, scheduled or started by hand or
+by a key, is sent to each active alert. Each row has the alert's name, its type (*Webhook* or
+*Email*), where it sends (the host of the webhook, never its URL; the first address of an email and
+how many more), its last send (*Sent · 2 h ago*, or *Failed* with the reason; the service keeps it
+in memory, so it is empty after a restart) and whether it is *Active*. A search by name, type or
+where it sends, filters by type and by status, and rows that drag into the order you want.
+
+The menu of a row edits the alert, sends a test through it as it is saved, disables it (it stays in
+the list and nothing is sent) or enables it again, and deletes it after a confirmation.
+
+![The options of an alert](design/screens/39-alert-menu.png)
+
+**New alert** opens its form in three steps. *Name & type*: its name and one of the two types.
+*Connection*: for a webhook its URL, a secret (Slack, Discord, ntfy or your own endpoint: it gets a
+POST with a JSON); for an email the SMTP host, port and security (*STARTTLS*, *TLS* or *None*,
+which warns that everything travels in clear), the username and password if the server asks for
+them, who it is from and the addresses it goes to. **Send test** sends a short message from the
+service, in the language of the console, and the step only continues once one was sent; editing an
+alert without touching its connection needs no new test, and a secret left empty keeps the saved one.
+
+![New alert, a webhook](design/screens/40-new-alert.png)
+
+![New alert, an email whose test failed](design/screens/41-new-alert-email.png)
+
+*Message & save*: what it says (and the subject of an email). Both are optional, with the default
+shown as the hint; what is in braces (`{config}`, `{source}`, `{destination}`, `{error}`…) is
+replaced with the data of the run, the chips add one, and a preview shows it with an example.
+
+![New alert, its message](design/screens/42-alert-message.png)
+
+Only the admin sees this section: an API key has no permission on alerts.
+
+**Behind it:** [`GET /api/workspaces/{slug}/alerts`](api.md#alerts); `POST` and `PUT …/alerts/{id}`
+to save one, `POST …/alerts/test` for the test of the form and `POST …/alerts/{id}/test` for the
+one of the menu, `PUT …/alerts/{id}/enabled`, `PUT …/alerts/order` when a row is dropped, and
+`DELETE …/alerts/{id}`.
+
 ## Loading and errors
 
 While it starts, the console shows its mark, its name and a bar, in its language (the one chosen
 with the flag, else the browser's):
 
-![Starting](design/screens/43-splash.png)
+![Starting](design/screens/48-splash.png)
 
 If something it needs before the first screen fails (what it keeps in the browser, for example),
 it says so in place of the splash, with **Try again**, which starts it over:
 
-![Could not start](design/screens/44-init-error.png)
+![Could not start](design/screens/49-init-error.png)
 
 Each screen loads as a skeleton of itself:
 
-![Loading](design/screens/42-loading.png)
+![Loading](design/screens/47-loading.png)
 
 |                                                      |                                                          |
 |------------------------------------------------------|----------------------------------------------------------|
-| ![Not found](design/screens/38-not-found.png)        | ![Connection lost](design/screens/39-connection-lost.png) |
+| ![Not found](design/screens/43-not-found.png)        | ![Connection lost](design/screens/44-connection-lost.png) |
 | **Not found**: an unknown URL or workspace: *404*, the path asked for, and *Go to Backups* of the open workspace and *Switch workspace*; an unknown id shows a notice over its screen instead | **Connection lost**: the service doesn't answer; it names the service's address and tries again. When Backups had already loaded, what it showed stays, under an amber banner that tries again every 10 s or with *Retry now* |

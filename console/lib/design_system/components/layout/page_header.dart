@@ -11,6 +11,10 @@ class PageHeader extends StatelessWidget {
 
   /// A link after [description] (*How to use a key*)
   final (String, VoidCallback)? link;
+
+  /// More about the screen, in a popup of an info icon after [description]:
+  /// the pointer over it opens it, and a tap on a touch screen
+  final String? info;
   final List<Widget> actions;
 
   const PageHeader({
@@ -18,9 +22,38 @@ class PageHeader extends StatelessWidget {
     this.workspace,
     this.description,
     this.link,
+    this.info,
     this.actions = const [],
     super.key,
   });
+
+  /// [text] with the info icon after it
+  Widget _withInfo(Widget text) {
+    if (info == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: text),
+        const SizedBox(width: 4),
+        Tooltip(
+          message: info,
+          triggerMode: TooltipTriggerMode.tap,
+          showDuration: const Duration(minutes: 1),
+          preferBelow: true,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: Padding(
+              padding: const EdgeInsets.all(2),
+              child: app.assets.icons.actions.info.build(
+                size: 15,
+                color: app.colors.neutral.grey4,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,33 +98,35 @@ class PageHeader extends StatelessWidget {
                   ),
                 ),
                 if (description != null)
-                  Text.rich(
-                    TextSpan(
-                      text: description,
-                      children: [
-                        if (link case (final label, final onTap)) ...[
-                          const TextSpan(text: ' '),
-                          WidgetSpan(
-                            alignment: PlaceholderAlignment.baseline,
-                            baseline: TextBaseline.alphabetic,
-                            child: InkWell(
-                              onTap: onTap,
-                              child: Text(
-                                label,
-                                style: app.styles.m.copyWith(
-                                  color: app.colors.primary.primaryFaded,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor:
-                                      app.colors.primary.primaryFaded,
+                  _withInfo(
+                    Text.rich(
+                      TextSpan(
+                        text: description,
+                        children: [
+                          if (link case (final label, final onTap)) ...[
+                            const TextSpan(text: ' '),
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.baseline,
+                              baseline: TextBaseline.alphabetic,
+                              child: InkWell(
+                                onTap: onTap,
+                                child: Text(
+                                  label,
+                                  style: app.styles.m.copyWith(
+                                    color: app.colors.primary.primaryFaded,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor:
+                                        app.colors.primary.primaryFaded,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
-                    ),
-                    style: app.styles.m.copyWith(
-                      color: app.colors.neutral.grey4,
+                      ),
+                      style: app.styles.m.copyWith(
+                        color: app.colors.neutral.grey4,
+                      ),
                     ),
                   ),
               ],

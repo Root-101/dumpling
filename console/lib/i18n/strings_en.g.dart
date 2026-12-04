@@ -67,6 +67,7 @@ class AppTexts with BaseTranslations<AppLocale, AppTexts> {
   late final AppTexts$runs$en runs = AppTexts$runs$en._(_root);
   late final AppTexts$backups$en backups = AppTexts$backups$en._(_root);
   late final AppTexts$apiKeys$en apiKeys = AppTexts$apiKeys$en._(_root);
+  late final AppTexts$alerts$en alerts = AppTexts$alerts$en._(_root);
 }
 
 // Path: app
@@ -332,6 +333,9 @@ class AppTexts$nav$en {
 
   /// en: 'API keys'
   String get apiKeys => 'API keys';
+
+  /// en: 'Alerts'
+  String get alerts => 'Alerts';
 
   /// en: '{count: int} failing'
   String failedRuns({required int count}) => '${count} failing';
@@ -1882,9 +1886,9 @@ class AppTexts$apiKeys$en {
   /// en: 'Only some configs'
   String get limit => 'Only some configs';
 
-  /// en: 'It runs only these and sees only their runs, and can't create configs nor use the canvas. Off: every config of the workspace, new ones too.'
+  /// en: 'It runs only these and sees only their runs, and can't create configs, use the canvas nor change sources or destinations. Off: every config of the workspace, new ones too.'
   String get limitHint =>
-      'It runs only these and sees only their runs, and can\'t create configs nor use the canvas. Off: every config of the workspace, new ones too.';
+      'It runs only these and sees only their runs, and can\'t create configs, use the canvas nor change sources or destinations. Off: every config of the workspace, new ones too.';
 
   /// en: 'Only for configs and runs: give the key a permission on them to limit it.'
   String get limitOff =>
@@ -1961,6 +1965,294 @@ class AppTexts$apiKeys$en {
     _root,
   );
   late final AppTexts$apiKeys$perm$en perm = AppTexts$apiKeys$perm$en._(_root);
+}
+
+// Path: alerts
+class AppTexts$alerts$en {
+  AppTexts$alerts$en._(this._root);
+
+  final AppTexts _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Alerts'
+  String get title => 'Alerts';
+
+  /// en: 'Who hears about it when a backup fails.'
+  String get description => 'Who hears about it when a backup fails.';
+
+  /// en: 'Each failed run of this workspace is sent to every active alert.'
+  String get info =>
+      'Each failed run of this workspace is sent to every active alert.';
+
+  /// en: 'New alert'
+  String get create => 'New alert';
+
+  /// en: 'Search alerts'
+  String get search => 'Search alerts';
+
+  /// en: 'Name'
+  String get columnName => 'Name';
+
+  /// en: 'Type'
+  String get columnType => 'Type';
+
+  /// en: 'Sends to'
+  String get columnSendsTo => 'Sends to';
+
+  /// en: 'Last send'
+  String get columnLastSend => 'Last send';
+
+  /// en: 'Status'
+  String get columnStatus => 'Status';
+
+  /// en: 'Webhook'
+  String get webhook => 'Webhook';
+
+  /// en: 'Email'
+  String get email => 'Email';
+
+  /// en: 'POST a JSON to a URL: Slack, Discord, ntfy or your own'
+  String get webhookSub =>
+      'POST a JSON to a URL: Slack, Discord, ntfy or your own';
+
+  /// en: 'Through your SMTP server'
+  String get emailSub => 'Through your SMTP server';
+
+  /// en: 'Active'
+  String get active => 'Active';
+
+  /// en: 'Inactive'
+  String get inactive => 'Inactive';
+
+  /// en: 'Sent'
+  String get sent => 'Sent';
+
+  /// en: 'Failed'
+  String get failed => 'Failed';
+
+  /// en: 'Nothing sent since the service started'
+  String get nothingSent => 'Nothing sent since the service started';
+
+  /// en: 'just now'
+  String get justNow => 'just now';
+
+  /// en: '{n: int} min ago'
+  String minutesAgo({required int n}) => '${n} min ago';
+
+  /// en: '{n: int} h ago'
+  String hoursAgo({required int n}) => '${n} h ago';
+
+  /// en: '{n: int} d ago'
+  String daysAgo({required int n}) => '${n} d ago';
+
+  /// en: 'Send test'
+  String get sendTest => 'Send test';
+
+  /// en: 'Send again'
+  String get sendAgain => 'Send again';
+
+  /// en: 'Sending…'
+  String get sending => 'Sending…';
+
+  /// en: 'Enable'
+  String get enable => 'Enable';
+
+  /// en: 'Disable'
+  String get disable => 'Disable';
+
+  /// en: 'Alert {name: String} enabled'
+  String enabled({required String name}) => 'Alert ${name} enabled';
+
+  /// en: 'Alert {name: String} disabled'
+  String disabled({required String name}) => 'Alert ${name} disabled';
+
+  /// en: 'Alert {name: String} created'
+  String created({required String name}) => 'Alert ${name} created';
+
+  /// en: 'Alert {name: String} saved'
+  String saved({required String name}) => 'Alert ${name} saved';
+
+  /// en: 'Alert {name: String} deleted'
+  String deleted({required String name}) => 'Alert ${name} deleted';
+
+  /// en: 'Test sent through {name: String}'
+  String testSent({required String name}) => 'Test sent through ${name}';
+
+  /// en: 'The test of {name: String} failed: {error: String}'
+  String testFailed({required String name, required String error}) =>
+      'The test of ${name} failed: ${error}';
+
+  /// en: 'Couldn't send'
+  String get testFailedTitle => 'Couldn\'t send';
+
+  /// en: '{host: String} accepted it'
+  String testOk({required String host}) => '${host} accepted it';
+
+  /// en: 'Not tested yet'
+  String get notTestedYet => 'Not tested yet';
+
+  /// en: 'Sends a short test message, in the language of the console.'
+  String get testIdle =>
+      'Sends a short test message, in the language of the console.';
+
+  /// en: 'Send a test that works to continue'
+  String get testToContinue => 'Send a test that works to continue';
+
+  /// en: 'Not changed: no test needed'
+  String get notChanged => 'Not changed: no test needed';
+
+  /// en: 'No alerts yet'
+  String get emptyTitle => 'No alerts yet';
+
+  /// en: 'Nobody is told when a backup fails.'
+  String get emptyDescription => 'Nobody is told when a backup fails.';
+
+  /// en: 'Delete the alert {name: String}?'
+  String deleteTitle({required String name}) => 'Delete the alert ${name}?';
+
+  /// en: 'It stops telling anyone when a backup fails. Its saved settings and its secret are removed from this workspace.'
+  String get deleteConfirm =>
+      'It stops telling anyone when a backup fails. Its saved settings and its secret are removed from this workspace.';
+
+  /// en: 'Type'
+  String get filterType => 'Type';
+
+  /// en: 'Status'
+  String get filterStatus => 'Status';
+
+  /// en: 'New alert'
+  String get newTitle => 'New alert';
+
+  /// en: 'Edit alert'
+  String get editTitle => 'Edit alert';
+
+  /// en: 'Tell someone when a backup fails.'
+  String get formDescription => 'Tell someone when a backup fails.';
+
+  /// en: 'Create alert'
+  String get createButton => 'Create alert';
+
+  /// en: 'Name & type'
+  String get stepType => 'Name & type';
+
+  /// en: 'Connection'
+  String get stepConnection => 'Connection';
+
+  /// en: 'Message & save'
+  String get stepMessage => 'Message & save';
+
+  /// en: 'Name'
+  String get name => 'Name';
+
+  /// en: 'Ops Slack'
+  String get nameHint => 'Ops Slack';
+
+  /// en: 'How it appears in the list of alerts.'
+  String get nameHelp => 'How it appears in the list of alerts.';
+
+  /// en: 'How should it be sent?'
+  String get typeTitle => 'How should it be sent?';
+
+  /// en: 'Where should it be sent?'
+  String get webhookTitle => 'Where should it be sent?';
+
+  /// en: 'URL'
+  String get url => 'URL';
+
+  /// en: 'A secret: stored encrypted and never shown again after saving. The list shows only its host.'
+  String get urlHelp =>
+      'A secret: stored encrypted and never shown again after saving. The list shows only its host.';
+
+  /// en: 'Not a URL (https://host/path)'
+  String get urlInvalid => 'Not a URL (https://host/path)';
+
+  /// en: 'Dumpling sends a POST with a JSON: the workspace, the run and its error, and one sentence that Slack and Discord show.'
+  String get webhookNote =>
+      'Dumpling sends a POST with a JSON: the workspace, the run and its error, and one sentence that Slack and Discord show.';
+
+  /// en: 'Saved. Leave it empty to keep it.'
+  String get savedKeep => 'Saved. Leave it empty to keep it.';
+
+  /// en: 'Which server sends it, and to whom?'
+  String get emailTitle => 'Which server sends it, and to whom?';
+
+  /// en: 'SMTP host'
+  String get host => 'SMTP host';
+
+  /// en: 'Port'
+  String get port => 'Port';
+
+  /// en: '1 to 65535'
+  String get portInvalid => '1 to 65535';
+
+  /// en: 'Security'
+  String get security => 'Security';
+
+  /// en: 'STARTTLS'
+  String get securityStarttls => 'STARTTLS';
+
+  /// en: 'TLS'
+  String get securityTls => 'TLS';
+
+  /// en: 'None'
+  String get securityNone => 'None';
+
+  /// en: 'Starts in clear and switches to TLS before the password is sent. Usually port 587.'
+  String get starttlsHelp =>
+      'Starts in clear and switches to TLS before the password is sent. Usually port 587.';
+
+  /// en: 'Encrypted from the first byte. Usually port 465.'
+  String get tlsHelp => 'Encrypted from the first byte. Usually port 465.';
+
+  /// en: 'Without encryption the password and the message travel in clear: only for a server on a network you trust.'
+  String get noneWarning =>
+      'Without encryption the password and the message travel in clear: only for a server on a network you trust.';
+
+  /// en: 'Username'
+  String get username => 'Username';
+
+  /// en: 'Password'
+  String get password => 'Password';
+
+  /// en: 'Stored encrypted; never shown again after saving.'
+  String get passwordHelp =>
+      'Stored encrypted; never shown again after saving.';
+
+  /// en: 'From'
+  String get from => 'From';
+
+  /// en: 'To'
+  String get to => 'To';
+
+  /// en: 'Separate several addresses with commas.'
+  String get toHelp => 'Separate several addresses with commas.';
+
+  /// en: 'Not an email address'
+  String get emailInvalid => 'Not an email address';
+
+  /// en: 'What should it say?'
+  String get messageTitle => 'What should it say?';
+
+  /// en: 'Subject'
+  String get subject => 'Subject';
+
+  /// en: 'Message'
+  String get message => 'Message';
+
+  /// en: 'Optional: empty sends the default. What is in braces is replaced with the data of the run.'
+  String get messageHelp =>
+      'Optional: empty sends the default. What is in braces is replaced with the data of the run.';
+
+  /// en: 'Optional: empty sends the default. What is in braces is replaced with the data of the run, in the subject and in the message.'
+  String get messageHelpEmail =>
+      'Optional: empty sends the default. What is in braces is replaced with the data of the run, in the subject and in the message.';
+
+  /// en: 'Preview'
+  String get preview => 'Preview';
+
+  /// en: 'Could not connect: connection refused'
+  String get exampleError => 'Could not connect: connection refused';
 }
 
 // Path: workspaces.transfer
@@ -2941,6 +3233,7 @@ extension on AppTexts {
           'nav.destinations' => 'Destinations',
           'nav.runs' => 'Run log',
           'nav.apiKeys' => 'API keys',
+          'nav.alerts' => 'Alerts',
           'nav.failedRuns' => ({required int count}) => '${count} failing',
           'nav.language' => ({required String name}) => 'Language: ${name}',
           'nav.expand' => 'Expand menu',
@@ -3603,10 +3896,10 @@ extension on AppTexts {
           'canvas.columns.configs' => 'Config · one per connection',
           'canvas.columns.destinations' => 'Destinations',
           'canvas.folder' => 'Folder',
-          'canvas.testRun.button' => 'Test run',
           _ => null,
         } ??
         switch (path) {
+          'canvas.testRun.button' => 'Test run',
           'canvas.testRun.help' => 'Checks that every complete flow could run, without backing anything up: each source connects and pg_dump can dump it, each destination takes a write in its folders.',
           'canvas.testRun.ok' => ({
             required int n,
@@ -3847,7 +4140,7 @@ extension on AppTexts {
             required int total,
           }) => 'Permissions · ${n} of ${total}',
           'apiKeys.limit' => 'Only some configs',
-          'apiKeys.limitHint' => 'It runs only these and sees only their runs, and can\'t create configs nor use the canvas. Off: every config of the workspace, new ones too.',
+          'apiKeys.limitHint' => 'It runs only these and sees only their runs, and can\'t create configs, use the canvas nor change sources or destinations. Off: every config of the workspace, new ones too.',
           'apiKeys.limitOff' => 'Only for configs and runs: give the key a permission on them to limit it.',
           'apiKeys.notLimitable' =>
             'Not with Only some configs: it reaches beyond them',
@@ -3939,6 +4232,115 @@ extension on AppTexts {
           'apiKeys.perm.canvasGet' =>
             'Read the whole canvas: nodes, configs and where they sit',
           'apiKeys.perm.canvasSave' => 'Save the whole canvas: it can add, change and delete sources, destinations and configs',
+          'alerts.title' => 'Alerts',
+          'alerts.description' => 'Who hears about it when a backup fails.',
+          'alerts.info' =>
+            'Each failed run of this workspace is sent to every active alert.',
+          'alerts.create' => 'New alert',
+          'alerts.search' => 'Search alerts',
+          'alerts.columnName' => 'Name',
+          'alerts.columnType' => 'Type',
+          'alerts.columnSendsTo' => 'Sends to',
+          'alerts.columnLastSend' => 'Last send',
+          'alerts.columnStatus' => 'Status',
+          'alerts.webhook' => 'Webhook',
+          'alerts.email' => 'Email',
+          'alerts.webhookSub' =>
+            'POST a JSON to a URL: Slack, Discord, ntfy or your own',
+          'alerts.emailSub' => 'Through your SMTP server',
+          'alerts.active' => 'Active',
+          'alerts.inactive' => 'Inactive',
+          'alerts.sent' => 'Sent',
+          'alerts.failed' => 'Failed',
+          'alerts.nothingSent' => 'Nothing sent since the service started',
+          'alerts.justNow' => 'just now',
+          'alerts.minutesAgo' => ({required int n}) => '${n} min ago',
+          'alerts.hoursAgo' => ({required int n}) => '${n} h ago',
+          'alerts.daysAgo' => ({required int n}) => '${n} d ago',
+          'alerts.sendTest' => 'Send test',
+          'alerts.sendAgain' => 'Send again',
+          'alerts.sending' => 'Sending…',
+          'alerts.enable' => 'Enable',
+          'alerts.disable' => 'Disable',
+          'alerts.enabled' => ({
+            required String name,
+          }) => 'Alert ${name} enabled',
+          'alerts.disabled' => ({
+            required String name,
+          }) => 'Alert ${name} disabled',
+          'alerts.created' => ({
+            required String name,
+          }) => 'Alert ${name} created',
+          'alerts.saved' => ({required String name}) => 'Alert ${name} saved',
+          'alerts.deleted' => ({
+            required String name,
+          }) => 'Alert ${name} deleted',
+          'alerts.testSent' => ({
+            required String name,
+          }) => 'Test sent through ${name}',
+          'alerts.testFailed' => ({
+            required String name,
+            required String error,
+          }) => 'The test of ${name} failed: ${error}',
+          'alerts.testFailedTitle' => 'Couldn\'t send',
+          'alerts.testOk' => ({required String host}) => '${host} accepted it',
+          'alerts.notTestedYet' => 'Not tested yet',
+          'alerts.testIdle' =>
+            'Sends a short test message, in the language of the console.',
+          'alerts.testToContinue' => 'Send a test that works to continue',
+          'alerts.notChanged' => 'Not changed: no test needed',
+          'alerts.emptyTitle' => 'No alerts yet',
+          'alerts.emptyDescription' => 'Nobody is told when a backup fails.',
+          'alerts.deleteTitle' => ({
+            required String name,
+          }) => 'Delete the alert ${name}?',
+          'alerts.deleteConfirm' => 'It stops telling anyone when a backup fails. Its saved settings and its secret are removed from this workspace.',
+          'alerts.filterType' => 'Type',
+          'alerts.filterStatus' => 'Status',
+          'alerts.newTitle' => 'New alert',
+          'alerts.editTitle' => 'Edit alert',
+          'alerts.formDescription' => 'Tell someone when a backup fails.',
+          'alerts.createButton' => 'Create alert',
+          'alerts.stepType' => 'Name & type',
+          'alerts.stepConnection' => 'Connection',
+          'alerts.stepMessage' => 'Message & save',
+          'alerts.name' => 'Name',
+          'alerts.nameHint' => 'Ops Slack',
+          'alerts.nameHelp' => 'How it appears in the list of alerts.',
+          'alerts.typeTitle' => 'How should it be sent?',
+          'alerts.webhookTitle' => 'Where should it be sent?',
+          'alerts.url' => 'URL',
+          'alerts.urlHelp' => 'A secret: stored encrypted and never shown again after saving. The list shows only its host.',
+          'alerts.urlInvalid' => 'Not a URL (https://host/path)',
+          'alerts.webhookNote' => 'Dumpling sends a POST with a JSON: the workspace, the run and its error, and one sentence that Slack and Discord show.',
+          'alerts.savedKeep' => 'Saved. Leave it empty to keep it.',
+          'alerts.emailTitle' => 'Which server sends it, and to whom?',
+          'alerts.host' => 'SMTP host',
+          'alerts.port' => 'Port',
+          'alerts.portInvalid' => '1 to 65535',
+          'alerts.security' => 'Security',
+          'alerts.securityStarttls' => 'STARTTLS',
+          'alerts.securityTls' => 'TLS',
+          'alerts.securityNone' => 'None',
+          'alerts.starttlsHelp' => 'Starts in clear and switches to TLS before the password is sent. Usually port 587.',
+          'alerts.tlsHelp' =>
+            'Encrypted from the first byte. Usually port 465.',
+          'alerts.noneWarning' => 'Without encryption the password and the message travel in clear: only for a server on a network you trust.',
+          'alerts.username' => 'Username',
+          'alerts.password' => 'Password',
+          'alerts.passwordHelp' =>
+            'Stored encrypted; never shown again after saving.',
+          'alerts.from' => 'From',
+          'alerts.to' => 'To',
+          'alerts.toHelp' => 'Separate several addresses with commas.',
+          'alerts.emailInvalid' => 'Not an email address',
+          'alerts.messageTitle' => 'What should it say?',
+          'alerts.subject' => 'Subject',
+          'alerts.message' => 'Message',
+          'alerts.messageHelp' => 'Optional: empty sends the default. What is in braces is replaced with the data of the run.',
+          'alerts.messageHelpEmail' => 'Optional: empty sends the default. What is in braces is replaced with the data of the run, in the subject and in the message.',
+          'alerts.preview' => 'Preview',
+          'alerts.exampleError' => 'Could not connect: connection refused',
           _ => null,
         };
   }
