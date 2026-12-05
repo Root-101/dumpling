@@ -38,6 +38,8 @@ SCREENS = [
      'step=File chosen'),
     ('Pipeline editor', 'canvas', 'Proposal-A', 'The canvas: source, config and destination'),
     ('Pipeline editor', 'config', 'Proposal-A-Config', 'A config in its dialog in steps'),
+    ('Pipeline editor', 'config-advanced', 'Proposal-A-Config', 'A config: its retention, in the advanced step',
+     'step=Advanced&retention=On, next backup deletes'),
     ('Pipeline editor', 'getting-started', 'Proposal-A', 'An empty workspace and its guide', 'state=Empty'),
     ('Backups', 'backups', 'Backups', 'Backups: health and every config'),
     ('Backups', 'backups-filters', 'Backups', 'Backups: filters', 'panel=Filters'),
