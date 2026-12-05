@@ -17,6 +17,8 @@
   whom), with the help of the password and of the recipients in an info icon beside their label.
 - An info icon beside *Which server sends it?* lists the host, port and security of the mail
   services most used (Gmail, Outlook.com, Microsoft 365, Yahoo, iCloud, Zoho).
+- The **Run log** is under the canvas in the rail, with what a workspace does; what it is set up
+  with comes after.
 - The description of a type in a form takes up to two lines instead of being cut.
 
 ## 0.2.0

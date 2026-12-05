@@ -46,8 +46,8 @@ answers the token every other call sends as `Authorization: Bearer …`. Signing
 ![The rail, expanded](design/screens/46-rail-expanded.png)
 
 The rail on the left: at the top the **current workspace**, which opens the list of workspaces;
-then **Backups** and the **Pipeline editor**, **Sources** and **Destinations**, the **Run log**,
-with the number of failing backups, the **API keys** and the **Alerts**. At its foot the **language** and **Sign out**. The notch in the
+then **Backups**, the **Pipeline editor** and the **Run log**, with the number of failing backups,
+**Sources** and **Destinations**, the **API keys** and the **Alerts**. At its foot the **language** and **Sign out**. The notch in the
 middle of its edge expands it to show the names, and folds it again.
 
 A list longer than the screen (Backups, Sources, Destinations, the Run log, the API keys, the Alerts) scrolls
