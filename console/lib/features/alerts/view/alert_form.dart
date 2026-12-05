@@ -446,27 +446,30 @@ class _AlertFormState extends State<AlertForm> {
       app.dimensions.padding.l.gap(),
       StepTitle(t.typeTitle),
       app.dimensions.padding.m.gap(),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (index, type) in AlertTypes.all.indexed) ...[
-            if (index > 0) gap.gap(),
-            Expanded(
-              child: TypeTile(
-                look: AlertTypeLook.lookOf(type),
-                label: AlertTypeLook.labelOf(type),
-                sub: AlertTypeLook.subOf(type),
-                selected: type == _type,
-                enabled: true,
-                onTap: () {
-                  if (type == _type) return;
-                  setState(() => _type = type);
-                  _changed(AlertFormField.type);
-                },
+      // both tiles as tall as the one whose description takes two lines
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, type) in AlertTypes.all.indexed) ...[
+              if (index > 0) gap.gap(),
+              Expanded(
+                child: TypeTile(
+                  look: AlertTypeLook.lookOf(type),
+                  label: AlertTypeLook.labelOf(type),
+                  sub: AlertTypeLook.subOf(type),
+                  selected: type == _type,
+                  enabled: true,
+                  onTap: () {
+                    if (type == _type) return;
+                    setState(() => _type = type);
+                    _changed(AlertFormField.type);
+                  },
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     ];
   }

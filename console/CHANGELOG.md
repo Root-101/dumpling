@@ -10,6 +10,9 @@
 - The header of a screen can carry an info icon after its description.
 - The form of an API key with *Only some configs* on unchecks and dims creating, editing, deleting
   and testing sources and destinations, as the service refuses them.
+- **Cancel** in the dialogs that import workspaces, create one and add a folder closes the dialog:
+  it closed the screen behind it and left the page empty.
+- The description of a type in a form takes up to two lines instead of being cut.
 
 ## 0.2.0
 

@@ -127,7 +127,7 @@ class TypeTile extends StatelessWidget {
                     ),
                     Text(
                       sub,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: app.styles.xs.copyWith(
                         color: app.colors.neutral.grey4,
