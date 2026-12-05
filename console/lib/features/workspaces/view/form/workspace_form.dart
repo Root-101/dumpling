@@ -18,7 +18,8 @@ class WorkspaceFormNavigator {
       loadingId: WorkspaceForm.loadingId,
       actions: [
         PrimaryButton.secondary(
-          onPressed: () => Navigator.of(context).pop(),
+          // the dialog is on the root navigator: the screen's own would close the screen
+          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
           title: app.intl.common.cancel,
           h: 40,
           w: 100,

@@ -11,7 +11,7 @@ unless you'd rather not.
 
 ## Supported versions
 
-Only the latest release gets security fixes (today `0.2.0`).
+Only the latest release gets security fixes (today `0.3.0`).
 
 ## Security model
 
@@ -36,8 +36,9 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
   sent as a Bearer token or with Basic auth, never in a URL. It reaches only its workspace and the
   permissions it was given, never the session, other workspaces, export, import nor the keys (a
   key can't make another), and optionally only some configs and their runs; a limited key can't
-  create configs nor use the canvas, which reaches every config (refused when it is saved, and
-  dropped when it is used if stored anyway). A wrong key counts as
+  create configs, use the canvas, reorder the configs, nor create, change, delete or test sources
+  and destinations, which reach other configs (refused when it is saved, and dropped when it is
+  used if stored anyway). A wrong key counts as
   a failed login of its IP (the same wait and lock). Keys don't expire: deleting one cuts it at its
   next request. They are not exported. The logs name the key of a run, never its secret.
 - The stream of the runs of a workspace (`GET /api/workspaces/{slug}/runs/events`) asks for the
@@ -67,6 +68,13 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
   of the service nor any other `PG*` variable of the machine.
 - A destination only writes: `PutObject` (multipart included) and `AbortMultipartUpload`. It never
   lists, reads nor deletes objects.
+- An alert sends what failed in a workspace (names of configs, sources and destinations, the error
+  of the run) wherever it says, so only the admin manages them: no API key can have `alert.*`.
+  The URL of a webhook and the password of an SMTP server are credentials like the others:
+  encrypted, bound to their row, never returned, logged nor shown in an error (only the host is).
+  An email alert with `security` `none` sends that password in clear if the server offers no
+  STARTTLS: only for a server on a network you trust. A webhook doesn't follow redirects and
+  its answer is never read.
 
 **The container**
 

@@ -13,6 +13,9 @@ class AppFormInput extends StatefulWidget {
   final bool optional;
   final String? hint;
 
+  /// More about the field, in the popup of an info icon after [label]
+  final String? info;
+
   /// Help text under the field; the error replaces it when there is one
   final String? helperText;
 
@@ -54,6 +57,7 @@ class AppFormInput extends StatefulWidget {
     this.label,
     this.optional = false,
     this.hint,
+    this.info,
     this.helperText,
     this.warningText,
     this.errorText,
@@ -82,6 +86,24 @@ class AppFormInput extends StatefulWidget {
     this.borderWidth,
     super.key,
   });
+
+  /// How tall the box of a one-line field is, for what sits beside one: a
+  /// line of its text, its padding (tighter on a desktop, where the theme is
+  /// compact) and its border
+  static double boxHeight(BuildContext context) {
+    final line = TextPainter(
+      text: TextSpan(text: ' ', style: app.textTheme.bodyLarge),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final height =
+        line.height +
+        2 * app.dimensions.padding.m +
+        Theme.of(context).visualDensity.baseSizeAdjustment.dy +
+        2 * app.dimensions.border.width.s;
+    line.dispose();
+    return height;
+  }
 
   @override
   State<AppFormInput> createState() => _AppFormInputState();
@@ -186,29 +208,41 @@ class _AppFormInputState extends State<AppFormInput> {
   }
 
   Widget _buildHeader({required bool hasError}) {
+    final label = widget.label == null
+        ? null
+        : Text.rich(
+            TextSpan(
+              text: widget.label,
+              children: [
+                if (widget.optional)
+                  TextSpan(
+                    text: ' ${app.intl.common.optional}',
+                    style: const TextStyle(fontWeight: FontWeight.w400),
+                  ),
+              ],
+            ),
+            style: app.textTheme.bodyMedium!.copyWith(
+              color: hasError
+                  ? app.colors.primary.error
+                  : app.colors.neutral.white,
+              fontWeight: FontWeight.bold,
+            ),
+          );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        if (widget.label != null)
+        if (label != null)
           Flexible(
-            child: Text.rich(
-              TextSpan(
-                text: widget.label,
-                children: [
-                  if (widget.optional)
-                    TextSpan(
-                      text: ' ${app.intl.common.optional}',
-                      style: const TextStyle(fontWeight: FontWeight.w400),
-                    ),
-                ],
-              ),
-              style: app.textTheme.bodyMedium!.copyWith(
-                color: hasError
-                    ? app.colors.primary.error
-                    : app.colors.neutral.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            child: widget.info == null
+                ? label
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: label),
+                      const SizedBox(width: 4),
+                      AppInfoIcon(widget.info!),
+                    ],
+                  ),
           ),
         if (widget.showCounter)
           Text(

@@ -308,6 +308,24 @@ void main() {
     );
   });
 
+  testWidgets('Cancel closes the import dialog, not the screen under it', (
+    tester,
+  ) async {
+    when(() => auth.auth).thenReturn(session());
+    await pumpApp(tester);
+    RouteConfig.router.go('/workspaces');
+    await settle(tester);
+
+    await tester.tap(find.widgetWithText(PrimaryButton, 'Import').first);
+    await settle(tester);
+    expect(find.text('Import workspaces'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(PrimaryButton, 'Cancel'));
+    await settle(tester);
+    expect(find.text('Import workspaces'), findsNothing);
+    expect(find.text('Production'), findsOneWidget);
+  });
+
   testWidgets('The settings of a workspace edit it and keep its defaults', (
     tester,
   ) async {

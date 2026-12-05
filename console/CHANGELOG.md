@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0
+
+- **Alerts**, a new section of each workspace (the bell in the rail): who is told when a backup
+  fails, by a webhook (Slack, Discord, ntfy or your own URL) or by email through your SMTP server.
+  The form tests the connection before it lets you continue, the message can be written with
+  the data of the run in braces and a preview, and each alert can be tested, disabled and
+  reordered from the list, which shows how its last send went.
+- The header of a screen can carry an info icon after its description.
+- The form of an API key with *Only some configs* on unchecks and dims creating, editing, deleting
+  and testing sources and destinations, as the service refuses them.
+- **Cancel** in the dialogs that import workspaces, create one and add a folder closes the dialog:
+  it closed the screen behind it and left the page empty.
+- An email alert takes a **sender name**, shown beside its address instead of *Dumpling*.
+- The connection of an email alert is in three parts (the server, the account, from whom and to
+  whom), with the help of the password and of the recipients in an info icon beside their label.
+- An info icon beside *Which server sends it?* lists the host, port and security of the mail
+  services most used (Gmail, Outlook.com, Microsoft 365, Yahoo, iCloud, Zoho), and picking one
+  fills them in.
+- The **Run log** is under the canvas in the rail, with what a workspace does; what it is set up
+  with comes after.
+- The description of a type in a form takes up to two lines instead of being cut.
+
 ## 0.2.0
 
 - Backups, the run log, the dialog of a run and the canvas follow the runs of the workspace live,

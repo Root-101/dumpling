@@ -18,6 +18,7 @@ enum ErrorCode {
   destinationsFolderInUse('destinations.folderInUse', StatusCode.conflict),
   configsNotFound('configs.notFound', StatusCode.notFound),
   apiKeysNotFound('apiKeys.notFound', StatusCode.notFound),
+  alertsNotFound('alerts.notFound', StatusCode.notFound),
   runsNotFound('runs.notFound', StatusCode.notFound);
 
   final String code;

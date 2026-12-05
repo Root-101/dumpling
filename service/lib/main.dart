@@ -81,6 +81,10 @@ class Dumpling {
       )
       ..addDeserializer(
         Deserializer<ImportRequest>.json(ImportRequest.fromJson),
+      )
+      ..addDeserializer(Deserializer<AlertRequest>.json(AlertRequest.fromJson))
+      ..addDeserializer(
+        Deserializer<AlertEnabledRequest>.json(AlertEnabledRequest.fromJson),
       );
 
     //--------------- DB ---------------\\
@@ -102,6 +106,8 @@ class Dumpling {
     final engine = BackupEngine();
     di.put(engine);
     await engine.start();
+    // A run that ends failed goes to the alerts of its workspace
+    di.find<AlertService>().listenTo(engine.events);
 
     //--------------- Auth ---------------\\
     di.put(JwtService());

@@ -155,6 +155,15 @@ class _RailState extends State<_Rail> {
                   app.intl.nav.canvas,
                   icons.navigation.pipeline,
                 ),
+                item(
+                  RunsScreen.navigator,
+                  failing > 0
+                      ? '${app.intl.nav.runs} · ${app.intl.nav.failedRuns(count: failing)}'
+                      : app.intl.nav.runs,
+                  icons.navigation.events,
+                  badge: failing > 0 ? RailBadge(count: failing) : null,
+                  label: app.intl.nav.runs,
+                ),
                 divider,
                 item(
                   SourcesScreen.navigator,
@@ -168,19 +177,14 @@ class _RailState extends State<_Rail> {
                 ),
                 divider,
                 item(
-                  RunsScreen.navigator,
-                  failing > 0
-                      ? '${app.intl.nav.runs} · ${app.intl.nav.failedRuns(count: failing)}'
-                      : app.intl.nav.runs,
-                  icons.navigation.events,
-                  badge: failing > 0 ? RailBadge(count: failing) : null,
-                  label: app.intl.nav.runs,
-                ),
-                divider,
-                item(
                   ApiKeysScreen.navigator,
                   app.intl.nav.apiKeys,
                   icons.navigation.keys,
+                ),
+                item(
+                  AlertsScreen.navigator,
+                  app.intl.nav.alerts,
+                  icons.navigation.alerts,
                 ),
               ],
               const Spacer(),

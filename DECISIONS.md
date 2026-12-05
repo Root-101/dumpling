@@ -215,7 +215,7 @@ with which label.
 | Templates over loose permissions                                 | *Run backups* covers the common case in one click; the permissions stay editable one by one                                                                |
 | Never the session, other workspaces, export, import nor the keys | A key can't escape its workspace nor make another key                                                                                                     |
 | Optionally only some configs (run, see, edit, delete them)       | A deploy key reaches only the backup of its database                                                                                                       |
-| A limited key can't create configs nor use the canvas            | The canvas reads and saves every config at once, and a config the key created would be out of its reach: allowing them would make the limit a lie |
+| A limited key can't create configs, use the canvas, change or test sources and destinations, nor reorder the configs | The canvas reads and saves every config at once, a config the key created would be out of its reach, and a source or destination is shared with the configs it doesn't reach (a new one or a test also makes the service connect where the key says): allowing them would make the limit a lie |
 | Keys don't expire; renewing is creating another                  | An expiry nobody watches breaks a pipeline at night; deleting cuts a key at once                                                                           |
 | A key can run a Dumpling source, though it never gets the export | The run sends the file where the admin chose, inside the workspace; the export route would hand it to the caller. A key with `config.update` or `canvas.save` could point it to a bucket of its own, as it already can with a whole database, and it only adds credentials useless without `SECRETS_ENCRYPTION_KEY` |
 | Keys are not exported                                            | A key is a credential for one Dumpling; moved with the data it would grant access on another one                                                           |
@@ -268,3 +268,24 @@ an export of any earlier version of the file.
 | A real export of each version in `test/features/transfer/exports/` | The tests exported and imported with the same code, so a field renamed passed them. The file is written by the released code of that version and never regenerated: a break fails in CI |
 | A version without its file, or its step, fails the tests        | Raising `version` can't be forgotten half way                                                                                              |
 | A file of a newer version is refused, saying to update          | An older Dumpling can't know what a newer one wrote; guessing would import a workspace with pieces missing                                 |
+
+## 22. Alerts
+
+An alert tells someone outside the console that a backup failed. Built like sources and
+destinations (a type with its driver and its settings as JSON), but apart from them.
+
+| Decision                                                              | Why                                                                                                                                  |
+|-----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| A driver per type (`AlertDriver`), with one method that sends         | A new way to tell (Telegram, ntfy) is one more enum value with its driver, as a new database is                                      |
+| Their own table and section, not nodes of the canvas                  | They are not part of what is backed up nor where: `CanvasService.save` stays as it is                                                |
+| The message and the subject live in the settings JSON, not in columns | A later type without a message would leave a column unused                                                                           |
+| The URL of a webhook is the secret; only its host is stored in clear  | The URLs of Slack or Discord carry their token. The host is enough to recognize it in the list and in an error                       |
+| `AlertService` listens to `BackupEngine.events`                       | The engine doesn't know alerts exist, and a send that fails can't change a run                                                       |
+| Only failed runs, of the whole workspace                              | The least that is useful. Which events and which configs each alert covers can come later without changing the table                 |
+| The last send is kept in memory                                       | A column or a table that the events feed would replace is not worth a migration; a restart forgets it                                |
+| The test sends a fixed text in the language of the request            | The test proves the connection; a run has no request to take a language from, so the real message is in English (§11)                |
+| "No saving without a test" is a rule of the form, not of the API      | As sources and destinations: the API saves what is valid, and a script may create an alert for a server that is not up yet           |
+| Only the admin, no `alert.*` for API keys                             | An alert makes the service connect and send data wherever it says                                                                    |
+| 10 s per answer, no redirects, the answer of a webhook never read, 3 tries | §15: the server is another machine. A failed webhook can only say `host answered HTTP 404`                                      |
+| `mailer` for SMTP, the one dependency added                           | SMTP with STARTTLS and its sign-in is not in Dart nor in Winter, and writing it by hand is where mistakes with credentials are made  |
+| Exported with the workspace, in an optional field                     | A Dumpling source backs them up too; files without them stay importable, so `TransferFile.version` doesn't change                    |
