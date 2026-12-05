@@ -499,6 +499,8 @@ class _ConfigDialogState extends State<ConfigDialog> {
     final dest = widget.destination;
     final deletes = _deletes ?? 0;
     return [
+      StepTitle(t.advanced),
+      const SizedBox(height: 14),
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(

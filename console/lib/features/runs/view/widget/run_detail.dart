@@ -391,24 +391,27 @@ class _Result extends StatelessWidget {
             12.gap(),
             Tooltip(
               message: why ?? '',
-              child: PrimaryButton.secondary(
-                title: t.download,
-                icon: app.assets.icons.actions.download,
-                color: colors.surface.control,
-                h: 36,
-                horizontalPadding: 14,
-                onPressed: why != null
-                    ? null
-                    : () async {
-                        final root = app.context;
-                        final error = await context.read<RunsCubit>().download(
-                          run,
-                          workspace: workspace,
-                        );
-                        if (error != null && root.mounted) {
-                          app.snack.showError(message: error, context: root);
-                        }
-                      },
+              // the secondary button looks the same disabled: dim it
+              child: Opacity(
+                opacity: why == null ? 1 : 0.45,
+                child: PrimaryButton.secondary(
+                  title: t.download,
+                  icon: app.assets.icons.actions.download,
+                  color: colors.surface.control,
+                  h: 36,
+                  horizontalPadding: 14,
+                  onPressed: why != null
+                      ? null
+                      : () async {
+                          final root = app.context;
+                          final error = await context
+                              .read<RunsCubit>()
+                              .download(run, workspace: workspace);
+                          if (error != null && root.mounted) {
+                            app.snack.showError(message: error, context: root);
+                          }
+                        },
+                ),
               ),
             ),
           ],
