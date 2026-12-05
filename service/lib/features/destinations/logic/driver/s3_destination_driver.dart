@@ -7,24 +7,35 @@ class S3DestinationDriver implements DestinationDriver {
 
   /// Starts a multipart upload in each folder and aborts it: it proves the
   /// keys, the bucket and the write permission there (`s3:PutObject` and
-  /// `s3:AbortMultipartUpload`, the only ones Dumpling needs), and no object
-  /// is ever created.
+  /// `s3:AbortMultipartUpload`, the only ones a backup needs), and no object
+  /// is ever created. Then it deletes an object that doesn't exist
+  /// (`s3:DeleteObject`, for the retention: S3 refuses it before looking for
+  /// the object) and reads the first byte of [readKey] (`s3:GetObject`, for a
+  /// download: only a real object tells a missing permission from a missing
+  /// object).
   @override
   Future<ConnectionCheck> testConnection(
     DestinationSettings settings,
     Map<String, String> secrets,
-    List<String> folders,
-  ) async {
+    List<String> folders, {
+    String? readKey,
+  }) async {
     final watch = Stopwatch()..start();
     final client = _client(settings, secrets);
 
-    ConnectionCheck result(CheckStatus status, {String? message}) =>
-        ConnectionCheck(
-          status: status,
-          message: message,
-          durationMs: watch.elapsedMilliseconds,
-          checkedAt: utcNow(),
-        );
+    ConnectionCheck result(
+      CheckStatus status, {
+      String? message,
+      CheckPermission? canDelete,
+      CheckPermission? canRead,
+    }) => ConnectionCheck(
+      status: status,
+      message: message,
+      durationMs: watch.elapsedMilliseconds,
+      checkedAt: utcNow(),
+      canDelete: canDelete,
+      canRead: canRead,
+    );
 
     final name = '.dumpling-check-${_random.nextInt(1 << 32)}';
     for (final folder in folders.isEmpty ? const [''] : folders) {
@@ -40,8 +51,49 @@ class S3DestinationDriver implements DestinationDriver {
         );
       }
     }
-    return result(CheckStatus.connected);
+    final first = folders.isEmpty ? name : '${folders.first}/$name';
+    return result(
+      CheckStatus.connected,
+      canDelete: await _permission(() => client.deleteObject(first)),
+      canRead: readKey == null
+          ? CheckPermission.unknown
+          : await _permission(() => client.readFirstByte(readKey)),
+    );
   }
+
+  @override
+  Future<CheckPermission> canRead(
+    DestinationSettings settings,
+    Map<String, String> secrets,
+    String objectKey,
+  ) => _permission(() => _client(settings, secrets).readFirstByte(objectKey));
+
+  /// Allowed when [call] works, denied on a 403, unknown on anything else (the
+  /// network, an object that is gone).
+  static Future<CheckPermission> _permission(
+    Future<void> Function() call,
+  ) async {
+    try {
+      await call();
+      return CheckPermission.allowed;
+    } on S3ClientException catch (e) {
+      return e.status == 403 ? CheckPermission.denied : CheckPermission.unknown;
+    }
+  }
+
+  @override
+  Future<void> delete(
+    DestinationSettings settings,
+    Map<String, String> secrets,
+    String objectKey,
+  ) => _client(settings, secrets).deleteObject(objectKey);
+
+  @override
+  Future<({Stream<List<int>> data, int? length})> download(
+    DestinationSettings settings,
+    Map<String, String> secrets,
+    String objectKey,
+  ) => _client(settings, secrets).getObject(objectKey);
 
   @override
   Future<int> upload(
@@ -53,7 +105,7 @@ class S3DestinationDriver implements DestinationDriver {
     void Function(int bytes)? onProgress,
     void Function(Map<String, String> pending)? onPending,
   }) {
-    final objectKey = _objectKey(folder, key);
+    final objectKey = this.objectKey(folder, key);
     return S3Uploader(_client(settings, secrets)).upload(
       objectKey,
       data,
@@ -76,9 +128,10 @@ class S3DestinationDriver implements DestinationDriver {
 
   @override
   String location(DestinationSettings settings, String? folder, String key) =>
-      '${(settings as S3Settings).bucket!.trim()}/${_objectKey(folder, key)}';
+      '${(settings as S3Settings).bucket!.trim()}/${objectKey(folder, key)}';
 
-  static String _objectKey(String? folder, String key) =>
+  @override
+  String objectKey(String? folder, String key) =>
       folder == null ? key : '$folder/$key';
 
   static S3Client _client(

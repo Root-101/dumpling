@@ -213,6 +213,18 @@ class ServiceMessages$errors$runs$en {
   /// en: 'The run "{id: String}" does not exist in this workspace.'
   String notFound({required String id}) =>
       'The run "${id}" does not exist in this workspace.';
+
+  /// en: 'The backup of this run can no longer be downloaded.'
+  String get backupUnavailable =>
+      'The backup of this run can no longer be downloaded.';
+
+  /// en: 'This download link expired or was already used: ask for a new one.'
+  String get downloadExpired =>
+      'This download link expired or was already used: ask for a new one.';
+
+  /// en: 'The destination did not give the backup: {message: String}'
+  String backupUnreadable({required String message}) =>
+      'The destination did not give the backup: ${message}';
 }
 
 // Path: errors.transfer
@@ -401,6 +413,13 @@ extension on ServiceMessages {
       'errors.runs.notFound' => ({
         required String id,
       }) => 'The run "${id}" does not exist in this workspace.',
+      'errors.runs.backupUnavailable' =>
+        'The backup of this run can no longer be downloaded.',
+      'errors.runs.downloadExpired' =>
+        'This download link expired or was already used: ask for a new one.',
+      'errors.runs.backupUnreadable' => ({
+        required String message,
+      }) => 'The destination did not give the backup: ${message}',
       'errors.transfer.notAnExport' => 'Not a file exported by Dumpling',
       'errors.transfer.version' => ({
         required int version,

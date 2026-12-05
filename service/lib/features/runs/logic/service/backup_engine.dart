@@ -27,6 +27,7 @@ class BackupEngine {
   final SourceTableRepo sources;
   final DestinationTableRepo destinations;
   final RunTableRepo runs;
+  final BackupStore store;
   final Secrets secrets;
 
   /// The configs with a run in progress.
@@ -54,6 +55,7 @@ class BackupEngine {
       sources = di.find(),
       destinations = di.find(),
       runs = di.find(),
+      store = di.find(),
       secrets = Secrets();
 
   /// Every change of every run, as it happens (see [RunEvent]).
@@ -379,8 +381,18 @@ class BackupEngine {
         config.folder,
         key,
       );
-      await runs.setLocation(run.id, location);
-      live = live.copyWith(location: Value(location));
+      final objectKey = destinationDriver.objectKey(config.folder, key);
+      await runs.setLocation(
+        run.id,
+        location,
+        destinationId: destination.id,
+        objectKey: objectKey,
+      );
+      live = live.copyWith(
+        location: Value(location),
+        destinationId: Value(destination.id),
+        objectKey: Value(objectKey),
+      );
       write(
         'Dumping into ${destination.name}: $location'
         '${gzipped ? ' (gzip)' : ''}',
@@ -420,6 +432,9 @@ class BackupEngine {
         ),
       );
       write('Uploaded $size bytes in ${watch.elapsed.inSeconds} s');
+      // Neither fails the run: the backup is already there
+      await store.checkRead(live);
+      await store.prune(config, live, write);
 
       await runs.finish(
         run.id,

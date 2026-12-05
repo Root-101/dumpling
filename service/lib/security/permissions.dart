@@ -35,6 +35,9 @@ abstract final class Permissions {
   static const String runList = 'run.list';
   static const String runGet = 'run.get';
 
+  /// The file of a backup: all the data of its database.
+  static const String runDownload = 'run.download';
+
   static const String canvasGet = 'canvas.get';
   static const String canvasSave = 'canvas.save';
 
@@ -82,6 +85,7 @@ abstract final class Permissions {
     configRun,
     runList,
     runGet,
+    runDownload,
     canvasGet,
     canvasSave,
     apiKeyList,
@@ -122,6 +126,7 @@ abstract final class Permissions {
     configRun,
     runList,
     runGet,
+    runDownload,
     canvasGet,
     canvasSave,
   ];
@@ -136,6 +141,7 @@ abstract final class Permissions {
     configRun,
     runList,
     runGet,
+    runDownload,
   ];
 
   /// What a key limited to some configs can't have: the canvas reads and

@@ -225,6 +225,15 @@ class ServiceMessages$errors$runs$es implements ServiceMessages$errors$runs$en {
   @override
   String notFound({required Object id}) =>
       'La ejecución "${id}" no existe en este workspace.';
+  @override
+  String get backupUnavailable =>
+      'El backup de esta ejecución ya no se puede descargar.';
+  @override
+  String get downloadExpired =>
+      'Este enlace de descarga caducó o ya se usó: pide uno nuevo.';
+  @override
+  String backupUnreadable({required Object message}) =>
+      'El destino no entregó el backup: ${message}';
 }
 
 // Path: errors.transfer
@@ -384,6 +393,13 @@ extension on ServiceMessagesEs {
       'errors.runs.notFound' => ({
         required Object id,
       }) => 'La ejecución "${id}" no existe en este workspace.',
+      'errors.runs.backupUnavailable' =>
+        'El backup de esta ejecución ya no se puede descargar.',
+      'errors.runs.downloadExpired' =>
+        'Este enlace de descarga caducó o ya se usó: pide uno nuevo.',
+      'errors.runs.backupUnreadable' => ({
+        required Object message,
+      }) => 'El destino no entregó el backup: ${message}',
       'errors.transfer.notAnExport' =>
         'No es un fichero exportado por Dumpling',
       'errors.transfer.version' => ({

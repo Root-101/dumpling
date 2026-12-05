@@ -21,6 +21,9 @@ errors:
     notFound: 'La alerta "{id}" no existe en este workspace.'
   runs:
     notFound: 'La ejecución "{id}" no existe en este workspace.'
+    backupUnavailable: 'El backup de esta ejecución ya no se puede descargar.'
+    downloadExpired: 'Este enlace de descarga caducó o ya se usó: pide uno nuevo.'
+    backupUnreadable: 'El destino no entregó el backup: {message}'
   transfer:
     notAnExport: 'No es un fichero exportado por Dumpling'
     version: 'Este fichero es de un Dumpling más nuevo: este lee el formato de exportación hasta la versión {version}. Actualiza Dumpling para importarlo'

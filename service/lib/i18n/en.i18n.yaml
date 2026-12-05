@@ -23,6 +23,9 @@ errors:
     notFound: 'The alert "{id: String}" does not exist in this workspace.'
   runs:
     notFound: 'The run "{id: String}" does not exist in this workspace.'
+    backupUnavailable: 'The backup of this run can no longer be downloaded.'
+    downloadExpired: 'This download link expired or was already used: ask for a new one.'
+    backupUnreadable: 'The destination did not give the backup: {message: String}'
   transfer:
     notAnExport: 'Not a file exported by Dumpling'
     version: 'This file is of a newer Dumpling: this one reads the export format up to version {version: int}. Update Dumpling to import it'

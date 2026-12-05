@@ -71,6 +71,9 @@ Accept-Language: es
 | `configs.notFound`           | 404    | No such config in the workspace (or out of an API key's reach) |
 | `apiKeys.notFound`           | 404    | No such API key in the workspace                             |
 | `runs.notFound`              | 404    | No such run in the workspace (or out of an API key's reach)  |
+| `runs.backupUnavailable`     | 409    | Downloading a backup that can't be read (see its `backup`)   |
+| `runs.downloadExpired`       | 404    | A download link unknown, already used or older than a minute |
+| `runs.backupUnreadable`      | 502    | The destination refused or failed to give the backup         |
 
 A body that can't be read is a `400` naming the field, and one that breaks a rule a `422` with its
 `violations` (the console shows each one under its field):
@@ -598,12 +601,22 @@ Content-Type: application/json
 ```
 
 ```json
-{"status": "connected", "server_version": null, "tool_version": null, "message": null, "duration_ms": 24, "checked_at": "2026-10-30T05:28:07.676130Z"}
+{"status": "connected", "server_version": null, "tool_version": null, "message": null, "duration_ms": 24, "checked_at": "2026-10-30T05:28:07.676130Z", "permissions": {"write": "allowed", "delete": "allowed", "read": "unknown"}}
 ```
 
 The test starts a multipart upload in each folder (or the root) and aborts it: it proves the
 endpoint, the keys, the bucket and the permission to write where the backups will go, and leaves no
-object. A failure is a `200` with `"status": "failed"` and the error of the storage:
+object. Only that decides `status`. Once connected, `permissions` says what else the access key may
+do, each `allowed`, `denied` or `unknown`:
+
+| Permission | Needed for                         | How it is checked                                                                                   |
+|------------|------------------------------------|-----------------------------------------------------------------------------------------------------|
+| `delete`   | [Retention](#retention)            | Deleting an object that doesn't exist: S3 refuses it without the permission, and nothing is deleted |
+| `read`     | [Downloads](#download-a-backup)    | Reading the first byte of the newest backup written there; `unknown` until there is one             |
+
+A run also updates them in the last check of its destination: its first backup checks `read`, and
+a retention or a download that is refused sets `denied`. A failure is a `200` with
+`"status": "failed"` and the error of the storage:
 
 ```json
 {"status": "failed", "server_version": null, "tool_version": null, "message": "NoSuchBucket: The specified bucket does not exist", "duration_ms": 4, "checked_at": "2026-10-30T05:28:14.896160Z"}
@@ -857,6 +870,7 @@ Content-Type: application/json
   "id": "cfg_2revrjwd2kgwtv2d", "workspace": "docs-tour", "name": "Shop daily",
   "source_id": "src_qnr4bf2dwuxtg3uz", "destination_id": "dst_6zzbgd4gbnfidygl", "folder": "daily",
   "schedule": "30 1 * * *", "compression": "gzip", "object_key": "{db}/{yyyy}-{MM}-{dd}-{run_id}", "enabled": true,
+  "keep_last": null, "keep_days": null,
   "next_run": "2026-10-31T01:30:00.000Z", "last_run": null,
   "created_at": "2026-10-30T05:28:23.000Z", "updated_at": "2026-10-30T05:28:23.000Z"
 }
@@ -871,6 +885,32 @@ folder must be one of the destination's, or the root when it has none:
 ```json
 {"violations": [{"fieldName": "folder", "message": "Choose one of the folders of the destination"}], "type": "about:blank", "title": "Unprocessable Content", "status": 422, "instance": "/api/workspaces/docs-tour/configs"}
 ```
+
+### Retention
+
+`keep_last` (1 to 10000) and `keep_days` (1 to 36500) of a config, both optional: without them
+every backup is kept. After each run that succeeds, the older backups of the config that are
+neither among its last `keep_last` nor of the last `keep_days` days are deleted from their
+destination; a rule that is missing keeps nothing by itself, and the newest backup always stays.
+The run says it in its log (`Retention: deleted 2 backups`) and each run whose file went gets its
+`deleted_at`. A backup that can't be deleted (`s3:DeleteObject` denied, the storage down) doesn't
+fail the run: its log says why and the next run tries again.
+
+Only backups written since 0.4.0 are deleted, each found by its run: the bucket is never listed, so
+older backups and files of anything else stay. Runs that wrote the same object key count as one
+backup, and a backup is left alone when its destination was deleted or now points to another
+bucket.
+
+```http
+GET /api/workspaces/docs-tour/configs/cfg_2revrjwd2kgwtv2d/retention?keep_last=7&keep_days=30
+```
+
+```json
+{"deletes": 3}
+```
+
+How many backups the next run would delete with that retention, before it is saved (permission
+`config.get`).
 
 ### Edit a config
 
@@ -991,7 +1031,20 @@ GET /api/workspaces/e2e/runs/run_nxp6zspfy62edr5k
 }
 ```
 
-The run as in the log (trimmed here), plus its `log`: technical lines, in English, like the tools
+The run as in the log (trimmed here: it also has `destination_id` and `object_key`, where its
+file is, and `deleted_at`, when its retention deleted it), plus `backup` when it succeeded and its
+`log`. `backup` says what can be done with the file:
+
+| `backup`              | The file                                                             |
+|-----------------------|----------------------------------------------------------------------|
+| `available`           | Can be [downloaded](#download-a-backup)                              |
+| `deleted`             | Was deleted by the [retention](#retention) of its config             |
+| `replaced`            | A later run wrote the same object key over it                        |
+| `old`                 | Was written before 0.4.0: Dumpling doesn't know its object           |
+| `destination_changed` | Its destination was deleted or now points to another bucket          |
+| `read_denied`         | The last check of its destination says it can't read (`s3:GetObject`) |
+
+The `log` has technical lines, in English, like the tools
 it runs. The log is written when the run ends; while it runs, `size_bytes` and `location` already
 show the progress. A failed run keeps the error of `pg_dump` or of the storage in `error`, which
 names hosts and databases but never passwords:
@@ -1002,6 +1055,31 @@ names hosts and databases but never passwords:
   {"at": "2026-10-30T05:16:17.086963Z", "message": "Failed: Could not connect: password authentication failed for user \"dumpling_backup\""}
 ]
 ```
+
+### Download a backup
+
+```http
+POST /api/workspaces/e2e/runs/run_nxp6zspfy62edr5k/download
+```
+
+`201`:
+
+```json
+{"url": "/api/downloads/dl_k3xq…", "expires_at": "2026-10-30T05:27:56.000Z"}
+```
+
+A link to the file of the run, for a browser: it works once, for a minute, and without a token
+(the ticket in it is the credential). Permission `run.download`, which a key limited to some configs
+has only for their runs. A `409` (`runs.backupUnavailable`) unless `backup` is `available`.
+
+```http
+GET /api/downloads/dl_k3xq…
+```
+
+The file as the destination gives it, streamed through the service (`Content-Disposition:
+attachment`, `Content-Length` when the storage says it). A `404` (`runs.downloadExpired`) for a
+link unknown, used or expired; a `502` (`runs.backupUnreadable`) with the error of the storage when
+it refuses, which also sets `read` to `denied` in the last check of the destination.
 
 ### Follow a run
 

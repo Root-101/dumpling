@@ -267,6 +267,24 @@ class ApiController {
         handler: runController.get,
         filterConfig: _permission(Permissions.runGet),
       ),
+      Route.post(
+        key: 'run.download',
+        path: '/workspaces/{workspace}/runs/{run}/download',
+        handler: runController.downloadLink,
+        filterConfig: _permission(Permissions.runDownload),
+      ),
+      // No token: its ticket, given by run.download, is good once
+      Route.get(
+        key: 'run.downloadFile',
+        path: '/downloads/{ticket}',
+        handler: runController.download,
+      ),
+      Route.get(
+        key: 'config.retention',
+        path: '/workspaces/{workspace}/configs/{config}/retention',
+        handler: configController.retention,
+        filterConfig: _permission(Permissions.configGet),
+      ),
       Route.get(
         key: 'run.events',
         path: '/workspaces/{workspace}/runs/{run}/events',

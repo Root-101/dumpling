@@ -66,8 +66,18 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
 - `pg_dump` gets the connection in its environment (`PGHOST`, `PGPASSWORD`…), never in its
   arguments, which any user of the machine can list. That environment doesn't carry the secrets
   of the service nor any other `PG*` variable of the machine.
-- A destination only writes: `PutObject` (multipart included) and `AbortMultipartUpload`. It never
-  lists, reads nor deletes objects.
+- A destination writes (`PutObject`, multipart included, and `AbortMultipartUpload`), deletes
+  (`DeleteObject`) the backups the retention of a config drops and reads (`GetObject`) the one that
+  is downloaded. It never lists a bucket: it only touches objects one of its runs wrote, found by
+  the run, and none when the destination now points to another bucket. Retention is off until a
+  config asks for it; whoever can edit a config (`config.update`, `canvas.save`) can turn it on
+  and so delete its older backups.
+- A backup is downloaded through the service, never with a link to the storage: `run.download`
+  (an API key needs it apart from `run.get`, and one limited to some configs gets only theirs)
+  gives a link that works once and for a minute. That link is the only credential that travels in
+  a URL, because a browser can't send a header with a download; it holds no key of the bucket.
+  Each link asked for and each download is logged with its run. There is no limit of downloads at
+  once yet: each holds a connection to the storage while it lasts.
 - An alert sends what failed in a workspace (names of configs, sources and destinations, the error
   of the run) wherever it says, so only the admin manages them: no API key can have `alert.*`.
   The URL of a webhook and the password of an SMTP server are credentials like the others:
@@ -116,8 +126,12 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
 - **Least privilege for the database**: connect with a role that can only read, e.g. one granted
   `pg_read_all_data` (PostgreSQL 14+). `pg_dump` needs nothing else.
 - **Least privilege for the bucket**: an access key limited to `s3:PutObject` and
-  `s3:AbortMultipartUpload` on the bucket (or its prefix). Turn on versioning or object lock in the
-  bucket if a leaked key must not be able to overwrite older backups. A run cut by a stop has its
+  `s3:AbortMultipartUpload` on the bucket (or its prefix) is enough to back up. Add
+  `s3:DeleteObject` only to use retention and `s3:GetObject` only to download backups from the
+  console: the test of a destination says which of them the key has. Turn on versioning or object
+  lock in the bucket if a leaked key must not be able to overwrite or delete older backups; in a
+  versioned bucket a delete of the retention keeps the old version, which still takes space until
+  a lifecycle rule of the bucket drops it. A run cut by a stop has its
   upload aborted on the next start; if that fails (the key changed, the bucket is unreachable), an
   `AbortIncompleteMultipartUpload` lifecycle rule in the bucket drops the parts it left.
 - **The data volume** (`/data`) holds the SQLite database with the encrypted credentials; protect

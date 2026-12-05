@@ -9,9 +9,11 @@ class ConfigService {
   final WorkspaceService workspaces;
   final RunTableRepo runs;
   final BackupEngine engine;
+  final BackupStore store;
 
   ConfigService()
-    : repo = di.find(),
+    : store = di.find(),
+      repo = di.find(),
       sources = di.find(),
       destinations = di.find(),
       workspaces = di.find(),
@@ -52,6 +54,27 @@ class ConfigService {
     final row = await _row(workspace, id);
     final last = await runs.getAll(workspace, configId: id, limit: 1);
     return ConfigModel.fromRow(row, lastRun: last.firstOrNull);
+  }
+
+  /// How many backups the next run of [id] would delete with this retention
+  /// (the one of the form, not saved yet).
+  Future<int> nextDeletes(
+    String workspace,
+    String id, {
+    int? keepLast,
+    int? keepDays,
+    Set<String>? only,
+  }) async {
+    (ConstraintValidatorContext()
+          ..field('keep_last', keepLast).min(1).max(ConfigRequest.maxKeepLast)
+          ..field('keep_days', keepDays).min(1).max(ConfigRequest.maxKeepDays))
+        .throwOnFailure();
+    _reach(id, only);
+    return store.nextDeletes(
+      await _row(workspace, id),
+      keepLast: keepLast,
+      keepDays: keepDays,
+    );
   }
 
   Future<ConfigModel> create(String workspace, ConfigRequest request) async {

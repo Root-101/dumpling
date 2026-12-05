@@ -113,6 +113,9 @@ class RunTableRepo {
     String log = '[]',
     DateTime? finishedAt,
     int? durationMs,
+    String? destinationId,
+    String? objectKey,
+    DateTime? deletedAt,
   }) => _db
       .into(_db.runTable)
       .insert(
@@ -137,6 +140,9 @@ class RunTableRepo {
           startedAt: startedAt,
           finishedAt: Value(finishedAt),
           durationMs: Value(durationMs),
+          destinationId: Value(destinationId),
+          objectKey: Value(objectKey),
+          deletedAt: Value(deletedAt),
         ),
       );
 
@@ -149,9 +155,73 @@ class RunTableRepo {
     ),
   );
 
-  /// Where the file of [id] goes.
-  Future<void> setLocation(String id, String location) =>
-      _write(id, RunTableCompanion(location: Value(location)));
+  /// Where the file of [id] goes: [location] to read, [destinationId] and
+  /// [objectKey] to delete or download it.
+  Future<void> setLocation(
+    String id,
+    String location, {
+    required String destinationId,
+    required String objectKey,
+  }) => _write(
+    id,
+    RunTableCompanion(
+      location: Value(location),
+      destinationId: Value(destinationId),
+      objectKey: Value(objectKey),
+    ),
+  );
+
+  /// The backups of [configId] Dumpling can still delete or download, newest
+  /// first: its runs that succeeded since 0.4.0, their file not deleted.
+  Future<List<RunTableData>> backups(String configId) =>
+      (_db.select(_db.runTable)
+            ..where((tbl) => tbl.configId.equals(configId) & _isBackup(tbl))
+            ..orderBy([(tbl) => OrderingTerm.desc(tbl.startedAt)]))
+          .get();
+
+  /// The newest backup written to [destinationId], or null.
+  Future<RunTableData?> lastBackupOf(String destinationId) =>
+      (_db.select(_db.runTable)
+            ..where(
+              (tbl) => tbl.destinationId.equals(destinationId) & _isBackup(tbl),
+            )
+            ..orderBy([(tbl) => OrderingTerm.desc(tbl.startedAt)])
+            ..limit(1))
+          .getSingleOrNull();
+
+  static Expression<bool> _isBackup($RunTableTable tbl) =>
+      tbl.status.equalsValue(RunStatus.success) &
+      tbl.objectKey.isNotNull() &
+      tbl.deletedAt.isNull();
+
+  /// Whether a later run, of any config, wrote over the file of [run].
+  Future<bool> replaced(RunTableData run) async =>
+      (await (_db.select(_db.runTable)
+                ..where(
+                  (tbl) =>
+                      tbl.destinationId.equalsNullable(run.destinationId) &
+                      tbl.objectKey.equalsNullable(run.objectKey) &
+                      tbl.status.equalsValue(RunStatus.success) &
+                      tbl.startedAt.isBiggerThanValue(run.startedAt),
+                )
+                ..limit(1))
+              .get())
+          .isNotEmpty;
+
+  /// The object [objectKey] of [destinationId] was deleted: so was the file
+  /// of every run that wrote it.
+  Future<void> markDeleted(
+    String destinationId,
+    String objectKey,
+    DateTime at,
+  ) =>
+      (_db.update(_db.runTable)..where(
+            (tbl) =>
+                tbl.destinationId.equals(destinationId) &
+                tbl.objectKey.equals(objectKey) &
+                tbl.deletedAt.isNull(),
+          ))
+          .write(RunTableCompanion(deletedAt: Value(at)));
 
   /// The bytes uploaded so far.
   Future<void> setSize(String id, int bytes) =>

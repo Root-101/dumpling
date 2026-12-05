@@ -35,6 +35,35 @@ class RunController {
     return ResponseEntity.ok(body: run);
   }
 
+  /// A link to download the backup of the run (see [RunService.downloadLink]).
+  Future<ResponseEntity> downloadLink(RequestEntity request) async {
+    final link = await runService.downloadLink(
+      request.pathParam<String>('workspace'),
+      request.pathParam<String>('run'),
+      only: ApiKeyPrincipal.configsOf(request),
+      key: ApiKeyPrincipal.of(request),
+    );
+    return ResponseEntity(201, body: link);
+  }
+
+  /// The file of a download link, as it comes from the destination. No
+  /// token: the ticket of the link is the credential, good once.
+  Future<ResponseEntity> download(RequestEntity request) async {
+    final file = await runService.download(request.pathParam<String>('ticket'));
+    // of a key Dumpling validated, but it goes into a header
+    final name = file.name.replaceAll(RegExp(r'[^\w.\-]'), '_');
+    return ResponseEntity(
+      200,
+      body: file.data,
+      headers: {
+        HttpHeader.contentType: 'application/octet-stream',
+        HttpHeader.contentDisposition: 'attachment; filename="$name"',
+        HttpHeader.contentLength: ?file.length?.toString(),
+        HttpHeader.cacheControl: 'no-store',
+      },
+    );
+  }
+
   /// 202: the run goes on in the background (or waits its turn, queued); its
   /// id is in the answer. The body is optional: `{"label": "v1.4.2"}`.
   Future<ResponseEntity> runNow(RequestEntity request) async {

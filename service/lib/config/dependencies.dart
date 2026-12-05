@@ -15,6 +15,7 @@ void registerDependencies() {
     ..putLazy<AlertTableRepo>(() => AlertTableRepo(di.find()))
     ..putLazy<CanvasRepo>(() => CanvasRepo(di.find()))
     //--------------- Services ---------------\
+    ..putLazy<BackupStore>(BackupStore.new)
     ..putLazy<AuthService>(AuthService.new)
     ..putLazy<WorkspaceService>(WorkspaceService.new)
     ..putLazy<SourceService>(SourceService.new)

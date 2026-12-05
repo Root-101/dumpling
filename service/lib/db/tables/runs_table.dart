@@ -53,6 +53,17 @@ class RunTable extends Table {
   /// Where the backup goes (`backups/orders/2026/10/20.dump.gz`), once known.
   TextColumn get location => text().nullable()();
 
+  /// The destination it wrote to and the key of its file there (the folder
+  /// included): what deletes or downloads the backup. Null in the runs of
+  /// before 0.4.0, which are never deleted nor downloaded. No foreign key: the
+  /// destination may be deleted later.
+  TextColumn get destinationId => text().nullable()();
+
+  TextColumn get objectKey => text().nullable()();
+
+  /// When the retention deleted its file.
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   /// Bytes uploaded so far, and in the end the size of the backup.
   IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
 

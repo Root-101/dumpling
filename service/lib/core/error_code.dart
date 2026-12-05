@@ -19,7 +19,10 @@ enum ErrorCode {
   configsNotFound('configs.notFound', StatusCode.notFound),
   apiKeysNotFound('apiKeys.notFound', StatusCode.notFound),
   alertsNotFound('alerts.notFound', StatusCode.notFound),
-  runsNotFound('runs.notFound', StatusCode.notFound);
+  runsNotFound('runs.notFound', StatusCode.notFound),
+  runsBackupUnavailable('runs.backupUnavailable', StatusCode.conflict),
+  runsDownloadExpired('runs.downloadExpired', StatusCode.notFound),
+  runsBackupUnreadable('runs.backupUnreadable', StatusCode.badGateway);
 
   final String code;
   final StatusCode status;

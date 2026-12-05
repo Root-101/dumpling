@@ -80,6 +80,7 @@ void main() {
             'destination_id': 'new_d',
             'folder': 'orders',
             'enabled': false,
+            'keep_last': 7,
             'position': {'x': 400, 'y': 130},
           },
         ],
@@ -87,6 +88,7 @@ void main() {
     );
     expect(response.statusCode, 200, reason: response.body);
     configId = (jsonDecode(response.body)['ids'] as Map)['new_c'];
+    final destinationId = (jsonDecode(response.body)['ids'] as Map)['new_d'];
 
     // A run of the last month and one older, which stays behind
     final RunTableRepo runs = di.find();
@@ -102,6 +104,8 @@ void main() {
       trigger: RunTrigger.manual,
       status: RunStatus.success,
       location: 'backups/orders/x.dump.gz',
+      destinationId: destinationId,
+      objectKey: 'orders/x.dump.gz',
       startedAt: startedAt,
       finishedAt: startedAt.add(const Duration(seconds: 3)),
     );
@@ -179,6 +183,14 @@ void main() {
       ) as List;
       expect(runs.single['config_id'], config['id']);
       expect(runs.single['location'], 'backups/orders/x.dump.gz');
+      // its retention, and what deletes or downloads its backups, came along
+      expect(config['keep_last'], 7);
+      expect(config['keep_days'], isNull);
+      expect(
+        runs.single['destination_id'],
+        (canvas['destinations'] as List).single['id'],
+      );
+      expect(runs.single['object_key'], 'orders/x.dump.gz');
     });
 
     test('Should count up: a second import is Production (3)', () async {

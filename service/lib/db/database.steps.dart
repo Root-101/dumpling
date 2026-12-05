@@ -824,8 +824,355 @@ i1.GeneratedColumn<String> _column_49(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema3 extends i0.VersionedSchema {
+  Schema3({required super.database}) : super(version: 3);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    workspace,
+    source,
+    destination,
+    config,
+    run,
+    alert,
+    apiKey,
+    destinationFolder,
+    runConfigStarted,
+    runWorkspaceStarted,
+  ];
+  late final Shape0 workspace = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'workspace',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(slug)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 source = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'source',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_9,
+        _column_10,
+        _column_1,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_7,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 destination = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'destination',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_9,
+        _column_10,
+        _column_1,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_7,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 config = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'config',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_9,
+        _column_10,
+        _column_1,
+        _column_18,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_50,
+        _column_51,
+        _column_24,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_7,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 run = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'run',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_9,
+        _column_10,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_52,
+        _column_53,
+        _column_54,
+        _column_37,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 alert = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'alert',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_9,
+        _column_10,
+        _column_1,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_24,
+        _column_17,
+        _column_7,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 apiKey = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'api_key',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_9,
+        _column_10,
+        _column_1,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_17,
+        _column_7,
+        _column_8,
+        _column_47,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 destinationFolder = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'destination_folder',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(destination_id, path)'],
+      columns: [_column_48, _column_49, _column_17],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index runConfigStarted = i1.Index(
+    'run_config_started',
+    'CREATE INDEX run_config_started ON run (config_id, started_at)',
+  );
+  final i1.Index runWorkspaceStarted = i1.Index(
+    'run_workspace_started',
+    'CREATE INDEX run_workspace_started ON run (workspace_slug, started_at)',
+  );
+}
+
+class Shape7 extends i0.VersionedTable {
+  Shape7({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get workspaceSlug =>
+      columnsByName['workspace_slug']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get sourceId =>
+      columnsByName['source_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get destinationId =>
+      columnsByName['destination_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get folder =>
+      columnsByName['folder']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get schedule =>
+      columnsByName['schedule']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get compression =>
+      columnsByName['compression']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get objectKey =>
+      columnsByName['object_key']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get keepLast =>
+      columnsByName['keep_last']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get keepDays =>
+      columnsByName['keep_days']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get enabled =>
+      columnsByName['enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get canvasX =>
+      columnsByName['canvas_x']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get canvasY =>
+      columnsByName['canvas_y']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<int> get position =>
+      columnsByName['position']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_50(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'keep_last',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_51(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'keep_days',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape8 extends i0.VersionedTable {
+  Shape8({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get workspaceSlug =>
+      columnsByName['workspace_slug']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get configId =>
+      columnsByName['config_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get configName =>
+      columnsByName['config_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get sourceName =>
+      columnsByName['source_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get sourceType =>
+      columnsByName['source_type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get destinationName =>
+      columnsByName['destination_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get destinationType =>
+      columnsByName['destination_type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get trigger =>
+      columnsByName['trigger']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get status =>
+      columnsByName['status']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get label =>
+      columnsByName['label']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get keyId =>
+      columnsByName['key_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get keyName =>
+      columnsByName['key_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get location =>
+      columnsByName['location']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get destinationId =>
+      columnsByName['destination_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get objectKey =>
+      columnsByName['object_key']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get deletedAt =>
+      columnsByName['deleted_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get sizeBytes =>
+      columnsByName['size_bytes']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get error =>
+      columnsByName['error']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get pendingUpload =>
+      columnsByName['pending_upload']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get log =>
+      columnsByName['log']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get startedAt =>
+      columnsByName['started_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get finishedAt =>
+      columnsByName['finished_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get durationMs =>
+      columnsByName['duration_ms']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_52(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'destination_id',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_53(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'object_key',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_54(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'deleted_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -834,6 +1181,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from1To2(migrator, schema);
         return 2;
+      case 2:
+        final schema = Schema3(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from2To3(migrator, schema);
+        return 3;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -842,6 +1194,7 @@ i0.MigrationStepWithVersion migrationSteps({
 
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2),
+  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
 );

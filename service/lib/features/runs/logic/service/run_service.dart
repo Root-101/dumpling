@@ -7,9 +7,18 @@ class RunService {
   final ConfigTableRepo configs;
   final WorkspaceService workspaces;
   final BackupEngine engine;
+  final BackupStore store;
+
+  /// The links of [downloadLink] not used yet, by their ticket.
+  final Map<String, ({String workspace, String run, DateTime expires})>
+  _tickets = {};
+
+  /// How long a download link works.
+  static Duration linkLife = const Duration(seconds: 60);
 
   RunService()
-    : repo = di.find(),
+    : store = di.find(),
+      repo = di.find(),
       configs = di.find(),
       workspaces = di.find(),
       engine = di.find();
@@ -51,11 +60,89 @@ class RunService {
     return [for (final row in rows) RunModel(row)];
   }
 
-  Future<RunModel> get(
+  Future<RunModel> get(String workspace, String id, {Set<String>? only}) async {
+    final row = await _row(workspace, id, only);
+    return RunModel(row, withLog: true, backup: await store.state(row));
+  }
+
+  /// A link that downloads the backup of the run [id], once and for
+  /// [linkLife]: a browser can't send a token with a download, so the ticket
+  /// in the link is the credential. A 409 when the backup can't be read.
+  Future<Map<String, Object?>> downloadLink(
     String workspace,
     String id, {
     Set<String>? only,
-  }) async => RunModel(await _row(workspace, id, only), withLog: true);
+    ApiKeyPrincipal? key,
+  }) async {
+    final row = await _row(workspace, id, only);
+    if (await store.state(row) != BackupState.available) {
+      throw AppException(
+        ErrorCode.runsBackupUnavailable,
+        intl.errors.runs.backupUnavailable,
+      );
+    }
+    final now = utcNow();
+    _tickets.removeWhere((_, ticket) => ticket.expires.isBefore(now));
+    final ticket = Secrets.newId('dl_') + Secrets.newId('');
+    final expires = now.add(linkLife);
+    _tickets[ticket] = (workspace: workspace, run: id, expires: expires);
+    logger.info(
+      'Backup download asked for',
+      fields: {'workspace': workspace, 'run': id, 'key': ?key?.id},
+    );
+    return {
+      'url': '/api/downloads/$ticket',
+      'expires_at': expires.toJsonDate(),
+    };
+  }
+
+  /// The file of the link [ticket], which stops working: a 404 for one
+  /// unknown, used or expired.
+  Future<({Stream<List<int>> data, int? length, String name})> download(
+    String ticket,
+  ) async {
+    final link = _tickets.remove(ticket);
+    final row = link == null || !link.expires.isAfter(utcNow())
+        ? null
+        : await repo.get(link.workspace, link.run);
+    if (row == null) {
+      throw AppException(
+        ErrorCode.runsDownloadExpired,
+        intl.errors.runs.downloadExpired,
+      );
+    }
+    try {
+      final file = await store.open(row);
+      if (file == null) {
+        throw AppException(
+          ErrorCode.runsBackupUnavailable,
+          intl.errors.runs.backupUnavailable,
+        );
+      }
+      logger.info(
+        'Backup downloaded',
+        fields: {'workspace': row.workspaceSlug, 'run': row.id},
+      );
+      return file;
+    } on S3ClientException catch (e) {
+      if (e.status == 403) {
+        final destination = (await store.destinations.get(
+          row.workspaceSlug,
+          row.destinationId!,
+        ))?.destination;
+        if (destination != null) {
+          await store.notePermissions(
+            destination,
+            canRead: CheckPermission.denied,
+          );
+        }
+      }
+      throw AppException(
+        ErrorCode.runsBackupUnreadable,
+        intl.errors.runs.backupUnreadable(message: clipText('$e')),
+      );
+    }
+  }
 
   /// Runs [configId] now, whether it is enabled or not; queued when it is
   /// already running. With [key], asked for with that API key.
@@ -95,8 +182,13 @@ class RunService {
           run.status != RunStatus.queued && run.status != RunStatus.running;
       if (ended) {
         timer?.cancel();
+        final backup = await store.state(run);
+        if (controller.isClosed) return;
         controller.add(
-          ServerSentEvent.json(RunModel(run, withLog: true), event: 'end'),
+          ServerSentEvent.json(
+            RunModel(run, withLog: true, backup: backup),
+            event: 'end',
+          ),
         );
         await controller.close();
       } else if (sent == null ||

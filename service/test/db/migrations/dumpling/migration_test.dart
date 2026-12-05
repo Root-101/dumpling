@@ -3,7 +3,7 @@
 @TestOn('vm')
 library;
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:service/db/database.dart';
 import 'package:test/test.dart';
@@ -12,6 +12,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -79,6 +80,56 @@ void main() {
           final alert = await newDb.select(newDb.alert).getSingle();
           expect(alert.enabled, 1);
           expect(alert.position, 0);
+        },
+      );
+    },
+  );
+
+  test(
+    'v2 → v3: the runs keep their data, without a backup to delete or download',
+    () async {
+      const created = 1764000000;
+      await verifier.testWithDataIntegrity(
+        oldVersion: 2,
+        newVersion: 3,
+        createOld: v2.DatabaseAtV2.new,
+        createNew: v3.DatabaseAtV3.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) => batch
+          ..insert(
+            oldDb.workspace,
+            v2.WorkspaceCompanion.insert(
+              slug: 'production',
+              name: 'Production',
+              defaultSchedule: '0 3 * * *',
+              defaultCompression: 'gzip',
+              defaultObjectKey: '{db}/{yyyy}-{MM}-{dd}',
+            ),
+          )
+          ..insert(
+            oldDb.run,
+            v2.RunCompanion.insert(
+              id: 'run_1',
+              workspaceSlug: 'production',
+              configName: 'Orders nightly',
+              sourceName: 'orders-db',
+              sourceType: 'postgres',
+              destinationName: 'bucket',
+              destinationType: 's3',
+              trigger: 'schedule',
+              status: 'success',
+              location: const Value('backups/orders/x.dump.gz'),
+              startedAt: created,
+            ),
+          ),
+        validateItems: (newDb) async {
+          final run = await newDb.select(newDb.run).getSingle();
+          expect(run.location, 'backups/orders/x.dump.gz');
+          expect(run.startedAt, created);
+          // an old run is never deleted nor downloaded
+          expect(run.destinationId, isNull);
+          expect(run.objectKey, isNull);
+          expect(run.deletedAt, isNull);
         },
       );
     },

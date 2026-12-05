@@ -256,7 +256,23 @@ void main() {
         creates[1],
         startsWith('POST /backups/daily/billing/.dumpling-check-'),
       );
-      expect(s3.requests.where((r) => r.startsWith('DELETE')), hasLength(2));
+      // the two aborts, and the delete of an object that isn't there
+      expect(s3.requests.where((r) => r.startsWith('DELETE')), hasLength(3));
+      expect(s3.requests.last, startsWith('DELETE /backups/orders/.dumpling-'));
+      expect(check['permissions'], {
+        'write': 'allowed',
+        'delete': 'allowed',
+        // no backup written there yet: nothing to read
+        'read': 'unknown',
+      });
+    });
+
+    test('Should say when it cannot delete', () async {
+      s3.deniedDeletes = true;
+      addTearDown(() => s3.deniedDeletes = false);
+      final check = await testConnection(bucket());
+      expect(check['status'], 'connected');
+      expect(check['permissions']['delete'], 'denied');
     });
 
     test('Should test the bucket root when there are no folders', () async {

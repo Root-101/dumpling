@@ -509,6 +509,322 @@ void main() {
     });
   });
 
+  group('Retention', () {
+    RunTableData backup(int daysAgo, {String? key, String? id}) => RunTableData(
+      id: id ?? 'run_$daysAgo',
+      workspaceSlug: 'production',
+      configName: 'c',
+      sourceName: 's',
+      sourceType: SourceType.postgres,
+      destinationName: 'd',
+      destinationType: DestinationType.s3,
+      trigger: RunTrigger.schedule,
+      status: RunStatus.success,
+      sizeBytes: 1,
+      log: '[]',
+      destinationId: 'dst_1',
+      objectKey: key ?? 'orders/$daysAgo.dump',
+      startedAt: DateTime.utc(2026, 12, 31).subtract(Duration(days: daysAgo)),
+    );
+    final now = DateTime.utc(2026, 12, 31, 1);
+    List<String> gone(List<RunTableData> older, {int? last, int? days}) => [
+      for (final run in Retention.toDelete(
+        older,
+        keepLast: last,
+        keepDays: days,
+        now: now,
+        current: 'dst_1/orders/0.dump',
+      ))
+        run.id,
+    ];
+    final older = [
+      for (final d in [1, 2, 3, 10, 40]) backup(d),
+    ];
+
+    test('Should keep everything without a rule', () {
+      expect(gone(older), isEmpty);
+    });
+
+    test('Should keep the last ones, the newest among them', () {
+      expect(gone(older, last: 3), ['run_3', 'run_10', 'run_40']);
+      // the newest backup is never deleted
+      expect(gone(older, last: 1), hasLength(5));
+    });
+
+    test('Should keep the ones of the last days', () {
+      expect(gone(older, days: 7), ['run_10', 'run_40']);
+    });
+
+    test('Should delete only what both rules leave out', () {
+      expect(gone(older, last: 2, days: 30), ['run_40']);
+      expect(gone(older, last: 5, days: 2), ['run_40']);
+    });
+
+    test('Should count the runs that wrote the same object once', () {
+      final same = [
+        // written over by the newest one: not a backup of its own
+        backup(1, key: 'orders/0.dump'),
+        backup(2, key: 'orders/fixed.dump', id: 'run_newer'),
+        backup(3, key: 'orders/fixed.dump', id: 'run_older'),
+        backup(4),
+      ];
+      expect(gone(same, last: 2), ['run_4']);
+      expect(gone(same, last: 1), ['run_newer', 'run_4']);
+    });
+
+    /// Runs [configId] [times] times: each backup a day older than the next.
+    Future<List<Map<String, dynamic>>> backups(
+      String configId,
+      int times,
+    ) async {
+      final db = di.find<AppDatabase>();
+      final runs = <Map<String, dynamic>>[];
+      for (var i = times; i > 0; i--) {
+        final run = await runToEnd(configId);
+        expect(run['status'], 'success', reason: '${run['log']}');
+        await (db.update(
+          db.runTable,
+        )..where((t) => t.id.equals(run['id']))).write(
+          RunTableCompanion(
+            startedAt: Value(utcNow().subtract(Duration(days: i))),
+          ),
+        );
+        runs.add(run);
+      }
+      return runs;
+    }
+
+    Future<void> retain(String configId, {int? last, int? days}) async {
+      final saved = await getJson('$base/configs/$configId');
+      final response = await server.put(
+        '$base/configs/$configId',
+        headers: jsonHeaders(),
+        body: jsonEncode({...saved, 'keep_last': last, 'keep_days': days}),
+      );
+      expect(response.statusCode, 200, reason: response.body);
+    }
+
+    List<String> lines(Map<String, dynamic> run) => [
+      for (final line in run['log'] as List) line['message'] as String,
+    ];
+
+    test('Should delete the backups its retention drops, and say so', () async {
+      final id = await config(name: 'Keeps two');
+      final old = await backups(id, 3);
+      expect((await getJson('$base/configs/$id'))['keep_last'], isNull);
+      await retain(id, last: 2);
+      // nothing goes until the next backup: the form says how many will
+      expect(s3.objects, hasLength(3));
+      expect(await getJson('$base/configs/$id/retention?keep_last=2'), {
+        'deletes': 2,
+      });
+      expect(await getJson('$base/configs/$id/retention'), {'deletes': 0});
+
+      final run = await runToEnd(id);
+      expect(run['status'], 'success');
+      expect(lines(run), contains('Retention: deleted 2 backups'));
+      expect(s3.objects.keys, {old[2]['location'], run['location']});
+      final first = await getJson('$base/runs/${old[0]['id']}');
+      expect(first['deleted_at'], isNotNull);
+      expect(first['backup'], 'deleted');
+      expect(
+        (await getJson('$base/runs/${old[2]['id']}'))['backup'],
+        'available',
+      );
+      expect(run['backup'], 'available');
+    });
+
+    test(
+      'Should leave alone the backups of before it knew their object',
+      () async {
+        final id = await config(name: 'Old backups');
+        final old = await backups(id, 2);
+        final db = di.find<AppDatabase>();
+        await (db.update(
+          db.runTable,
+        )..where((t) => t.configId.equals(id))).write(
+          const RunTableCompanion(
+            destinationId: Value(null),
+            objectKey: Value(null),
+          ),
+        );
+        await retain(id, last: 1);
+        final run = await runToEnd(id);
+        expect(lines(run).where((l) => l.startsWith('Retention')), isEmpty);
+        expect(s3.objects, hasLength(3));
+        expect((await getJson('$base/runs/${old[0]['id']}'))['backup'], 'old');
+      },
+    );
+
+    test('Should not fail the run when it cannot delete', () async {
+      final id = await config(name: 'Cannot delete');
+      await backups(id, 2);
+      await retain(id, days: 1);
+      s3.deniedDeletes = true;
+      final run = await runToEnd(id);
+      expect(run['status'], 'success');
+      expect(
+        lines(run).where((l) => l.startsWith('Retention: could not delete')),
+        hasLength(1),
+      );
+      expect(s3.objects, hasLength(3));
+      final destination = await getJson('$base/destinations/$destinationId');
+      expect(destination['last_check']['permissions']['delete'], 'denied');
+
+      // once it can, the next run deletes them
+      s3.deniedDeletes = false;
+      final next = await runToEnd(id);
+      expect(lines(next), contains('Retention: deleted 2 backups'));
+      expect(
+        (await getJson(
+          '$base/destinations/$destinationId',
+        ))['last_check']['permissions']['delete'],
+        'allowed',
+      );
+    });
+
+    test(
+      'Should not delete in a bucket the backup was not written to',
+      () async {
+        final id = await config(name: 'Moved');
+        await backups(id, 2);
+        await retain(id, last: 1);
+        final db = di.find<AppDatabase>();
+        await (db.update(
+          db.runTable,
+        )..where((t) => t.configId.equals(id))).write(
+          const RunTableCompanion(location: Value('another-bucket/orders/x')),
+        );
+        final run = await runToEnd(id);
+        expect(lines(run).where((l) => l.startsWith('Retention')), isEmpty);
+        expect(s3.requests.where((r) => r.startsWith('DELETE')), isEmpty);
+      },
+    );
+  });
+
+  group('Download', () {
+    Future<TestResponse> link(String runId, [Map<String, String>? headers]) =>
+        server.post(
+          '$base/runs/$runId/download',
+          headers: headers ?? jsonHeaders(),
+          body: '{}',
+        );
+
+    test('Should download a backup once with its link', () async {
+      final run = await runToEnd(await config(name: 'Downloaded'));
+      // the first backup tells whether the destination can read
+      expect(
+        (await getJson(
+          '$base/destinations/$destinationId',
+        ))['last_check']['permissions']['read'],
+        'allowed',
+      );
+      final response = await link(run['id']);
+      expect(response.statusCode, 201, reason: response.body);
+      final url = response.json['url'] as String;
+      expect(url, startsWith('/api/downloads/dl_'));
+
+      // no token: the ticket is the credential
+      final file = await server.get(url);
+      expect(file.statusCode, 200);
+      expect(file.bodyBytes, s3.objects[run['location']]);
+      expect(
+        file.headers['content-disposition'],
+        'attachment; filename="${run['id']}.dump.gz"',
+      );
+      expect(file.headers['content-length'], '${run['size_bytes']}');
+      expect((await server.get(url)).statusCode, 404);
+    });
+
+    test('Should refuse a link that expired', () async {
+      final run = await runToEnd(await config(name: 'Expired'));
+      RunService.linkLife = Duration.zero;
+      addTearDown(() => RunService.linkLife = const Duration(seconds: 60));
+      final url = (await link(run['id'])).json['url'] as String;
+      final file = await server.get(url);
+      expect(file.statusCode, 404);
+      expect(file.json['code'], 'runs.downloadExpired');
+    });
+
+    test('Should refuse the backup of a run that has none (409)', () async {
+      fake.failAt = 300;
+      final failed = await runToEnd(await config(name: 'No backup'));
+      expect(failed.containsKey('backup'), isFalse);
+      final response = await link(failed['id']);
+      expect(response.statusCode, 409);
+      expect(response.json['code'], 'runs.backupUnavailable');
+    });
+
+    test('Should say a backup was replaced by a later one', () async {
+      final id = (await post('$base/configs', {
+        'name': 'Same key',
+        'source_id': sourceId,
+        'destination_id': destinationId,
+        'folder': 'orders',
+        'object_key': 'latest',
+      }))['id'];
+      final first = await runToEnd(id);
+      final db = di.find<AppDatabase>();
+      await (db.update(
+        db.runTable,
+      )..where((t) => t.id.equals(first['id']))).write(
+        RunTableCompanion(
+          startedAt: Value(utcNow().subtract(const Duration(days: 1))),
+        ),
+      );
+      await runToEnd(id);
+      expect(
+        (await getJson('$base/runs/${first['id']}'))['backup'],
+        'replaced',
+      );
+      expect((await link(first['id'])).statusCode, 409);
+    });
+
+    test('Should note a destination that cannot read, and refuse', () async {
+      final run = await runToEnd(await config(name: 'Cannot read'));
+      s3.deniedReads = true;
+      // its last check said it could: the download finds out
+      final url = (await link(run['id'])).json['url'] as String;
+      final file = await server.get(url);
+      expect(file.statusCode, 502);
+      expect(file.json['code'], 'runs.backupUnreadable');
+      expect(
+        (await getJson('$base/runs/${run['id']}'))['backup'],
+        'read_denied',
+      );
+      expect((await link(run['id'])).statusCode, 409);
+      // a later backup finds out it can again
+      s3.deniedReads = false;
+      final next = await runToEnd(await config(name: 'Can read'));
+      expect(next['backup'], 'available');
+    });
+
+    test(
+      'Should need its own permission, within the configs of a key',
+      () async {
+        final id = await config(name: 'With a key');
+        final other = await runToEnd(await config(name: 'Out of reach'));
+        final run = await runToEnd(id);
+        Future<Map<String, String>> key(List<String> permissions) async {
+          final created = await post('$base/keys', {
+            'name': 'ci ${permissions.length}',
+            'permissions': permissions,
+            'config_ids': [id],
+          });
+          return {
+            'authorization': 'Bearer ${created['key']}',
+            'content-type': 'application/json',
+          };
+        }
+
+        expect((await link(run['id'], await key(['run.get']))).statusCode, 403);
+        final allowed = await key(['run.get', 'run.download']);
+        expect((await link(run['id'], allowed)).statusCode, 201);
+        expect((await link(other['id'], allowed)).statusCode, 404);
+      },
+    );
+  });
+
   group('Scheduling', () {
     Scheduler scheduler() => di.find<Scheduler>();
 
