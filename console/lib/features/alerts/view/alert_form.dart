@@ -91,6 +91,7 @@ class _AlertFormState extends State<AlertForm> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _fromController = TextEditingController();
+  final _fromNameController = TextEditingController();
   final _toController = TextEditingController();
   final _subjectController = TextEditingController();
   final _messageController = TextEditingController();
@@ -138,6 +139,7 @@ class _AlertFormState extends State<AlertForm> {
       _security = settings['security'] as String? ?? EmailSecurity.starttls;
       _usernameController.text = settings['username'] as String? ?? '';
       _fromController.text = settings['from'] as String? ?? '';
+      _fromNameController.text = settings['from_name'] as String? ?? '';
       _toController.text = alert.recipients.join(', ');
       _subjectController.text = settings['subject'] as String? ?? '';
     }
@@ -153,6 +155,7 @@ class _AlertFormState extends State<AlertForm> {
       _usernameController,
       _passwordController,
       _fromController,
+      _fromNameController,
       _toController,
       _subjectController,
       _messageController,
@@ -177,6 +180,7 @@ class _AlertFormState extends State<AlertForm> {
     username: _usernameController.text.trim(),
     password: _passwordController.text,
     from: _fromController.text.trim(),
+    fromName: _fromNameController.text,
     to: _recipients,
     subject: _subjectController.text,
     message: _messageController.text,
@@ -366,7 +370,16 @@ class _AlertFormState extends State<AlertForm> {
                 1 => [
                   _buildSummary(full: false),
                   const StepDivider(),
-                  StepTitle(_email ? t.emailTitle : t.webhookTitle),
+                  if (_email)
+                    Row(
+                      children: [
+                        Flexible(child: StepTitle(t.emailTitle)),
+                        const SizedBox(width: 4),
+                        AppInfoIcon.content(_buildMailServices()),
+                      ],
+                    )
+                  else
+                    StepTitle(t.webhookTitle),
                   app.dimensions.padding.l.gap(),
                   ...(_email ? _buildEmail() : _buildWebhook()),
                   app.dimensions.padding.xl.gap(),
@@ -503,6 +516,71 @@ class _AlertFormState extends State<AlertForm> {
     ];
   }
 
+  /// Name, host, port and security of the mail services most used
+  static const List<(String, String, int, String)> mailServices = [
+    ('Gmail', 'smtp.gmail.com', 587, EmailSecurity.starttls),
+    ('Outlook.com', 'smtp-mail.outlook.com', 587, EmailSecurity.starttls),
+    ('Microsoft 365', 'smtp.office365.com', 587, EmailSecurity.starttls),
+    ('Yahoo Mail', 'smtp.mail.yahoo.com', 465, EmailSecurity.tls),
+    ('iCloud Mail', 'smtp.mail.me.com', 587, EmailSecurity.starttls),
+    ('Zoho Mail', 'smtp.zoho.com', 465, EmailSecurity.tls),
+  ];
+
+  /// The popup of the title: [mailServices], to copy from
+  Widget _buildMailServices() {
+    final t = app.intl.alerts;
+    final text = app.styles.s.copyWith(color: app.colors.neutral.grey2);
+    final mono = text.copyWith(fontFamily: AppText.monoFamily);
+    Widget cell(String value, TextStyle style) => Padding(
+      padding: const EdgeInsets.only(right: 12, bottom: 6),
+      child: Text(value, style: style),
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            t.mailServices,
+            style: app.styles.m.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 10),
+          Table(
+            defaultColumnWidth: const IntrinsicColumnWidth(),
+            children: [
+              for (final (name, host, port, security) in mailServices)
+                TableRow(
+                  children: [
+                    cell(
+                      name,
+                      text.copyWith(
+                        color: app.colors.neutral.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    cell(host, mono),
+                    cell('$port', mono),
+                    cell(
+                      security == EmailSecurity.tls
+                          ? t.securityTls
+                          : t.securityStarttls,
+                      text,
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            t.mailServicesNote,
+            style: text.copyWith(color: app.colors.neutral.grey4),
+          ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _buildEmail() {
     final t = app.intl.alerts;
     final gap = app.dimensions.padding.sm;
@@ -563,6 +641,8 @@ class _AlertFormState extends State<AlertForm> {
                     _ => t.securityStarttls,
                   },
                   value: _security,
+                  // as tall as the fields beside it
+                  height: 50,
                   onChanged: (security) {
                     setState(() => _security = security);
                     _changed(AlertFormField.security);
@@ -585,7 +665,9 @@ class _AlertFormState extends State<AlertForm> {
           _security == EmailSecurity.tls ? t.tlsHelp : t.starttlsHelp,
           style: app.styles.s.copyWith(color: app.colors.text.secondary),
         ),
-      app.dimensions.padding.l.gap(),
+      app.dimensions.padding.xxl.gap(),
+      StepTitle(t.credentialsTitle),
+      app.dimensions.padding.m.gap(),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -605,7 +687,7 @@ class _AlertFormState extends State<AlertForm> {
               controller: _passwordController,
               label: t.password,
               hint: _keepsSecret ? t.savedKeep : null,
-              helperText: t.passwordHelp,
+              info: t.passwordHelp,
               errorText: _serverErrors[AlertFormField.password],
               // only a server that asks for a sign-in has one
               validator: hasUser && !_keepsSecret ? _required : null,
@@ -615,7 +697,9 @@ class _AlertFormState extends State<AlertForm> {
           ),
         ],
       ),
-      app.dimensions.padding.l.gap(),
+      app.dimensions.padding.xxl.gap(),
+      StepTitle(t.senderTitle),
+      app.dimensions.padding.m.gap(),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -634,29 +718,39 @@ class _AlertFormState extends State<AlertForm> {
           gap.gap(),
           Expanded(
             child: AppFormInput(
-              controller: _toController,
-              label: t.to,
-              hint: 'ops@example.com, dba@example.com',
-              helperText: t.toHelp,
-              // the service names the one that is wrong: `settings.to[1]`
-              errorText: _serverErrors.entries
-                  .where((e) => e.key.startsWith(AlertFormField.to))
-                  .firstOrNull
-                  ?.value,
-              validator: (v) =>
-                  _required(v) ??
-                  (_recipients.every(_isEmail) ? null : t.emailInvalid),
-              onChange: (_) {
-                _serverErrors = {
-                  for (final e in _serverErrors.entries)
-                    if (!e.key.startsWith(AlertFormField.to)) e.key: e.value,
-                };
-                _changed(AlertFormField.to);
-              },
+              controller: _fromNameController,
+              label: t.fromName,
+              hint: 'Dumpling',
+              maxLength: 100,
+              errorText: _serverErrors[AlertFormField.fromName],
+              onChange: (_) => _changed(AlertFormField.fromName),
               onSubmitted: (_) => _test(),
             ),
           ),
         ],
+      ),
+      // the line under From, kept for its error, is the gap
+      AppFormInput(
+        controller: _toController,
+        label: t.to,
+        hint: 'ops@example.com, dba@example.com',
+        info: t.toHelp,
+        // the service names the one that is wrong: `settings.to[1]`
+        errorText: _serverErrors.entries
+            .where((e) => e.key.startsWith(AlertFormField.to))
+            .firstOrNull
+            ?.value,
+        validator: (v) =>
+            _required(v) ??
+            (_recipients.every(_isEmail) ? null : t.emailInvalid),
+        onChange: (_) {
+          _serverErrors = {
+            for (final e in _serverErrors.entries)
+              if (!e.key.startsWith(AlertFormField.to)) e.key: e.value,
+          };
+          _changed(AlertFormField.to);
+        },
+        onSubmitted: (_) => _test(),
       ),
     ];
   }

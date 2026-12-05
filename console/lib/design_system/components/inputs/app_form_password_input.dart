@@ -10,6 +10,7 @@ class AppFormPasswordInput extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final Iterable<String>? autofillHints;
   final String? helperText;
+  final String? info;
   final String? errorText;
 
   const AppFormPasswordInput({
@@ -21,6 +22,7 @@ class AppFormPasswordInput extends StatefulWidget {
     this.onSubmitted,
     this.autofillHints,
     this.helperText,
+    this.info,
     this.errorText,
     super.key,
   });
@@ -43,6 +45,7 @@ class _AppFormPasswordInputState extends State<AppFormPasswordInput> {
       onSubmitted: widget.onSubmitted,
       autofillHints: widget.autofillHints,
       helperText: widget.helperText,
+      info: widget.info,
       errorText: widget.errorText,
       textInputAction: TextInputAction.done,
       obscureText: _obscureText,

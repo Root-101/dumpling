@@ -2174,8 +2174,21 @@ class AppTexts$alerts$en {
   /// en: 'Saved. Leave it empty to keep it.'
   String get savedKeep => 'Saved. Leave it empty to keep it.';
 
-  /// en: 'Which server sends it, and to whom?'
-  String get emailTitle => 'Which server sends it, and to whom?';
+  /// en: 'Which server sends it?'
+  String get emailTitle => 'Which server sends it?';
+
+  /// en: 'Common mail services'
+  String get mailServices => 'Common mail services';
+
+  /// en: 'Gmail, Yahoo and iCloud ask for an app password, not the one of the account.'
+  String get mailServicesNote =>
+      'Gmail, Yahoo and iCloud ask for an app password, not the one of the account.';
+
+  /// en: 'Account credentials'
+  String get credentialsTitle => 'Account credentials';
+
+  /// en: 'From whom, to whom?'
+  String get senderTitle => 'From whom, to whom?';
 
   /// en: 'SMTP host'
   String get host => 'SMTP host';
@@ -2221,6 +2234,9 @@ class AppTexts$alerts$en {
 
   /// en: 'From'
   String get from => 'From';
+
+  /// en: 'Sender name'
+  String get fromName => 'Sender name';
 
   /// en: 'To'
   String get to => 'To';
@@ -4314,7 +4330,11 @@ extension on AppTexts {
           'alerts.urlInvalid' => 'Not a URL (https://host/path)',
           'alerts.webhookNote' => 'Dumpling sends a POST with a JSON: the workspace, the run and its error, and one sentence that Slack and Discord show.',
           'alerts.savedKeep' => 'Saved. Leave it empty to keep it.',
-          'alerts.emailTitle' => 'Which server sends it, and to whom?',
+          'alerts.emailTitle' => 'Which server sends it?',
+          'alerts.mailServices' => 'Common mail services',
+          'alerts.mailServicesNote' => 'Gmail, Yahoo and iCloud ask for an app password, not the one of the account.',
+          'alerts.credentialsTitle' => 'Account credentials',
+          'alerts.senderTitle' => 'From whom, to whom?',
           'alerts.host' => 'SMTP host',
           'alerts.port' => 'Port',
           'alerts.portInvalid' => '1 to 65535',
@@ -4331,6 +4351,7 @@ extension on AppTexts {
           'alerts.passwordHelp' =>
             'Stored encrypted; never shown again after saving.',
           'alerts.from' => 'From',
+          'alerts.fromName' => 'Sender name',
           'alerts.to' => 'To',
           'alerts.toHelp' => 'Separate several addresses with commas.',
           'alerts.emailInvalid' => 'Not an email address',

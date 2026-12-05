@@ -15,6 +15,9 @@ class AlertFormModel {
   final String username;
   final String password;
   final String from;
+
+  /// The name beside [from]; the service puts *Dumpling* without one
+  final String fromName;
   final List<String> to;
   final String subject;
 
@@ -31,6 +34,7 @@ class AlertFormModel {
     this.username = '',
     this.password = '',
     this.from = '',
+    this.fromName = '',
     this.to = const [],
     this.subject = '',
     this.message = '',
@@ -50,6 +54,7 @@ class AlertFormModel {
               'username': ?text(username),
               'password': ?(password.isEmpty ? null : password),
               'from': from,
+              'from_name': ?text(fromName),
               'to': to,
               'subject': ?text(subject),
               'message': ?text(message),

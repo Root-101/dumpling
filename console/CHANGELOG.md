@@ -12,6 +12,11 @@
   and testing sources and destinations, as the service refuses them.
 - **Cancel** in the dialogs that import workspaces, create one and add a folder closes the dialog:
   it closed the screen behind it and left the page empty.
+- An email alert takes a **sender name**, shown beside its address instead of *Dumpling*.
+- The connection of an email alert is in three parts (the server, the account, from whom and to
+  whom), with the help of the password and of the recipients in an info icon beside their label.
+- An info icon beside *Which server sends it?* lists the host, port and security of the mail
+  services most used (Gmail, Outlook.com, Microsoft 365, Yahoo, iCloud, Zoho).
 - The description of a type in a form takes up to two lines instead of being cut.
 
 ## 0.2.0

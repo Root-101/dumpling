@@ -469,7 +469,9 @@ the list and nothing is sent) or enables it again, and deletes it after a confir
 *Connection*: for a webhook its URL, a secret (Slack, Discord, ntfy or your own endpoint: it gets a
 POST with a JSON); for an email the SMTP host, port and security (*STARTTLS*, *TLS* or *None*,
 which warns that everything travels in clear), the username and password if the server asks for
-them, who it is from and the addresses it goes to. **Send test** sends a short message from the
+them, who it is from (its address and, if you want, the name shown beside it instead of *Dumpling*)
+and the addresses it goes to. An info icon beside the title of the server
+lists the host, port and security of the mail services most used. **Send test** sends a short message from the
 service, in the language of the console, and the step only continues once one was sent; editing an
 alert without touching its connection needs no new test, and a secret left empty keeps the saved one.
 

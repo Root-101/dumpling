@@ -9,11 +9,15 @@ class AppSegmented<T> extends StatelessWidget {
   final T? value;
   final ValueChanged<T>? onChanged;
 
+  /// Beside form fields: as tall as this and with their corners
+  final double? height;
+
   const AppSegmented({
     required this.values,
     required this.labelOf,
     required this.value,
     required this.onChanged,
+    this.height,
     super.key,
   });
 
@@ -23,12 +27,18 @@ class AppSegmented<T> extends StatelessWidget {
     return Opacity(
       opacity: onChanged == null ? 0.5 : 1,
       child: Container(
+        height: height,
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: colors.surface.control,
-          borderRadius: app.dimensions.radius.m,
+          borderRadius: height == null
+              ? app.dimensions.radius.m
+              : app.dimensions.border.borderRadius.s,
         ),
         child: Row(
+          crossAxisAlignment: height == null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.stretch,
           children: [
             for (final f in values)
               Expanded(
@@ -41,6 +51,9 @@ class AppSegmented<T> extends StatelessWidget {
                       onPressed: onChanged == null ? null : () => onChanged!(f),
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 32),
+                        tapTargetSize: height == null
+                            ? null
+                            : MaterialTapTargetSize.shrinkWrap,
                         padding: EdgeInsets.zero,
                         backgroundColor: f == value
                             ? colors.brand.primarySelected
@@ -55,7 +68,9 @@ class AppSegmented<T> extends StatelessWidget {
                               : FontWeight.w400,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(7),
+                          borderRadius: BorderRadius.circular(
+                            height == null ? 7 : 6,
+                          ),
                         ),
                       ),
                       child: Text(labelOf(f)),

@@ -85,6 +85,7 @@ abstract class AlertFormField {
   static const String username = 'settings.username';
   static const String password = 'settings.password';
   static const String from = 'settings.from';
+  static const String fromName = 'settings.from_name';
   static const String to = 'settings.to';
   static const String subject = 'settings.subject';
   static const String message = 'settings.message';

@@ -1625,7 +1625,16 @@ class AppTexts$alerts$es implements AppTexts$alerts$en {
   @override
   String get savedKeep => 'Guardada. Déjala vacía para mantenerla.';
   @override
-  String get emailTitle => '¿Qué servidor lo envía, y a quién?';
+  String get emailTitle => '¿Qué servidor lo envía?';
+  @override
+  String get mailServices => 'Servicios de correo comunes';
+  @override
+  String get mailServicesNote =>
+      'Gmail, Yahoo e iCloud piden una contraseña de aplicación, no la de la cuenta.';
+  @override
+  String get credentialsTitle => 'Credenciales de la cuenta';
+  @override
+  String get senderTitle => '¿De quién y para quién?';
   @override
   String get host => 'Host SMTP';
   @override
@@ -1657,6 +1666,8 @@ class AppTexts$alerts$es implements AppTexts$alerts$en {
   String get passwordHelp => 'Se guarda cifrada y no se vuelve a mostrar.';
   @override
   String get from => 'De';
+  @override
+  String get fromName => 'Nombre del remitente';
   @override
   String get to => 'Para';
   @override
@@ -3564,7 +3575,11 @@ extension on AppTextsEs {
           'alerts.urlInvalid' => 'No es una URL (https://host/ruta)',
           'alerts.webhookNote' => 'Dumpling envía un POST con un JSON: el workspace, la ejecución y su error, y una frase que Slack y Discord muestran.',
           'alerts.savedKeep' => 'Guardada. Déjala vacía para mantenerla.',
-          'alerts.emailTitle' => '¿Qué servidor lo envía, y a quién?',
+          'alerts.emailTitle' => '¿Qué servidor lo envía?',
+          'alerts.mailServices' => 'Servicios de correo comunes',
+          'alerts.mailServicesNote' => 'Gmail, Yahoo e iCloud piden una contraseña de aplicación, no la de la cuenta.',
+          'alerts.credentialsTitle' => 'Credenciales de la cuenta',
+          'alerts.senderTitle' => '¿De quién y para quién?',
           'alerts.host' => 'Host SMTP',
           'alerts.port' => 'Puerto',
           'alerts.portInvalid' => 'De 1 a 65535',
@@ -3581,6 +3596,7 @@ extension on AppTextsEs {
           'alerts.passwordHelp' =>
             'Se guarda cifrada y no se vuelve a mostrar.',
           'alerts.from' => 'De',
+          'alerts.fromName' => 'Nombre del remitente',
           'alerts.to' => 'Para',
           'alerts.toHelp' => 'Separa varias direcciones con comas.',
           'alerts.emailInvalid' => 'No es una dirección de correo',

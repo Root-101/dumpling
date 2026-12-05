@@ -35,22 +35,7 @@ class PageHeader extends StatelessWidget {
       children: [
         Flexible(child: text),
         const SizedBox(width: 4),
-        Tooltip(
-          message: info,
-          triggerMode: TooltipTriggerMode.tap,
-          showDuration: const Duration(minutes: 1),
-          preferBelow: true,
-          child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: Padding(
-              padding: const EdgeInsets.all(2),
-              child: app.assets.icons.actions.info.build(
-                size: 15,
-                color: app.colors.neutral.grey4,
-              ),
-            ),
-          ),
-        ),
+        AppInfoIcon(info!),
       ],
     );
   }

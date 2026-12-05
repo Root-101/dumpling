@@ -11,6 +11,7 @@ export 'components/buttons/app_refresh_button.dart';
 export 'components/buttons/primary_button.dart';
 export 'components/buttons/rail_button.dart';
 export 'components/feedback/app_form_alert.dart';
+export 'components/feedback/app_info_icon.dart';
 export 'components/feedback/app_skeleton.dart';
 export 'components/feedback/confirm_dialog.dart';
 export 'components/inputs/app_color_picker.dart';
