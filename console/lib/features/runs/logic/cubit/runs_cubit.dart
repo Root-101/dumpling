@@ -114,6 +114,27 @@ class RunsCubit extends Cubit<RunsState>
     }
   }
 
+  /// Opens the download of the backup of [run] in a new tab, with a link the
+  /// service gives for it. Null when it went well; else what the service
+  /// said, and the detail is asked again: its backup may be gone since
+  Future<String?> download(RunModel run, {String? workspace}) async {
+    workspace ??= state.data.workspace!;
+    try {
+      BrowserWindow.openUrl(
+        await repo.downloadLink(
+          workspace: workspace,
+          id: run.id,
+          token: _token,
+        ),
+      );
+      return null;
+    } on Exception catch (e) {
+      final message = ExceptionConverter.parse(e).intlMessage;
+      await detail(run, workspace: workspace);
+      return message;
+    }
+  }
+
   /// The run [id] of [workspace] for its dialog: from what is loaded, or from
   /// the service (older than the list, or the list not loaded); null when
   /// there is none

@@ -405,15 +405,23 @@ class ConfigNodeView extends StatelessWidget {
                                 ],
                               ],
                             ),
-                            Text(
-                              !config.enabled
-                                  ? app.intl.canvas.inspector.enabledOff
-                                  : schedule == null
-                                  ? app.intl.canvas.workspaceDefault
-                                  : Frequency.of(schedule).label,
-                              style: AppText.meta,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            Row(
+                              spacing: 8,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    !config.enabled
+                                        ? app.intl.canvas.inspector.enabledOff
+                                        : schedule == null
+                                        ? app.intl.canvas.workspaceDefault
+                                        : Frequency.of(schedule).label,
+                                    style: AppText.meta,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                RetentionMark(config, iconSize: 11),
+                              ],
                             ),
                           ],
                         ),

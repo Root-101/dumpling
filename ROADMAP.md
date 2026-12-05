@@ -15,7 +15,7 @@ By priority, highest first. 🔴 changes the database schema: it comes with its 
 1. [x] 🔴 **Run alerts:** a webhook or an email when a backup fails.
    - [ ] More to tell: when it works again, when a config has had no successful backup for longer
      than it should, a run cut by a stop of the service. And which configs each alert covers.
-2. [ ] 🔴 **Retention**, by config and off by default, in a new *Advanced* step of its form: keep
+2. [x] 🔴 **Retention**, by config and off by default, in a new *Advanced* step of its form: keep
    the last N backups, keep them N days, or both.
    - Dumpling deletes only what it wrote, from its run log (DeleteObject, no ListObjects), after
      a backup that succeeds. The backups made before this version are left alone.
@@ -26,7 +26,7 @@ By priority, highest first. 🔴 changes the database schema: it comes with its 
    - With it, the download of a backup (4): through the service, with its own permission for API
      keys.
 3. [ ] 🔴 **Events feed** (changes, connection checks).
-4. [ ] 🔴 **Download a backup** from the console: done with the retention (2).
+4. [x] 🔴 **Download a backup** from the console: done with the retention (2).
 5. [ ] 🔴 **Restore a backup** into a database, losing nothing: back up the target database first,
    rename it, create a new database and restore into that one.
 6. [ ] **More sources** (MySQL, MariaDB, MongoDB) **and destinations** (Google Drive, SFTP, local

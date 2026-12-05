@@ -54,6 +54,21 @@ class CanvasClient extends BaseClient {
     );
     return rawResponse.data;
   }
+
+  Future<int> nextDeletes({
+    required String workspace,
+    required String id,
+    int? keepLast,
+    int? keepDays,
+    String? token,
+  }) async {
+    Response rawResponse = await dio.get(
+      '$baseUrl/workspaces/$workspace/configs/$id/retention',
+      queryParameters: {'keep_last': ?keepLast, 'keep_days': ?keepDays},
+      options: options(token: token),
+    );
+    return rawResponse.data['deletes'];
+  }
 }
 
 //---------- CANVAS REQUEST ----------

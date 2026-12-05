@@ -539,8 +539,29 @@ class CanvasCubit extends Cubit<CanvasState>
       compression: edited.compression,
       objectKey: () => edited.objectKey,
       enabled: edited.enabled,
+      keepLast: () => edited.keepLast,
+      keepDays: () => edited.keepDays,
     ),
   );
+
+  /// How many backups the next run of config [id] would delete with this
+  /// retention; null when it can't be known (not saved yet, the service
+  /// fails): the dialog then says nothing
+  Future<int?> nextDeletes(String id, {int? keepLast, int? keepDays}) async {
+    final workspace = _data.workspace;
+    if (workspace == null || id.startsWith(CanvasCubit.newPrefix)) return null;
+    try {
+      return await repo.nextDeletes(
+        workspace: workspace,
+        id: id,
+        keepLast: keepLast,
+        keepDays: keepDays,
+        token: _token,
+      );
+    } on Exception {
+      return null;
+    }
+  }
 
   /// What a run now would write, with the placeholders of the key filled
   /// like the engine does (UTC)

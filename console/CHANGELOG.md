@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Retention** in the dialog of a config, in a new step, *Advanced*: keep the last N backups, keep
+  them N days, or both; off by default. It warns when the destination can't delete objects and says
+  how many backups the next run would delete. A config with a retention shows it on the canvas and
+  in Backups (`7 · 30 d`), and a backup it deleted has a *Deleted* tag in the run log and in the
+  recent runs.
+- **Download** in the detail of a run that succeeded, through the service; off, with the reason,
+  when the backup is gone or can't be read.
+- The detail and the form of a destination show what its access key may do: write, delete and read.
+- An API key can have *Download* (`run.download`), marked only by *Full access*.
+- The steps of a dialog share its width by the length of their names: four fit.
+
 ## 0.3.0
 
 - **Alerts**, a new section of each workspace (the bell in the rail): who is told when a backup

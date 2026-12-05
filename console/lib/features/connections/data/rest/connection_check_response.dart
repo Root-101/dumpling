@@ -10,6 +10,9 @@ class ConnectionCheckResponse {
   final int durationMs;
   final DateTime checkedAt;
 
+  /// `{write, delete, read}`, each `allowed`, `denied` or `unknown`
+  final Map<String, dynamic>? permissions;
+
   ConnectionCheckResponse({
     required this.status,
     required this.serverVersion,
@@ -17,6 +20,7 @@ class ConnectionCheckResponse {
     required this.message,
     required this.durationMs,
     required this.checkedAt,
+    this.permissions,
   });
 
   factory ConnectionCheckResponse.fromJson(Map<String, dynamic> json) {
@@ -27,8 +31,14 @@ class ConnectionCheckResponse {
       message: json['message'],
       durationMs: json['duration_ms'],
       checkedAt: DateTime.parse(json['checked_at']),
+      permissions: json['permissions'],
     );
   }
+
+  /// A value this console doesn't know reads as not checked
+  static CheckPermission? permission(Object? value) => value == null
+      ? null
+      : CheckPermission.values.asNameMap()[value] ?? CheckPermission.unknown;
 
   ConnectionCheckModel toModel() {
     return ConnectionCheckModel(
@@ -38,6 +48,8 @@ class ConnectionCheckResponse {
       toolVersion: toolVersion,
       message: message,
       checkedAt: checkedAt,
+      canDelete: permission(permissions?['delete']),
+      canRead: permission(permissions?['read']),
     );
   }
 }

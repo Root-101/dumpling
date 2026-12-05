@@ -16,6 +16,10 @@ class ConfigModel {
   final String schedule;
   final bool enabled;
 
+  /// Its retention; both null: every backup is kept
+  final int? keepLast;
+  final int? keepDays;
+
   /// Null while it is disabled
   final DateTime? nextRun;
 
@@ -30,6 +34,8 @@ class ConfigModel {
     this.folder,
     this.schedule = '',
     this.enabled = true,
+    this.keepLast,
+    this.keepDays,
     this.nextRun,
     this.lastRun,
   });

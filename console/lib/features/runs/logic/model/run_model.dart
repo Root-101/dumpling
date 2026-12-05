@@ -1,5 +1,20 @@
 import 'package:console/app_exporter.dart';
 
+/// What can be done with the file of a run that succeeded, as the service
+/// says it
+enum BackupState {
+  available('available'),
+  deleted('deleted'),
+  replaced('replaced'),
+  old('old'),
+  destinationChanged('destination_changed'),
+  readDenied('read_denied');
+
+  final String json;
+
+  const BackupState(this.json);
+}
+
 /// A backup that ran (or runs): the names of its config, source and
 /// destination are those it had then
 class RunModel {
@@ -37,6 +52,13 @@ class RunModel {
   /// null in the list
   final List<RunLogLine>? log;
 
+  /// When the retention of its config deleted its file
+  final DateTime? deletedAt;
+
+  /// What can be done with its file; only in the detail of a run that
+  /// succeeded
+  final BackupState? backup;
+
   /// Only while it is followed live: the size of the last run of its config
   /// that succeeded, if any
   final int? expectedBytes;
@@ -61,6 +83,8 @@ class RunModel {
     this.keyName,
     this.log,
     this.expectedBytes,
+    this.deletedAt,
+    this.backup,
   });
 
   factory RunModel.fromJson(Map<String, dynamic> json) {
@@ -86,8 +110,34 @@ class RunModel {
       keyName: json['key_name'],
       log: log?.map((e) => RunLogLine.fromJson(e)).toList(),
       expectedBytes: json['expected_bytes'],
+      deletedAt: json['deleted_at'] == null
+          ? null
+          : DateTime.parse(json['deleted_at']),
+      // a state this console doesn't know yet: not downloadable, no reason
+      backup: BackupState.values
+          .where((s) => s.json == json['backup'])
+          .firstOrNull,
     );
   }
+
+  /// `Deleted by retention on 21/Oct 04:07 AM UTC`
+  String? get deletedLabel => deletedAt == null
+      ? null
+      : app.intl.runs.deletedOn(
+          time: app.intl.time.utc(
+            time: app.dateFormatter.time.format(deletedAt!.toUtc()),
+          ),
+        );
+
+  /// Why its file can't be downloaded; null when it can, or has none
+  String? get notDownloadable => switch (backup) {
+    null || BackupState.available => null,
+    BackupState.deleted => deletedLabel,
+    BackupState.replaced => app.intl.runs.replaced,
+    BackupState.old => app.intl.runs.oldBackup,
+    BackupState.destinationChanged => app.intl.runs.destinationChanged,
+    BackupState.readDenied => app.intl.runs.readDenied(name: destinationName),
+  };
 
   /// The bytes written, null when nothing was: a run that failed connecting
   /// comes with 0, which is no size

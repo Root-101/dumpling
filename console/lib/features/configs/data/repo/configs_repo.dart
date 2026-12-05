@@ -37,6 +37,8 @@ class ConfigsRepo {
           'compression': config.compression,
           'object_key': config.objectKey,
           'enabled': config.enabled,
+          'keep_last': config.keepLast,
+          'keep_days': config.keepDays,
         },
         token: token,
       );
@@ -80,6 +82,8 @@ extension ConfigResponseMapping on ConfigResponse {
       folder: folder,
       schedule: schedule,
       enabled: enabled,
+      keepLast: keepLast,
+      keepDays: keepDays,
       nextRun: nextRun,
       lastRun: lastRun,
     );

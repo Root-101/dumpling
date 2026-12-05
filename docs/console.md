@@ -119,8 +119,9 @@ to export and import.
 The heart of Dumpling: **sources** on the left, **destinations** on the right and between them a
 **config** for each backup. Drag from the port of a source to a destination (its root) or to one of
 its folders, and a config is created between them. Each config node shows its name, its schedule,
-its last run (with its result) and its next one, in UTC with the local time under them; each
-source and destination shows the logo of its type.
+its last run (with its result) and its next one, in UTC with the local time under them, and next
+to its frequency its retention when it has one (`7 · 30 d`: the last 7 backups, 30 days; the rule
+in full on hover); each source and destination shows the logo of its type.
 
 A click on a config selects it: its flow lights up and its buttons (edit, run, delete) show over
 its corner. A click on a source, or on a folder of a destination, selects the config that uses it;
@@ -146,7 +147,7 @@ up: each source connects and `pg_dump` can dump it, each destination takes a wri
 ![A config in its dialog](design/screens/10-config.png)
 
 Opened from its node (its pencil, or double click), with its id in a tag beside its name once it is saved
-(selectable, with a button to copy it), in three steps:
+(selectable, with a button to copy it), in four steps:
 
 1. **Name & schedule:** the name, the frequency (hourly, daily, weekly or a cron, in UTC) and
    whether it is enabled, with the next run it gives. An empty cron takes the workspace's; the ⓘ
@@ -159,7 +160,15 @@ Opened from its node (its pencil, or double click), with its id in a tag beside 
    of the run, in UTC), `{db}` (the database) and `{run_id}` (different every run; without it, two
    backups with the same key overwrite each other). Then the **compression**, gzip or none, with a
    warning when gzip goes on top of a custom dump, already compressed.
-3. **Review:** everything chosen and the name the next run writes.
+3. **Advanced:** what most backups can leave as it is, said at the top. The **retention**, off by
+   default: every backup is kept. Its switch shows the two rules, *Keep the last* N backups and
+   *Keep for* N days (it starts with 7 and 30; an empty one doesn't count): after each backup that
+   succeeds, the older ones out of both are deleted from the bucket, never the newest. Nothing is
+   deleted until the next successful backup, and a deleted backup can't be recovered. Under them, a
+   warning when the last test of the destination says it can't delete objects (`s3:DeleteObject`)
+   or didn't check it, and how many backups the next run would delete with what is typed. None of
+   them blocks saving. Only backups made since 0.4.0 are deleted.
+4. **Review:** everything chosen, the retention among it, and the name the next run writes.
 
 **Run now**, on the node, runs the saved config for real, then follows it until it ends: its node
 shows it and a notice says the size or the error. A name too long to read on the canvas gets a
@@ -205,7 +214,8 @@ Below, every config: its status as a square with its icon (✓ the last run succ
 the ring while it runs, an hourglass while it waits its turn, a dot when it never ran or is paused;
 the word is its tooltip), its source with its type, the config with its id under it (selectable,
 with a button to copy it), its destination, schedule, last run (when, result, size, or the error under the
-date) and next run, with **Run now** on each row.
+date) and next run, with **Run now** on each row. A config with a retention shows it next to its
+cron, as on the canvas.
 
 |                                                     |                                                 |
 |-----------------------------------------------------|-------------------------------------------------|
@@ -218,8 +228,8 @@ drag it, and the order is saved as it drops. With a search or a filter on, the h
 
 A row opens its recent runs, with where each file went (selectable, to copy it); each one opens
 its details, the same as in the run log. *Copy config id* in the row's menu copies the id (`cfg_…`)
-a pipeline sends to the API, and *Edit config* opens the same dialog as the canvas, in its three
-steps.
+a pipeline sends to the API, and *Edit config* opens the same dialog as the canvas, in its four
+steps. A backup the retention deleted has a *Deleted* tag (when, on hover).
 
 ![Recent runs](design/screens/15-backups-run.png)
 
@@ -227,6 +237,8 @@ steps.
 its `last_run` and `next_run`), [`GET /api/workspaces/{slug}/runs?config={id}`](api.md#run-log)
 for the recent runs of one, [`GET /api/workspaces/{slug}/runs/{id}`](api.md#a-run-and-its-log) for a run, and
 [`POST /api/workspaces/{slug}/configs/{id}/run`](api.md#run-now) for Run now,
+[`GET /api/workspaces/{slug}/configs/{id}/retention`](api.md#retention) for what a retention
+would delete,
 [`GET /api/workspaces/{slug}/runs/events`](api.md#follow-every-run-of-a-workspace) for the runs as
 they happen (one connection per tab, open while a workspace is) and
 [`PUT /api/workspaces/{slug}/configs/order`](api.md#reorder-sources) when a row is dragged.
@@ -327,9 +339,12 @@ The same dialog in three steps:
 2. **Connection:** the endpoint (for AWS, `https://s3.<region>.amazonaws.com`), the bucket,
    the region (optional), the access key and its secret key (stored encrypted, never shown again),
    and path-style addressing, needed by most self-hosted S3 servers. The key needs `s3:PutObject`
-   and `s3:AbortMultipartUpload`. The connection test starts a multipart upload at the bucket root
-   and aborts it, so it proves the key, the bucket and the write permission without leaving
-   anything behind; *Next* waits for one that connects.
+   and `s3:AbortMultipartUpload` for the backups, `s3:DeleteObject` for retention and
+   `s3:GetObject` to download a backup. The connection test starts a multipart upload at the bucket
+   root and aborts it, so it proves the key, the bucket and the write permission without leaving
+   anything behind; *Next* waits for one that connects. Under its result, what else the key may
+   do: *Delete* and *Read*, each *Allowed*, *Denied* or *Not checked* (reading can only be checked
+   once a backup was written there).
 3. **Folders:** the summary and the folders (optional), dragged by their handle into the order
    they keep. Each new folder is tested the same way (*Check n folders*) before saving; editing,
    the saved ones count as tested until the connection changes.
@@ -347,6 +362,10 @@ The detail shows the backups that write to each folder, the last check and the c
 
 ![Destination detail](design/screens/28-destination-detail.png)
 
+Under its last connection check, **Permissions**: whether its access key can write (the backups),
+delete (retention) and read (downloads), as its last test or run found. *Read* says *Not checked*
+until a backup was written there: the first one checks it.
+
 **Behind it:**
 
 | Action                              | Call                                                                                                          |
@@ -357,6 +376,7 @@ The detail shows the backups that write to each folder, the last check and the c
 | Create                              | [`POST /api/workspaces/{slug}/destinations`](api.md#create-a-destination)                                     |
 | Edit, add, delete or drag a folder  | [`PUT /api/workspaces/{slug}/destinations/{id}`](api.md#edit-a-destination)                                 |
 | Drag a row                          | [`PUT /api/workspaces/{slug}/destinations/order`](api.md#reorder-sources)                                     |
+| Download a backup (the run detail)  | [`POST /api/workspaces/{slug}/runs/{id}/download`](api.md#download-a-backup), then the link it gives |
 | Test a saved one                    | [`POST /api/workspaces/{slug}/destinations/{id}/test`](api.md#test-a-saved-destination)                       |
 | Delete                              | [`DELETE /api/workspaces/{slug}/destinations/{id}`](api.md#delete-a-destination)                              |
 | The backups of the detail           | [`GET /api/workspaces/{slug}/configs`](api.md#list-configs)                                                   |
@@ -383,7 +403,13 @@ and the label under it), where the file went, its size and duration, the error o
 its log, which can be copied whole or in part: where the
 file went, the error and the log are selectable, as are the connection values (host, endpoint,
 bucket) in the detail of a source or destination and the error of a failed connection check. The
-password of a source never appears in it. Under it, *Edit config* opens the canvas, *Close*, and
+password of a source never appears in it. A run that succeeded has **Download** beside where its
+file went: the browser downloads the backup through Dumpling, with a link that works once. It is
+off, with the reason under the path, when the backup was deleted by the retention of its config or
+replaced by a later run with the same object key (the path is struck through), was made before
+0.4.0, its destination was deleted or points to another bucket, or the destination can't read
+objects (`s3:GetObject`). In the list, a run whose backup the retention deleted has a *Deleted*
+tag (when, on hover). Under it, *Edit config* opens the canvas, *Close*, and
 once the run ended *Retry now* (failed) or *Run again* (succeeded) starts its config again.
 
 ![A failed run](design/screens/31-run-failed.png)
@@ -426,7 +452,8 @@ log.
 
 **New API key** opens its form: a name (the run log shows it), a template that marks its
 permissions, and the permissions themselves by resource, each with a tooltip of what it allows
-(changing one makes it *Custom*). **Only some configs** limits it to the ones chosen, in two columns
+(changing one makes it *Custom*). *Download*, among those of the runs, lets the key download the
+file of a backup, which holds all the data of its database: only *Full access* marks it. **Only some configs** limits it to the ones chosen, in two columns
 with the id of each (and a button to copy it) and its source → destination: it runs only those and
 sees only their runs. It is off and dimmed, with the reason under it, while the key has no
 permission on configs or runs (the limit wouldn't change anything); on, *Create* configs, the

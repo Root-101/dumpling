@@ -23,6 +23,12 @@ class BackupConfig {
   final String? objectKey;
   final bool enabled;
 
+  /// Its retention: after a backup that succeeds, the older ones neither
+  /// among the last [keepLast] nor of the last [keepDays] days are deleted.
+  /// Both null: every backup is kept
+  final int? keepLast;
+  final int? keepDays;
+
   /// From the service: null while it is disabled or not saved yet
   final DateTime? nextRun;
 
@@ -40,6 +46,8 @@ class BackupConfig {
     this.compression,
     this.objectKey,
     this.enabled = true,
+    this.keepLast,
+    this.keepDays,
     this.nextRun,
     this.lastRun,
   });
@@ -54,6 +62,8 @@ class BackupConfig {
     String? compression,
     String? Function()? objectKey,
     bool? enabled,
+    int? Function()? keepLast,
+    int? Function()? keepDays,
     LastRun? lastRun,
     DateTime? Function()? nextRun,
   }) => BackupConfig(
@@ -67,6 +77,8 @@ class BackupConfig {
     compression: compression ?? this.compression,
     objectKey: objectKey != null ? objectKey() : this.objectKey,
     enabled: enabled ?? this.enabled,
+    keepLast: keepLast != null ? keepLast() : this.keepLast,
+    keepDays: keepDays != null ? keepDays() : this.keepDays,
     // what the service computed is stale once the schedule changes
     nextRun: nextRun != null
         ? nextRun()
@@ -75,4 +87,22 @@ class BackupConfig {
         : this.nextRun,
     lastRun: lastRun ?? this.lastRun,
   );
+
+  bool get hasRetention => keepLast != null || keepDays != null;
+
+  /// `7 · 30 d`, next to its schedule; null without retention
+  String? get retentionShort => hasRetention
+      ? [?keepLast?.toString(), if (keepDays != null) '$keepDays d'].join(' · ')
+      : null;
+
+  /// `Last 7 backups · 30 days`, or `Off`
+  String get retentionLabel {
+    final t = app.intl.canvas.inspector;
+    return hasRetention
+        ? [
+            if (keepLast != null) t.retentionLast(n: keepLast!),
+            if (keepDays != null) t.retentionDays(n: keepDays!),
+          ].join(' · ')
+        : t.retentionNone;
+  }
 }

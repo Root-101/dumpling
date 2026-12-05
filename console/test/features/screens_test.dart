@@ -470,7 +470,7 @@ void main() {
     expect(find.text('Delete backup'), findsOneWidget);
     await tester.tap(find.text('Edit config').last);
     await settle(tester);
-    expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(find.text('Step 1 of 4'), findsOneWidget);
     expect(find.text('Config name'), findsOneWidget);
     // its id in a tag beside the name, above the route
     expect(find.text('j1'), findsNWidgets(2));

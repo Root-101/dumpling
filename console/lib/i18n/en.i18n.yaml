@@ -397,7 +397,21 @@ destinations:
   secretHelp: 'Stored encrypted; never shown again after saving.'
   pathStyle: 'Path-style addressing'
   pathStyleHelp: 'Needed by most self-hosted S3 servers.'
-  permissions: 'Permissions needed: s3:PutObject and s3:AbortMultipartUpload.'
+  permissions: 'Permissions: s3:PutObject and s3:AbortMultipartUpload for the backups, s3:DeleteObject for retention and s3:GetObject to download a backup.'
+  perms:
+    title: 'Permissions'
+    write: 'Write'
+    delete: 'Delete'
+    read: 'Read'
+    allowed: 'Allowed'
+    denied: 'Denied'
+    unknown: 'Not checked'
+    writeFor: 'Needed for the backups'
+    deleteFor: 'Needed for retention'
+    readFor: 'Needed to download a backup'
+    deleteDenied: "Retention can't delete here"
+    readDenied: "Backups can't be downloaded"
+    readLater: "It can't be checked yet: no backup has been written here"
   foldersHelp: 'Optional. Each folder is a connection point on the canvas; with folders, the bucket root is not one. Each new folder is checked before saving.'
   testIdle: 'Dumpling starts and aborts a multipart upload at the bucket root; nothing is left in the bucket.'
   foldersPending(plural, param=n):
@@ -575,6 +589,27 @@ canvas:
     missingDestination: 'Nothing: connect a destination.'
     missingBoth: 'Nothing: connect a source and a destination.'
     noSource: 'no source'
+    advanced: 'Advanced'
+    advancedHint: 'Advanced settings: the defaults work for most backups. Change them only if you know what they do.'
+    retention: 'Retention'
+    retentionOff: 'Off: every backup is kept'
+    retentionOn: 'Deletes the old backups after each successful backup'
+    keepLast: 'Keep the last'
+    keepLastUnit: 'backups'
+    keepDays: 'Keep for'
+    keepDaysUnit: 'days'
+    keepInvalid: 'A whole number, 1 or more'
+    retentionRule: "A backup is deleted only when both rules leave it out; an empty one doesn't count. The newest backup is never deleted."
+    retentionApplies: "It applies after the next successful backup. A deleted backup can't be recovered."
+    retentionCount(plural, param=n):
+      one: 'The next backup deletes {n} backup.'
+      other: 'The next backup deletes {n} backups.'
+    retentionDenied: "{name: String} can't delete objects (its last test: s3:DeleteObject denied). Nothing is deleted until it can."
+    retentionUntested: "It isn't known yet if {name: String} can delete objects: test the destination."
+    retentionNone: 'Off'
+    retentionLast: 'Last {n: int} backups'
+    retentionDays: '{n: int} days'
+    retentionTooltip: 'Retention: {summary: String}'
     noDestination: 'no destination'
   columns:
     sources: 'Sources'
@@ -604,6 +639,13 @@ canvas:
 
 runs:
   title: 'Run log'
+  download: 'Download'
+  deleted: 'Deleted'
+  deletedOn: 'Deleted by retention on {time: String}'
+  replaced: 'Replaced by a later backup with the same object key'
+  oldBackup: 'Made before backups could be downloaded'
+  readDenied: "{name: String} can't read objects: s3:GetObject denied"
+  destinationChanged: 'Its destination was deleted or now points to another bucket'
   description: 'Every backup run in this workspace: scheduled, manual or through the API. Times in UTC, your local time below.'
   search: 'Search by backup, source or destination'
   columnStatus: 'Status'
@@ -799,6 +841,7 @@ apiKeys:
     test: 'Test'
     run: 'Run'
     save: 'Save'
+    download: 'Download'
   perm:
     workspaceGet: 'See the name, description and defaults of the workspace'
     workspaceUpdate: 'Change the name, description, color and defaults of the workspace'
@@ -822,6 +865,7 @@ apiKeys:
     configRun: 'Start a backup now, with an optional label; it waits its turn if the config is running'
     runList: 'List the runs of the run log'
     runGet: 'See a run, its log, and follow it until it ends'
+    runDownload: 'Download the file of a backup: it holds all the data of its database'
     canvasGet: 'Read the whole canvas: nodes, configs and where they sit'
     canvasSave: 'Save the whole canvas: it can add, change and delete sources, destinations and configs'
 

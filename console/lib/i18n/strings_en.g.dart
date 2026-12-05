@@ -1138,9 +1138,12 @@ class AppTexts$destinations$en {
   /// en: 'Needed by most self-hosted S3 servers.'
   String get pathStyleHelp => 'Needed by most self-hosted S3 servers.';
 
-  /// en: 'Permissions needed: s3:PutObject and s3:AbortMultipartUpload.'
+  /// en: 'Permissions: s3:PutObject and s3:AbortMultipartUpload for the backups, s3:DeleteObject for retention and s3:GetObject to download a backup.'
   String get permissions =>
-      'Permissions needed: s3:PutObject and s3:AbortMultipartUpload.';
+      'Permissions: s3:PutObject and s3:AbortMultipartUpload for the backups, s3:DeleteObject for retention and s3:GetObject to download a backup.';
+
+  late final AppTexts$destinations$perms$en perms =
+      AppTexts$destinations$perms$en._(_root);
 
   /// en: 'Optional. Each folder is a connection point on the canvas; with folders, the bucket root is not one. Each new folder is checked before saving.'
   String get foldersHelp =>
@@ -1392,6 +1395,29 @@ class AppTexts$runs$en {
 
   /// en: 'Run log'
   String get title => 'Run log';
+
+  /// en: 'Download'
+  String get download => 'Download';
+
+  /// en: 'Deleted'
+  String get deleted => 'Deleted';
+
+  /// en: 'Deleted by retention on {time: String}'
+  String deletedOn({required String time}) => 'Deleted by retention on ${time}';
+
+  /// en: 'Replaced by a later backup with the same object key'
+  String get replaced => 'Replaced by a later backup with the same object key';
+
+  /// en: 'Made before backups could be downloaded'
+  String get oldBackup => 'Made before backups could be downloaded';
+
+  /// en: '{name: String} can't read objects: s3:GetObject denied'
+  String readDenied({required String name}) =>
+      '${name} can\'t read objects: s3:GetObject denied';
+
+  /// en: 'Its destination was deleted or now points to another bucket'
+  String get destinationChanged =>
+      'Its destination was deleted or now points to another bucket';
 
   /// en: 'Every backup run in this workspace: scheduled, manual or through the API. Times in UTC, your local time below.'
   String get description =>
@@ -2484,6 +2510,55 @@ class AppTexts$workspaces$settings$en {
   String deleted({required String name}) => 'Workspace ${name} deleted';
 }
 
+// Path: destinations.perms
+class AppTexts$destinations$perms$en {
+  AppTexts$destinations$perms$en._(this._root);
+
+  final AppTexts _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Permissions'
+  String get title => 'Permissions';
+
+  /// en: 'Write'
+  String get write => 'Write';
+
+  /// en: 'Delete'
+  String get delete => 'Delete';
+
+  /// en: 'Read'
+  String get read => 'Read';
+
+  /// en: 'Allowed'
+  String get allowed => 'Allowed';
+
+  /// en: 'Denied'
+  String get denied => 'Denied';
+
+  /// en: 'Not checked'
+  String get unknown => 'Not checked';
+
+  /// en: 'Needed for the backups'
+  String get writeFor => 'Needed for the backups';
+
+  /// en: 'Needed for retention'
+  String get deleteFor => 'Needed for retention';
+
+  /// en: 'Needed to download a backup'
+  String get readFor => 'Needed to download a backup';
+
+  /// en: 'Retention can't delete here'
+  String get deleteDenied => 'Retention can\'t delete here';
+
+  /// en: 'Backups can't be downloaded'
+  String get readDenied => 'Backups can\'t be downloaded';
+
+  /// en: 'It can't be checked yet: no backup has been written here'
+  String get readLater =>
+      'It can\'t be checked yet: no backup has been written here';
+}
+
 // Path: destinations.typeSub
 class AppTexts$destinations$typeSub$en {
   AppTexts$destinations$typeSub$en._(this._root);
@@ -2813,6 +2888,74 @@ class AppTexts$canvas$inspector$en {
   /// en: 'no source'
   String get noSource => 'no source';
 
+  /// en: 'Advanced'
+  String get advanced => 'Advanced';
+
+  /// en: 'Advanced settings: the defaults work for most backups. Change them only if you know what they do.'
+  String get advancedHint =>
+      'Advanced settings: the defaults work for most backups. Change them only if you know what they do.';
+
+  /// en: 'Retention'
+  String get retention => 'Retention';
+
+  /// en: 'Off: every backup is kept'
+  String get retentionOff => 'Off: every backup is kept';
+
+  /// en: 'Deletes the old backups after each successful backup'
+  String get retentionOn =>
+      'Deletes the old backups after each successful backup';
+
+  /// en: 'Keep the last'
+  String get keepLast => 'Keep the last';
+
+  /// en: 'backups'
+  String get keepLastUnit => 'backups';
+
+  /// en: 'Keep for'
+  String get keepDays => 'Keep for';
+
+  /// en: 'days'
+  String get keepDaysUnit => 'days';
+
+  /// en: 'A whole number, 1 or more'
+  String get keepInvalid => 'A whole number, 1 or more';
+
+  /// en: 'A backup is deleted only when both rules leave it out; an empty one doesn't count. The newest backup is never deleted.'
+  String get retentionRule =>
+      'A backup is deleted only when both rules leave it out; an empty one doesn\'t count. The newest backup is never deleted.';
+
+  /// en: 'It applies after the next successful backup. A deleted backup can't be recovered.'
+  String get retentionApplies =>
+      'It applies after the next successful backup. A deleted backup can\'t be recovered.';
+
+  /// en: '(one) {The next backup deletes {n} backup.} (other) {The next backup deletes {n} backups.}'
+  String retentionCount({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(
+        n,
+        one: 'The next backup deletes ${n} backup.',
+        other: 'The next backup deletes ${n} backups.',
+      );
+
+  /// en: '{name: String} can't delete objects (its last test: s3:DeleteObject denied). Nothing is deleted until it can.'
+  String retentionDenied({required String name}) =>
+      '${name} can\'t delete objects (its last test: s3:DeleteObject denied). Nothing is deleted until it can.';
+
+  /// en: 'It isn't known yet if {name: String} can delete objects: test the destination.'
+  String retentionUntested({required String name}) =>
+      'It isn\'t known yet if ${name} can delete objects: test the destination.';
+
+  /// en: 'Off'
+  String get retentionNone => 'Off';
+
+  /// en: 'Last {n: int} backups'
+  String retentionLast({required int n}) => 'Last ${n} backups';
+
+  /// en: '{n: int} days'
+  String retentionDays({required int n}) => '${n} days';
+
+  /// en: 'Retention: {summary: String}'
+  String retentionTooltip({required String summary}) => 'Retention: ${summary}';
+
   /// en: 'no destination'
   String get noDestination => 'no destination';
 }
@@ -2976,6 +3119,9 @@ class AppTexts$apiKeys$action$en {
 
   /// en: 'Save'
   String get save => 'Save';
+
+  /// en: 'Download'
+  String get download => 'Download';
 }
 
 // Path: apiKeys.perm
@@ -3058,6 +3204,10 @@ class AppTexts$apiKeys$perm$en {
 
   /// en: 'See a run, its log, and follow it until it ends'
   String get runGet => 'See a run, its log, and follow it until it ends';
+
+  /// en: 'Download the file of a backup: it holds all the data of its database'
+  String get runDownload =>
+      'Download the file of a backup: it holds all the data of its database';
 
   /// en: 'Read the whole canvas: nodes, configs and where they sit'
   String get canvasGet =>
@@ -3692,8 +3842,21 @@ extension on AppTexts {
           'destinations.pathStyle' => 'Path-style addressing',
           'destinations.pathStyleHelp' =>
             'Needed by most self-hosted S3 servers.',
-          'destinations.permissions' =>
-            'Permissions needed: s3:PutObject and s3:AbortMultipartUpload.',
+          'destinations.permissions' => 'Permissions: s3:PutObject and s3:AbortMultipartUpload for the backups, s3:DeleteObject for retention and s3:GetObject to download a backup.',
+          'destinations.perms.title' => 'Permissions',
+          'destinations.perms.write' => 'Write',
+          'destinations.perms.delete' => 'Delete',
+          'destinations.perms.read' => 'Read',
+          'destinations.perms.allowed' => 'Allowed',
+          'destinations.perms.denied' => 'Denied',
+          'destinations.perms.unknown' => 'Not checked',
+          'destinations.perms.writeFor' => 'Needed for the backups',
+          'destinations.perms.deleteFor' => 'Needed for retention',
+          'destinations.perms.readFor' => 'Needed to download a backup',
+          'destinations.perms.deleteDenied' => 'Retention can\'t delete here',
+          'destinations.perms.readDenied' => 'Backups can\'t be downloaded',
+          'destinations.perms.readLater' =>
+            'It can\'t be checked yet: no backup has been written here',
           'destinations.foldersHelp' => 'Optional. Each folder is a connection point on the canvas; with folders, the bucket root is not one. Each new folder is checked before saving.',
           'destinations.testIdle' => 'Dumpling starts and aborts a multipart upload at the bucket root; nothing is left in the bucket.',
           'destinations.foldersPending' =>
@@ -3893,6 +4056,9 @@ extension on AppTexts {
             '* means every value, */n every n, a-b a range and a,b a list.',
           'canvas.inspector.connectDestination' =>
             'Connect a destination to choose where it goes.',
+          _ => null,
+        } ??
+        switch (path) {
           'canvas.inspector.relativeToFolder' => ({
             required String folder,
           }) => 'Relative to the folder ${folder}. The extension is added from the dump format and the compression.',
@@ -3907,14 +4073,46 @@ extension on AppTexts {
           'canvas.inspector.missingBoth' =>
             'Nothing: connect a source and a destination.',
           'canvas.inspector.noSource' => 'no source',
+          'canvas.inspector.advanced' => 'Advanced',
+          'canvas.inspector.advancedHint' => 'Advanced settings: the defaults work for most backups. Change them only if you know what they do.',
+          'canvas.inspector.retention' => 'Retention',
+          'canvas.inspector.retentionOff' => 'Off: every backup is kept',
+          'canvas.inspector.retentionOn' =>
+            'Deletes the old backups after each successful backup',
+          'canvas.inspector.keepLast' => 'Keep the last',
+          'canvas.inspector.keepLastUnit' => 'backups',
+          'canvas.inspector.keepDays' => 'Keep for',
+          'canvas.inspector.keepDaysUnit' => 'days',
+          'canvas.inspector.keepInvalid' => 'A whole number, 1 or more',
+          'canvas.inspector.retentionRule' => 'A backup is deleted only when both rules leave it out; an empty one doesn\'t count. The newest backup is never deleted.',
+          'canvas.inspector.retentionApplies' => 'It applies after the next successful backup. A deleted backup can\'t be recovered.',
+          'canvas.inspector.retentionCount' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('en'))(
+                  n,
+                  one: 'The next backup deletes ${n} backup.',
+                  other: 'The next backup deletes ${n} backups.',
+                ),
+          'canvas.inspector.retentionDenied' => ({
+            required String name,
+          }) => '${name} can\'t delete objects (its last test: s3:DeleteObject denied). Nothing is deleted until it can.',
+          'canvas.inspector.retentionUntested' => ({
+            required String name,
+          }) => 'It isn\'t known yet if ${name} can delete objects: test the destination.',
+          'canvas.inspector.retentionNone' => 'Off',
+          'canvas.inspector.retentionLast' => ({
+            required int n,
+          }) => 'Last ${n} backups',
+          'canvas.inspector.retentionDays' => ({required int n}) => '${n} days',
+          'canvas.inspector.retentionTooltip' => ({
+            required String summary,
+          }) => 'Retention: ${summary}',
           'canvas.inspector.noDestination' => 'no destination',
           'canvas.columns.sources' => 'Sources',
           'canvas.columns.configs' => 'Config · one per connection',
           'canvas.columns.destinations' => 'Destinations',
           'canvas.folder' => 'Folder',
-          _ => null,
-        } ??
-        switch (path) {
           'canvas.testRun.button' => 'Test run',
           'canvas.testRun.help' => 'Checks that every complete flow could run, without backing anything up: each source connects and pg_dump can dump it, each destination takes a write in its folders.',
           'canvas.testRun.ok' => ({
@@ -3944,6 +4142,19 @@ extension on AppTexts {
           'canvas.guide.create' => 'Create one',
           'canvas.guide.place' => ({required String name}) => 'Place ${name}',
           'runs.title' => 'Run log',
+          'runs.download' => 'Download',
+          'runs.deleted' => 'Deleted',
+          'runs.deletedOn' => ({
+            required String time,
+          }) => 'Deleted by retention on ${time}',
+          'runs.replaced' =>
+            'Replaced by a later backup with the same object key',
+          'runs.oldBackup' => 'Made before backups could be downloaded',
+          'runs.readDenied' => ({
+            required String name,
+          }) => '${name} can\'t read objects: s3:GetObject denied',
+          'runs.destinationChanged' =>
+            'Its destination was deleted or now points to another bucket',
           'runs.description' => 'Every backup run in this workspace: scheduled, manual or through the API. Times in UTC, your local time below.',
           'runs.search' => 'Search by backup, source or destination',
           'runs.columnStatus' => 'Status',
@@ -4208,6 +4419,7 @@ extension on AppTexts {
           'apiKeys.action.test' => 'Test',
           'apiKeys.action.run' => 'Run',
           'apiKeys.action.save' => 'Save',
+          'apiKeys.action.download' => 'Download',
           'apiKeys.perm.workspaceGet' =>
             'See the name, description and defaults of the workspace',
           'apiKeys.perm.workspaceUpdate' =>
@@ -4245,6 +4457,7 @@ extension on AppTexts {
           'apiKeys.perm.runList' => 'List the runs of the run log',
           'apiKeys.perm.runGet' =>
             'See a run, its log, and follow it until it ends',
+          'apiKeys.perm.runDownload' => 'Download the file of a backup: it holds all the data of its database',
           'apiKeys.perm.canvasGet' =>
             'Read the whole canvas: nodes, configs and where they sit',
           'apiKeys.perm.canvasSave' => 'Save the whole canvas: it can add, change and delete sources, destinations and configs',

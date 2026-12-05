@@ -871,7 +871,10 @@ class AppTexts$destinations$es implements AppTexts$destinations$en {
       'La necesitan casi todos los servidores S3 propios.';
   @override
   String get permissions =>
-      'Permisos necesarios: s3:PutObject y s3:AbortMultipartUpload.';
+      'Permisos: s3:PutObject y s3:AbortMultipartUpload para los backups, s3:DeleteObject para la retención y s3:GetObject para descargar un backup.';
+  @override
+  late final AppTexts$destinations$perms$es perms =
+      AppTexts$destinations$perms$es._(_root);
   @override
   String get foldersHelp =>
       'Opcionales. Cada carpeta es un punto de conexión del canvas; con carpetas, la raíz del bucket no lo es. Cada carpeta nueva se prueba antes de guardar.';
@@ -1071,6 +1074,25 @@ class AppTexts$runs$es implements AppTexts$runs$en {
   // Translations
   @override
   String get title => 'Registro de ejecuciones';
+  @override
+  String get download => 'Descargar';
+  @override
+  String get deleted => 'Eliminado';
+  @override
+  String deletedOn({required Object time}) =>
+      'Eliminado por la retención el ${time}';
+  @override
+  String get replaced =>
+      'Reemplazado por un backup posterior con la misma clave del objeto';
+  @override
+  String get oldBackup =>
+      'Hecho antes de que los backups se pudieran descargar';
+  @override
+  String readDenied({required Object name}) =>
+      '${name} no puede leer objetos: s3:GetObject denegado';
+  @override
+  String get destinationChanged =>
+      'Su destino se eliminó o ahora apunta a otro bucket';
   @override
   String get description =>
       'Cada ejecución de backup de este workspace: programada, manual o por la API. Horas en UTC, tu hora local debajo.';
@@ -1856,6 +1878,42 @@ class AppTexts$workspaces$settings$es
   String deleted({required Object name}) => 'Workspace ${name} eliminado';
 }
 
+// Path: destinations.perms
+class AppTexts$destinations$perms$es implements AppTexts$destinations$perms$en {
+  AppTexts$destinations$perms$es._(this._root);
+
+  final AppTextsEs _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => 'Permisos';
+  @override
+  String get write => 'Escribir';
+  @override
+  String get delete => 'Eliminar';
+  @override
+  String get read => 'Leer';
+  @override
+  String get allowed => 'Permitido';
+  @override
+  String get denied => 'Denegado';
+  @override
+  String get unknown => 'Sin comprobar';
+  @override
+  String get writeFor => 'Necesario para los backups';
+  @override
+  String get deleteFor => 'Necesario para la retención';
+  @override
+  String get readFor => 'Necesario para descargar un backup';
+  @override
+  String get deleteDenied => 'La retención no puede eliminar aquí';
+  @override
+  String get readDenied => 'Los backups no se pueden descargar';
+  @override
+  String get readLater =>
+      'Todavía no se puede comprobar: aún no se ha escrito ningún backup aquí';
+}
+
 // Path: destinations.typeSub
 class AppTexts$destinations$typeSub$es
     implements AppTexts$destinations$typeSub$en {
@@ -2107,6 +2165,55 @@ class AppTexts$canvas$inspector$es implements AppTexts$canvas$inspector$en {
   @override
   String get noSource => 'sin origen';
   @override
+  String get advanced => 'Avanzado';
+  @override
+  String get advancedHint =>
+      'Ajustes avanzados: los valores por defecto sirven para la mayoría de los backups. Cámbialos solo si sabes lo que hacen.';
+  @override
+  String get retention => 'Retención';
+  @override
+  String get retentionOff => 'Desactivada: se conservan todos los backups';
+  @override
+  String get retentionOn =>
+      'Elimina los backups viejos después de cada backup correcto';
+  @override
+  String get keepLast => 'Conservar los últimos';
+  @override
+  String get keepLastUnit => 'backups';
+  @override
+  String get keepDays => 'Conservar durante';
+  @override
+  String get keepDaysUnit => 'días';
+  @override
+  String get keepInvalid => 'Un número entero, 1 o más';
+  @override
+  String get retentionRule =>
+      'Un backup se elimina solo cuando queda fuera de las dos reglas; una vacía no cuenta. El backup más reciente nunca se elimina.';
+  @override
+  String get retentionApplies =>
+      'Se aplica después del próximo backup correcto. Un backup eliminado no se puede recuperar.';
+  @override
+  String retentionCount({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(
+        n,
+        one: 'El próximo backup eliminará ${n} backup.',
+        other: 'El próximo backup eliminará ${n} backups.',
+      );
+  @override
+  String retentionDenied({required Object name}) =>
+      '${name} no puede eliminar objetos (su última prueba: s3:DeleteObject denegado). No se elimina nada hasta que pueda.';
+  @override
+  String retentionUntested({required Object name}) =>
+      'Todavía no se sabe si ${name} puede eliminar objetos: prueba el destino.';
+  @override
+  String get retentionNone => 'Desactivada';
+  @override
+  String retentionLast({required Object n}) => 'Últimos ${n} backups';
+  @override
+  String retentionDays({required Object n}) => '${n} días';
+  @override
+  String retentionTooltip({required Object summary}) => 'Retención: ${summary}';
+  @override
   String get noDestination => 'sin destino';
 }
 
@@ -2236,6 +2343,8 @@ class AppTexts$apiKeys$action$es implements AppTexts$apiKeys$action$en {
   String get run => 'Ejecutar';
   @override
   String get save => 'Guardar';
+  @override
+  String get download => 'Descargar';
 }
 
 // Path: apiKeys.perm
@@ -2299,6 +2408,9 @@ class AppTexts$apiKeys$perm$es implements AppTexts$apiKeys$perm$en {
   @override
   String get runGet =>
       'Ver una ejecución, su log, y seguirla hasta que termine';
+  @override
+  String get runDownload =>
+      'Descargar el archivo de un backup: contiene todos los datos de su base de datos';
   @override
   String get canvasGet =>
       'Leer el lienzo completo: nodos, configs y dónde están';
@@ -2926,8 +3038,22 @@ extension on AppTextsEs {
           'destinations.pathStyle' => 'Direcciones path-style',
           'destinations.pathStyleHelp' =>
             'La necesitan casi todos los servidores S3 propios.',
-          'destinations.permissions' =>
-            'Permisos necesarios: s3:PutObject y s3:AbortMultipartUpload.',
+          'destinations.permissions' => 'Permisos: s3:PutObject y s3:AbortMultipartUpload para los backups, s3:DeleteObject para la retención y s3:GetObject para descargar un backup.',
+          'destinations.perms.title' => 'Permisos',
+          'destinations.perms.write' => 'Escribir',
+          'destinations.perms.delete' => 'Eliminar',
+          'destinations.perms.read' => 'Leer',
+          'destinations.perms.allowed' => 'Permitido',
+          'destinations.perms.denied' => 'Denegado',
+          'destinations.perms.unknown' => 'Sin comprobar',
+          'destinations.perms.writeFor' => 'Necesario para los backups',
+          'destinations.perms.deleteFor' => 'Necesario para la retención',
+          'destinations.perms.readFor' => 'Necesario para descargar un backup',
+          'destinations.perms.deleteDenied' =>
+            'La retención no puede eliminar aquí',
+          'destinations.perms.readDenied' =>
+            'Los backups no se pueden descargar',
+          'destinations.perms.readLater' => 'Todavía no se puede comprobar: aún no se ha escrito ningún backup aquí',
           'destinations.foldersHelp' => 'Opcionales. Cada carpeta es un punto de conexión del canvas; con carpetas, la raíz del bucket no lo es. Cada carpeta nueva se prueba antes de guardar.',
           'destinations.testIdle' => 'Dumpling inicia y cancela una subida multipart en la raíz del bucket; no queda nada en el bucket.',
           'destinations.foldersPending' =>
@@ -3131,6 +3257,9 @@ extension on AppTextsEs {
             '* es cualquier valor, */n cada n, a-b un rango y a,b una lista.',
           'canvas.inspector.connectDestination' =>
             'Conecta un destino para elegir dónde se guarda.',
+          _ => null,
+        } ??
+        switch (path) {
           'canvas.inspector.relativeToFolder' => ({
             required String folder,
           }) => 'Relativa a la carpeta ${folder}. La extensión se agrega según el formato del dump y la compresión.',
@@ -3144,14 +3273,49 @@ extension on AppTextsEs {
           'canvas.inspector.missingBoth' =>
             'Nada: conecta un origen y un destino.',
           'canvas.inspector.noSource' => 'sin origen',
+          'canvas.inspector.advanced' => 'Avanzado',
+          'canvas.inspector.advancedHint' => 'Ajustes avanzados: los valores por defecto sirven para la mayoría de los backups. Cámbialos solo si sabes lo que hacen.',
+          'canvas.inspector.retention' => 'Retención',
+          'canvas.inspector.retentionOff' =>
+            'Desactivada: se conservan todos los backups',
+          'canvas.inspector.retentionOn' =>
+            'Elimina los backups viejos después de cada backup correcto',
+          'canvas.inspector.keepLast' => 'Conservar los últimos',
+          'canvas.inspector.keepLastUnit' => 'backups',
+          'canvas.inspector.keepDays' => 'Conservar durante',
+          'canvas.inspector.keepDaysUnit' => 'días',
+          'canvas.inspector.keepInvalid' => 'Un número entero, 1 o más',
+          'canvas.inspector.retentionRule' => 'Un backup se elimina solo cuando queda fuera de las dos reglas; una vacía no cuenta. El backup más reciente nunca se elimina.',
+          'canvas.inspector.retentionApplies' => 'Se aplica después del próximo backup correcto. Un backup eliminado no se puede recuperar.',
+          'canvas.inspector.retentionCount' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('es'))(
+                  n,
+                  one: 'El próximo backup eliminará ${n} backup.',
+                  other: 'El próximo backup eliminará ${n} backups.',
+                ),
+          'canvas.inspector.retentionDenied' => ({
+            required Object name,
+          }) => '${name} no puede eliminar objetos (su última prueba: s3:DeleteObject denegado). No se elimina nada hasta que pueda.',
+          'canvas.inspector.retentionUntested' => ({
+            required Object name,
+          }) => 'Todavía no se sabe si ${name} puede eliminar objetos: prueba el destino.',
+          'canvas.inspector.retentionNone' => 'Desactivada',
+          'canvas.inspector.retentionLast' => ({
+            required Object n,
+          }) => 'Últimos ${n} backups',
+          'canvas.inspector.retentionDays' => ({
+            required Object n,
+          }) => '${n} días',
+          'canvas.inspector.retentionTooltip' => ({
+            required Object summary,
+          }) => 'Retención: ${summary}',
           'canvas.inspector.noDestination' => 'sin destino',
           'canvas.columns.sources' => 'Orígenes',
           'canvas.columns.configs' => 'Config · una por conexión',
           'canvas.columns.destinations' => 'Destinos',
           'canvas.folder' => 'Carpeta',
-          _ => null,
-        } ??
-        switch (path) {
           'canvas.testRun.button' => 'Probar',
           'canvas.testRun.help' => 'Comprueba que cada flujo completo podría ejecutarse, sin hacer backups: cada origen conecta y pg_dump puede respaldarlo, cada destino acepta escrituras en sus carpetas.',
           'canvas.testRun.ok' => ({
@@ -3181,6 +3345,20 @@ extension on AppTextsEs {
           'canvas.guide.create' => 'Crear uno',
           'canvas.guide.place' => ({required String name}) => 'Colocar ${name}',
           'runs.title' => 'Registro de ejecuciones',
+          'runs.download' => 'Descargar',
+          'runs.deleted' => 'Eliminado',
+          'runs.deletedOn' => ({
+            required Object time,
+          }) => 'Eliminado por la retención el ${time}',
+          'runs.replaced' =>
+            'Reemplazado por un backup posterior con la misma clave del objeto',
+          'runs.oldBackup' =>
+            'Hecho antes de que los backups se pudieran descargar',
+          'runs.readDenied' => ({
+            required Object name,
+          }) => '${name} no puede leer objetos: s3:GetObject denegado',
+          'runs.destinationChanged' =>
+            'Su destino se eliminó o ahora apunta a otro bucket',
           'runs.description' => 'Cada ejecución de backup de este workspace: programada, manual o por la API. Horas en UTC, tu hora local debajo.',
           'runs.search' => 'Buscar por backup, origen o destino',
           'runs.columnStatus' => 'Estado',
@@ -3454,6 +3632,7 @@ extension on AppTextsEs {
           'apiKeys.action.test' => 'Probar',
           'apiKeys.action.run' => 'Ejecutar',
           'apiKeys.action.save' => 'Guardar',
+          'apiKeys.action.download' => 'Descargar',
           'apiKeys.perm.workspaceGet' => 'Ver el nombre, la descripción y los valores por defecto del workspace',
           'apiKeys.perm.workspaceUpdate' => 'Cambiar el nombre, la descripción, el color y los valores por defecto del workspace',
           'apiKeys.perm.sourceList' => 'Listar los orígenes y su estado',
@@ -3487,6 +3666,7 @@ extension on AppTextsEs {
           'apiKeys.perm.runList' => 'Listar las ejecuciones del registro',
           'apiKeys.perm.runGet' =>
             'Ver una ejecución, su log, y seguirla hasta que termine',
+          'apiKeys.perm.runDownload' => 'Descargar el archivo de un backup: contiene todos los datos de su base de datos',
           'apiKeys.perm.canvasGet' =>
             'Leer el lienzo completo: nodos, configs y dónde están',
           'apiKeys.perm.canvasSave' => 'Guardar el lienzo completo: puede agregar, cambiar y borrar orígenes, destinos y configs',

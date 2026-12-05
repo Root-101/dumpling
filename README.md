@@ -47,7 +47,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 > More robust, with more features, and a project people can trust: it backs up the databases of
 > its author's own projects, so it will keep being maintained, and it will stay open source
 > (Apache 2.0). Next: more sources and destinations behind the same contracts (MySQL,
-> MongoDB, Google Drive…), retention of old backups and downloading a backup from the
+> MongoDB, Google Drive…) and restoring a backup from the
 > console (see [`ROADMAP.md`](ROADMAP.md)). Always keeping its core: **easy to deploy and to use,
 > and very lightweight.**
 
@@ -59,6 +59,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 | **Destinations** | Storages for the dumps, at their root or in folders; today any S3-compatible one (AWS S3, MinIO, feather-io…)                       |
 | **Canvas**       | Sources, destinations and the backups between them, connected by hand and saved in one go; a test run checks every flow first       |
 | **Backups**      | Cron schedules in UTC and Run now; gzip or none; object keys with placeholders (`{db}/{yyyy}-{MM}-{dd}`); streamed in 16 MiB parts  |
+| **Retention**    | Per backup, off by default: keep the last N, the last N days, or both; and download a backup from the console, through the service |
 | **Monitoring**   | Health of every backup with its last and next run, and a run log with the log of each run, followed live as it runs                 |
 | **Workspaces**   | Separate canvases for environments, clients or projects                                                                             |
 | **API keys**     | Per workspace, for pipelines and scripts: back up before a deploy and follow the run until it ends, with only the permissions given |
@@ -73,7 +74,7 @@ Every screen, its URL and what it calls: [`docs/console.md`](docs/console.md). T
 a PDF and images: [`docs/design/`](docs/design/README.md).
 
 **What it doesn't do (yet):** restore from the console (it is plain `pg_restore`, see
-[`docs/restore.md`](docs/restore.md)), retention of old backups, the sources and
+[`docs/restore.md`](docs/restore.md)), the sources and
 destinations still planned (below; the console shows them as *Soon*), more than one user,
 checking the certificate of a database (`verify-full`). It serves HTTP: put a proxy in front for
 TLS, and publish the port only to it (`127.0.0.1:8080:8080`).
@@ -222,7 +223,7 @@ the credentials of that bucket outside Dumpling.
 - [`service/README.md`](service/README.md) and [`console/README.md`](console/README.md): running and
   testing each package, and the end-to-end test.
 - [`SECURITY.md`](SECURITY.md): the security model and how to deploy it safely (a read-only
-  database role, a write-only bucket key).
+  database role, a bucket key with only what you use).
 - [`DECISIONS.md`](DECISIONS.md): the non-obvious design decisions and why.
 - [`ROADMAP.md`](ROADMAP.md): where it stands and what comes next.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md).
