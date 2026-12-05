@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - **Alerts**, a new section of each workspace (the bell in the rail): who is told when a backup
   fails, by a webhook (Slack, Discord, ntfy or your own URL) or by email through your SMTP server.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - Alerts: `GET /api/alert-types`, and under `/api/workspaces/{slug}/alerts` list, create, get,
   edit, delete, `PUT …/order`, `PUT …/{id}/enabled`, `POST …/test` (the form, `?alert=` to reuse

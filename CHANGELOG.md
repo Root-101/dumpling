@@ -4,12 +4,13 @@ What changes in each version of Dumpling, from 0.1.0. The detail of each package
 changelogs of [`service/`](service/CHANGELOG.md) and [`console/`](console/CHANGELOG.md), which also
 have the release candidates before 0.1.0 one by one.
 
-## Unreleased
+## 0.3.0
 
 - **Alerts:** a workspace tells you when a backup fails, without anyone looking at the console.
   Each alert is a webhook (Slack, Discord, ntfy or your own) or an email through your SMTP server,
-  with its own message (`{config}`, `{error}`…), and can be tested before it is saved, disabled
-  and reordered. Every failed run of the workspace goes to every enabled alert. They are exported
+  with its own message (`{config}`, `{error}`…) and, for an email, the name of its sender, and can
+  be tested before it is saved, disabled and reordered. The form of an email lists the settings of
+  the mail services most used and fills them in. Every failed run of the workspace goes to every enabled alert. They are exported
   and imported with the workspace, their credentials encrypted. Only the admin manages them.
   **The database is migrated** when the service starts (schema 2): nothing is lost, and going back
   to 0.2.0 needs the database of before.
@@ -18,6 +19,8 @@ have the release candidates before 0.1.0 one by one.
   doesn't reach. A key stored with those permissions loses them when it is used; no schema change.
 - **Import:** a file with a run `queued` or `running` (edited by hand) is refused, instead of
   showing a run that never ends.
+- **Console:** the Run log is under the canvas in the rail; *Cancel* in the dialogs that import
+  workspaces, create one and add a folder closes the dialog instead of leaving the page empty.
 
 ## 0.2.0
 
