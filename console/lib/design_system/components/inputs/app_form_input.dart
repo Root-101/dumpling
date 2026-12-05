@@ -87,6 +87,24 @@ class AppFormInput extends StatefulWidget {
     super.key,
   });
 
+  /// How tall the box of a one-line field is, for what sits beside one: a
+  /// line of its text, its padding (tighter on a desktop, where the theme is
+  /// compact) and its border
+  static double boxHeight(BuildContext context) {
+    final line = TextPainter(
+      text: TextSpan(text: ' ', style: app.textTheme.bodyLarge),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final height =
+        line.height +
+        2 * app.dimensions.padding.m +
+        Theme.of(context).visualDensity.baseSizeAdjustment.dy +
+        2 * app.dimensions.border.width.s;
+    line.dispose();
+    return height;
+  }
+
   @override
   State<AppFormInput> createState() => _AppFormInputState();
 }

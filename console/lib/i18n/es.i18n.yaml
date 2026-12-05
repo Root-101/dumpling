@@ -892,7 +892,7 @@ alerts:
   savedKeep: 'Guardada. Déjala vacía para mantenerla.'
   emailTitle: '¿Qué servidor lo envía?'
   mailServices: 'Servicios de correo comunes'
-  mailServicesNote: 'Gmail, Yahoo e iCloud piden una contraseña de aplicación, no la de la cuenta.'
+  mailServicesNote: 'Elige uno para rellenarlo. Gmail, Yahoo e iCloud piden una contraseña de aplicación, no la de la cuenta.'
   credentialsTitle: 'Credenciales de la cuenta'
   senderTitle: '¿De quién y para quién?'
   host: 'Host SMTP'

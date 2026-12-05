@@ -2180,9 +2180,9 @@ class AppTexts$alerts$en {
   /// en: 'Common mail services'
   String get mailServices => 'Common mail services';
 
-  /// en: 'Gmail, Yahoo and iCloud ask for an app password, not the one of the account.'
+  /// en: 'Pick one to fill it in. Gmail, Yahoo and iCloud ask for an app password, not the one of the account.'
   String get mailServicesNote =>
-      'Gmail, Yahoo and iCloud ask for an app password, not the one of the account.';
+      'Pick one to fill it in. Gmail, Yahoo and iCloud ask for an app password, not the one of the account.';
 
   /// en: 'Account credentials'
   String get credentialsTitle => 'Account credentials';
@@ -4332,7 +4332,7 @@ extension on AppTexts {
           'alerts.savedKeep' => 'Saved. Leave it empty to keep it.',
           'alerts.emailTitle' => 'Which server sends it?',
           'alerts.mailServices' => 'Common mail services',
-          'alerts.mailServicesNote' => 'Gmail, Yahoo and iCloud ask for an app password, not the one of the account.',
+          'alerts.mailServicesNote' => 'Pick one to fill it in. Gmail, Yahoo and iCloud ask for an app password, not the one of the account.',
           'alerts.credentialsTitle' => 'Account credentials',
           'alerts.senderTitle' => 'From whom, to whom?',
           'alerts.host' => 'SMTP host',

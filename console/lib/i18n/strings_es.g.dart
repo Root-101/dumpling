@@ -1630,7 +1630,7 @@ class AppTexts$alerts$es implements AppTexts$alerts$en {
   String get mailServices => 'Servicios de correo comunes';
   @override
   String get mailServicesNote =>
-      'Gmail, Yahoo e iCloud piden una contraseña de aplicación, no la de la cuenta.';
+      'Elige uno para rellenarlo. Gmail, Yahoo e iCloud piden una contraseña de aplicación, no la de la cuenta.';
   @override
   String get credentialsTitle => 'Credenciales de la cuenta';
   @override
@@ -3577,7 +3577,7 @@ extension on AppTextsEs {
           'alerts.savedKeep' => 'Guardada. Déjala vacía para mantenerla.',
           'alerts.emailTitle' => '¿Qué servidor lo envía?',
           'alerts.mailServices' => 'Servicios de correo comunes',
-          'alerts.mailServicesNote' => 'Gmail, Yahoo e iCloud piden una contraseña de aplicación, no la de la cuenta.',
+          'alerts.mailServicesNote' => 'Elige uno para rellenarlo. Gmail, Yahoo e iCloud piden una contraseña de aplicación, no la de la cuenta.',
           'alerts.credentialsTitle' => 'Credenciales de la cuenta',
           'alerts.senderTitle' => '¿De quién y para quién?',
           'alerts.host' => 'Host SMTP',

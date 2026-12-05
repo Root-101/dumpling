@@ -375,7 +375,7 @@ class _AlertFormState extends State<AlertForm> {
                       children: [
                         Flexible(child: StepTitle(t.emailTitle)),
                         const SizedBox(width: 4),
-                        AppInfoIcon.content(_buildMailServices()),
+                        _buildMailServices(),
                       ],
                     )
                   else
@@ -526,57 +526,76 @@ class _AlertFormState extends State<AlertForm> {
     ('Zoho Mail', 'smtp.zoho.com', 465, EmailSecurity.tls),
   ];
 
-  /// The popup of the title: [mailServices], to copy from
+  /// The menu of the title: picking one of [mailServices] fills in its host,
+  /// port and security
   Widget _buildMailServices() {
     final t = app.intl.alerts;
     final text = app.styles.s.copyWith(color: app.colors.neutral.grey2);
-    final mono = text.copyWith(fontFamily: AppText.monoFamily);
-    Widget cell(String value, TextStyle style) => Padding(
-      padding: const EdgeInsets.only(right: 12, bottom: 6),
-      child: Text(value, style: style),
-    );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            t.mailServices,
-            style: app.styles.m.copyWith(fontWeight: FontWeight.w600),
+    // no square of ink under the pointer: the icon alone, as the other infos
+    return Theme(
+      data: Theme.of(context).copyWith(
+        hoverColor: app.colors.neutral.transparent,
+        highlightColor: app.colors.neutral.transparent,
+        splashColor: app.colors.neutral.transparent,
+      ),
+      child: PopupMenuButton<(String, String, int, String)>(
+        tooltip: t.mailServices,
+        borderRadius: BorderRadius.circular(6),
+        color: app.colors.primary.backgroundForm,
+        elevation: 8,
+        constraints: const BoxConstraints(minWidth: 440, maxWidth: 440),
+        position: PopupMenuPosition.under,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: app.colors.neutral.grey5),
+        ),
+        onSelected: (service) {
+          final (_, host, port, security) = service;
+          _hostController.text = host;
+          _portController.text = '$port';
+          _security = security;
+          for (final field in [
+            AlertFormField.host,
+            AlertFormField.port,
+            AlertFormField.security,
+          ]) {
+            _changed(field);
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            enabled: false,
+            height: 36,
+            child: Text(
+              t.mailServices,
+              style: app.styles.m.copyWith(
+                color: app.colors.neutral.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
-          const SizedBox(height: 10),
-          Table(
-            defaultColumnWidth: const IntrinsicColumnWidth(),
-            children: [
-              for (final (name, host, port, security) in mailServices)
-                TableRow(
-                  children: [
-                    cell(
-                      name,
-                      text.copyWith(
-                        color: app.colors.neutral.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    cell(host, mono),
-                    cell('$port', mono),
-                    cell(
-                      security == EmailSecurity.tls
-                          ? t.securityTls
-                          : t.securityStarttls,
-                      text,
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            t.mailServicesNote,
-            style: text.copyWith(color: app.colors.neutral.grey4),
+          for (final service in mailServices)
+            PopupMenuItem(
+              value: service,
+              height: 34,
+              child: _MailServiceRow(service),
+            ),
+          PopupMenuItem(
+            enabled: false,
+            height: 40,
+            child: Text(
+              t.mailServicesNote,
+              style: text.copyWith(color: app.colors.neutral.grey4),
+            ),
           ),
         ],
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: app.assets.icons.actions.info.build(
+            size: 15,
+            color: app.colors.neutral.grey4,
+          ),
+        ),
       ),
     );
   }
@@ -642,7 +661,7 @@ class _AlertFormState extends State<AlertForm> {
                   },
                   value: _security,
                   // as tall as the fields beside it
-                  height: 50,
+                  height: AppFormInput.boxHeight(context),
                   onChanged: (security) {
                     setState(() => _security = security);
                     _changed(AlertFormField.security);
@@ -951,5 +970,59 @@ class _AlertFormState extends State<AlertForm> {
         ),
       ),
     ];
+  }
+}
+
+/// A mail service in the menu of the title: bold under the pointer
+class _MailServiceRow extends StatefulWidget {
+  final (String, String, int, String) service;
+
+  const _MailServiceRow(this.service);
+
+  @override
+  State<_MailServiceRow> createState() => _MailServiceRowState();
+}
+
+class _MailServiceRowState extends State<_MailServiceRow> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = app.intl.alerts;
+    final (name, host, port, security) = widget.service;
+    final text = app.styles.s.copyWith(
+      color: app.colors.neutral.grey2,
+      fontWeight: _hovered ? FontWeight.w700 : null,
+    );
+    final mono = text.copyWith(fontFamily: AppText.monoFamily);
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 112,
+            child: Text(
+              name,
+              style: text.copyWith(
+                color: app.colors.neutral.white,
+                fontWeight: _hovered ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ),
+          Expanded(child: Text(host, style: mono)),
+          SizedBox(width: 40, child: Text('$port', style: mono)),
+          SizedBox(
+            width: 72,
+            child: Text(
+              security == EmailSecurity.tls
+                  ? t.securityTls
+                  : t.securityStarttls,
+              style: text,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
