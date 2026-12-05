@@ -1178,7 +1178,7 @@ GET /api/workspaces/e2e/alerts
   },
   {
     "id": "alr_w7d3p9nb2k5vxe6r", "workspace": "e2e", "name": "dba-mail", "type": "email",
-    "settings": {"host": "smtp.example.com", "port": 587, "security": "starttls", "username": "dumpling", "from": "dumpling@example.com", "to": ["dba@example.com"], "subject": null, "message": null},
+    "settings": {"host": "smtp.example.com", "port": 587, "security": "starttls", "username": "dumpling", "from": "dumpling@example.com", "from_name": null, "to": ["dba@example.com"], "subject": null, "message": null},
     "enabled": false, "last_send": null, …
   }
 ]
@@ -1204,7 +1204,7 @@ Content-Type: application/json
 | Type      | `settings`                                                                                                                                         |
 |-----------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `webhook` | `url` (`http://` or `https://`, write-only), `message`                                                                                               |
-| `email`   | `host`, `port` (by default the one of `security`), `security` (`starttls` 587, the default; `tls` 465; `none` 25), `username` and `password` (write-only; both or none), `from`, `to` (1 to 20 addresses), `subject`, `message` |
+| `email`   | `host`, `port` (by default the one of `security`), `security` (`starttls` 587, the default; `tls` 465; `none` 25), `username` and `password` (write-only; both or none), `from`, `from_name` (the name beside it; `Dumpling` without one), `to` (1 to 20 addresses), `subject`, `message` |
 
 `message` and `subject` are optional templates. Without them: `Backup failed: {config} ({source} →
 {destination}) · {error}` and `Backup failed: {config}`. They take `{workspace}`, `{config}`,

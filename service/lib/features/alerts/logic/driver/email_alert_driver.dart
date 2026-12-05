@@ -28,7 +28,10 @@ class EmailAlertDriver implements AlertDriver {
       password: secrets[EmailSettings.passwordKey],
     );
     final message = mailer.Message()
-      ..from = mailer.Address(settings.from!.trim(), 'Dumpling')
+      ..from = mailer.Address(
+        settings.from!.trim(),
+        settings.senderName ?? EmailSettings.defaultFromName,
+      )
       ..recipients.addAll(settings.recipients)
       ..subject = content.subject
       ..text = content.message;

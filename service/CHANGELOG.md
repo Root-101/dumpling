@@ -6,7 +6,8 @@
   edit, delete, `PUT …/order`, `PUT …/{id}/enabled`, `POST …/test` (the form, `?alert=` to reuse
   the stored secrets) and `POST …/{id}/test`. Types `webhook` and `email` (SMTP, new dependency
   `mailer`). Permissions `alert.*`, only for the admin. Every run that ends `failed` is sent to
-  the enabled alerts of its workspace. The export has `alerts` (optional on import).
+  the enabled alerts of its workspace. An email takes `from_name`, the name beside `from` (`Dumpling`
+  without one). The export has `alerts` (optional on import).
   **Schema 2:** the table `alert`, migrated when the service starts.
 - A key limited to some configs can't have `source.create`, `source.update`, `source.delete`,
   `source.test` nor those of destinations (a `422` when it is saved, dropped when it is used if

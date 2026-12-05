@@ -17,6 +17,7 @@ enum EmailSecurity {
 class EmailSettings implements AlertSettings {
   static const String passwordKey = 'password';
   static const int maxRecipients = 20;
+  static const String defaultFromName = 'Dumpling';
 
   final String? host;
   final int? port;
@@ -26,6 +27,9 @@ class EmailSettings implements AlertSettings {
   final String? username;
   final String? password;
   final String? from;
+
+  /// The name beside [from]; [defaultFromName] without one.
+  final String? fromName;
 
   /// Null where the list had something that is not a text.
   final List<String?>? to;
@@ -43,6 +47,7 @@ class EmailSettings implements AlertSettings {
     this.username,
     this.password,
     this.from,
+    this.fromName,
     this.to,
     this.subject,
     this.message,
@@ -55,6 +60,7 @@ class EmailSettings implements AlertSettings {
     username: json.field<String?>('username'),
     password: json.field<String?>(passwordKey),
     from: json.field<String?>('from'),
+    fromName: json.field<String?>('from_name'),
     to: json
         .field<List<Object?>?>('to')
         ?.map((value) => value is String ? value.trim() : null)
@@ -72,6 +78,7 @@ class EmailSettings implements AlertSettings {
       ..field('username', username?.trim()).size(min: 1, max: 255)
       ..field(passwordKey, password, sensitive: true).size(min: 1, max: 1024)
       ..field('from', from?.trim()).notNull().email()
+      ..field('from_name', senderName).size(min: 1, max: 100)
       ..field('to', to).notNull().size(min: 1, max: maxRecipients)
       ..field('subject', subject).alertSubject()
       ..field('message', message).alertMessage();
@@ -89,12 +96,16 @@ class EmailSettings implements AlertSettings {
 
   String? get user => username?.trim();
 
+  /// On one line: it goes in a header of the mail.
+  String? get senderName => fromName?.replaceAll(RegExp(r'\s+'), ' ').trim();
+
   List<String> get recipients => [...?to?.nonNulls];
 
   @override
   Map<String, Object?> stored(Map<String, String> secrets) => {
     ...target,
     'from': from!.trim(),
+    'from_name': senderName,
     'to': recipients,
     'subject': subject,
     'message': message,

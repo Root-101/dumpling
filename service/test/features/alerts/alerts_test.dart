@@ -500,6 +500,7 @@ void main() {
         'security': 'none',
         'username': 'dumpling',
         'from': 'dumpling@example.com',
+        'from_name': null,
         'to': ['ops@example.com', 'dba@example.com'],
         'subject': 'Down: {config}',
         'message': null,
@@ -549,6 +550,28 @@ void main() {
       expect(mail['data'], contains('dumpling@example.com'));
       expect(mail['data'], contains('Dumpling'));
     });
+
+    test(
+      'Should send with the name given for the sender, on one line',
+      () async {
+        final body = email();
+        (body['settings']! as Map)['from_name'] =
+            ' My  Money\nBcc: x@example.com ';
+        final alert = await created(body);
+        expect(alert['settings']['from_name'], 'My Money Bcc: x@example.com');
+
+        final response = await server.post(
+          path('production', '/${alert['id']}/test'),
+          headers: jsonHeaders(),
+        );
+        expect(response.json['status'], 'sent', reason: response.body);
+        final from = (mails.single['data']! as String)
+            .split('\n')
+            .firstWhere((line) => line.toLowerCase().startsWith('from:'));
+        expect(from, contains('My Money Bcc: x@example.com'));
+        expect(from, contains('dumpling@example.com'));
+      },
+    );
 
     test('Should say why the server refused, without the password', () async {
       accept = false;
