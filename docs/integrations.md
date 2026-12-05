@@ -14,7 +14,7 @@ In the console, **API keys** in the rail of the workspace, then **New API key**:
   The permissions can also be marked one by one; each one says what it allows. The least this
   guide needs is `config.run` (start the backup) and `run.get` (follow it).
 - **Only some configs:** limit it to the backup of the database the pipeline deploys. It runs only
-  those configs and sees only their runs, and can't create configs nor use the canvas. The switch
+  those configs and sees only their runs, and can't create configs, use the canvas nor change sources and destinations. The switch
   is off while the key has no permission on configs or runs: there is nothing for it to limit.
 
 The key (`dmp_…`) is shown once: copy it into a secret of your pipeline (`DUMPLING_KEY`). Keys
@@ -173,6 +173,6 @@ curl -u "key_7h2k9q4mxcd5fe3a:4fKq9ZtR2wLx8NvB1cHs6YpJ0eMa3UdG" \
 ## What a key can't do
 
 A key reaches only its workspace and the permissions it was given; never the admin's session, other
-workspaces, export, import or the keys themselves. A wrong key is a `401` and counts as a failed
+workspaces, export, import, the alerts or the keys themselves. A wrong key is a `401` and counts as a failed
 login of its IP. Deleting a key cuts it at its next request; the runs it started stay in the run
 log. More in [`SECURITY.md`](../SECURITY.md).

@@ -17,7 +17,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
   schedules and the backups, keeps its data in SQLite and serves the API and the console.
 - **`console/`**: the web console, in Flutter Web. The service serves it: one image, one port.
 
-> **Status: `0.2.0`.** It backs up and is tested end to end (a real backup
+> **Status: `0.3.0`.** It backs up and is tested end to end (a real backup
 > restored and compared), but it hasn't had long-running production use yet.
 
 ![The pipeline editor of the console](docs/design/screens/09-canvas.png)
@@ -47,7 +47,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
 > More robust, with more features, and a project people can trust: it backs up the databases of
 > its author's own projects, so it will keep being maintained, and it will stay open source
 > (Apache 2.0). Next: more sources and destinations behind the same contracts (MySQL,
-> MongoDB, Google Drive…), retention of old backups, alerts and downloading a backup from the
+> MongoDB, Google Drive…), retention of old backups and downloading a backup from the
 > console (see [`ROADMAP.md`](ROADMAP.md)). Always keeping its core: **easy to deploy and to use,
 > and very lightweight.**
 
@@ -73,7 +73,7 @@ Every screen, its URL and what it calls: [`docs/console.md`](docs/console.md). T
 a PDF and images: [`docs/design/`](docs/design/README.md).
 
 **What it doesn't do (yet):** restore from the console (it is plain `pg_restore`, see
-[`docs/restore.md`](docs/restore.md)), retention of old backups, alerts, the sources and
+[`docs/restore.md`](docs/restore.md)), retention of old backups, the sources and
 destinations still planned (below; the console shows them as *Soon*), more than one user,
 checking the certificate of a database (`verify-full`). It serves HTTP: put a proxy in front for
 TLS, and publish the port only to it (`127.0.0.1:8080:8080`).
@@ -141,7 +141,7 @@ PostgreSQL without TLS, like the one of a plain `postgres` container, needs it o
 ```bash
 docker run -p 8080:8080 -v dumpling-data:/data \
   -e DUMPLING_ADMIN_USER=… -e DUMPLING_ADMIN_PASSWORD=… \
-  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.2.0
+  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.3.0
 ```
 
 ### Building the image
@@ -150,7 +150,7 @@ From the root of the repo. `PG_VERSION` chooses another `pg_dump`; tagged with t
 compose, `docker compose up -d` runs this one:
 
 ```bash
-docker build -t ghcr.io/root-101/dumpling:0.2.0 --build-arg PG_VERSION=18 .
+docker build -t ghcr.io/root-101/dumpling:0.3.0 --build-arg PG_VERSION=18 .
 ```
 
 ### Locally

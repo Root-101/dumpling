@@ -10,11 +10,15 @@ class ImportedWorkspace {
   final Map<String, String> secrets;
   final List<ImportedRun> runs;
 
+  /// As exported; none in a file of before they existed.
+  final List<Map<String, dynamic>> alerts;
+
   ImportedWorkspace({
     required this.workspace,
     required this.canvas,
     required this.secrets,
     required this.runs,
+    this.alerts = const [],
   });
 
   factory ImportedWorkspace.fromJson(
@@ -44,6 +48,17 @@ class ImportedWorkspace {
             path: '$path.runs[$i]',
           ),
     ],
+    alerts: [
+      for (final (i, alert)
+          in (json.field<List<Object?>?>('alerts') ?? const []).indexed)
+        if (alert is Map<String, dynamic>)
+          alert
+        else
+          throw DeserializationException(
+            'expected an object',
+            path: '$path.alerts[$i]',
+          ),
+    ],
   );
 
   /// A finished run of the file; its id and config are set on import.
@@ -62,7 +77,9 @@ class ImportedWorkspace {
       destinationName: json.field<String>('destination_name'),
       destinationType: byName(DestinationType.values, 'destination_type'),
       trigger: byName(RunTrigger.values, 'trigger'),
-      status: byName(RunStatus.values, 'status'),
+      // Only finished ones: a queued or running run nothing runs would show
+      // as live until a restart
+      status: byName(const [RunStatus.success, RunStatus.failed], 'status'),
       label: json.field<String?>('label'),
       // The keys are not exported: the name stays, the id would point nowhere
       keyName: json.field<String?>('key_name'),

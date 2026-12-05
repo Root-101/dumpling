@@ -9,6 +9,8 @@ class TransferService {
   final SourceTableRepo sources;
   final DestinationTableRepo destinations;
   final RunTableRepo runs;
+  final AlertTableRepo alertRepo;
+  final AlertService alerts;
   final Secrets secrets;
 
   TransferService()
@@ -18,6 +20,8 @@ class TransferService {
       sources = di.find(),
       destinations = di.find(),
       runs = di.find(),
+      alertRepo = di.find(),
+      alerts = di.find(),
       secrets = Secrets();
 
   /// [slug], or every workspace when null.
@@ -26,6 +30,9 @@ class TransferService {
     final list = slug == null
         ? await workspaces.list()
         : [await workspaces.get(slug)];
+    final alertRows = {
+      for (final w in list) w.slug: await alertRepo.getAll(w.slug),
+    };
     return TransferFile.toJson(exportedAt: now, [
       for (final w in list)
         TransferWorkspace(
@@ -36,7 +43,9 @@ class TransferService {
               s.id: s.secretsEncrypted,
             for (final d in await destinations.getAll(w.slug))
               d.destination.id: d.destination.secretsEncrypted,
+            for (final a in alertRows[w.slug]!) a.id: a.secretsEncrypted,
           },
+          alerts: alertRows[w.slug]!,
           runs: await runs.finishedSince(
             w.slug,
             now.subtract(TransferFile.runsSince),
@@ -57,7 +66,7 @@ class TransferService {
     final taken = {for (final w in await workspaceRepo.getAll()) w.name};
     final created = <String>[];
     try {
-      for (final (w, canvasRequest) in prepared) {
+      for (final (w, canvasRequest, alertRequests) in prepared) {
         final name = _freeName(w.workspace.trimmedName, taken);
         taken.add(name);
         final workspace = await workspaces.create(
@@ -95,6 +104,9 @@ class TransferService {
             durationMs: run.durationMs,
           );
         }
+        for (final (alert, enabled) in alertRequests) {
+          await alerts.create(workspace.slug, alert, enabled: enabled);
+        }
       }
     } catch (_) {
       for (final slug in created) {
@@ -106,10 +118,13 @@ class TransferService {
     return [for (final slug in created) await workspaces.get(slug)];
   }
 
-  /// The canvas of [w] as a save of new nodes (`new_` and the id in the file),
+  /// The alerts of [w] as requests, and the canvas of [w] as a save of new nodes (`new_` and the id in the file),
   /// its secrets decrypted into the settings; a 422 if it isn't valid or the
   /// secrets don't decrypt with this `SECRETS_ENCRYPTION_KEY`.
-  (ImportedWorkspace, CanvasRequest) _prepare(int i, ImportedWorkspace w) {
+  (ImportedWorkspace, CanvasRequest, List<(AlertRequest, bool)>) _prepare(
+    int i,
+    ImportedWorkspace w,
+  ) {
     final prefix = 'workspaces[$i]';
     final context = ConstraintValidatorContext();
 
@@ -160,10 +175,17 @@ class TransferService {
           },
       ],
     });
-    context
-      ..merge(request.validate(), prefix: '$prefix.canvas')
-      ..throwOnFailure();
-    return (w, request);
+    context.merge(request.validate(), prefix: '$prefix.canvas');
+    final alertRequests = [
+      for (final (n, alert) in w.alerts.indexed)
+        () {
+          final request = AlertRequest.fromJson(withSecrets('alerts', alert));
+          context.merge(request.validate(), prefix: '$prefix.alerts[$n]');
+          return (request, alert['enabled'] != false);
+        }(),
+    ];
+    context.throwOnFailure();
+    return (w, request, alertRequests);
   }
 
   /// The id a node of the file has in the save that imports it.

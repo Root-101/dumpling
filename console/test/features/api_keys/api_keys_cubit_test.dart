@@ -59,12 +59,15 @@ void main() {
         apiKey('provisioning', permissions: ['source.list', 'source.create']),
       ],
     );
-    when(() => configs.list(workspace: 'production', token: 'jwt'))
-        .thenAnswer((_) async => [config('orders', 'bucket')]);
-    when(() => sources.list(workspace: 'production', token: 'jwt'))
-        .thenAnswer((_) async => [source('orders')]);
-    when(() => destinations.list(workspace: 'production', token: 'jwt'))
-        .thenAnswer((_) async => [destination('bucket')]);
+    when(
+      () => configs.list(workspace: 'production', token: 'jwt'),
+    ).thenAnswer((_) async => [config('orders', 'bucket')]);
+    when(
+      () => sources.list(workspace: 'production', token: 'jwt'),
+    ).thenAnswer((_) async => [source('orders')]);
+    when(
+      () => destinations.list(workspace: 'production', token: 'jwt'),
+    ).thenAnswer((_) async => [destination('bucket')]);
   });
 
   Future<ApiKeysCubit> loaded() async {
@@ -100,6 +103,8 @@ void main() {
     final full = ApiKeyPermissions.of(ApiKeyAccess.full, limited: true);
     expect(full, isNot(contains('canvas.get')));
     expect(full, isNot(contains('config.create')));
+    expect(full, isNot(contains('source.update')));
+    expect(full, isNot(contains('destination.test')));
     expect(ApiKeyAccess.of(full, limited: true), ApiKeyAccess.full);
     expect(ApiKeyAccess.of(full), ApiKeyAccess.custom);
     expect(
@@ -185,7 +190,11 @@ void main() {
     );
     final create = form();
     await create.save(
-      const ApiKeyFormModel(name: 'new', permissions: ['run.list'], configIds: []),
+      const ApiKeyFormModel(
+        name: 'new',
+        permissions: ['run.list'],
+        configIds: [],
+      ),
     );
     await Future<void>.delayed(Duration.zero);
     expect(

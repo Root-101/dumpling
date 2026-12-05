@@ -1,0 +1,86 @@
+// The schema checks come from `fvm dart run drift_dev make-migrations`; each
+// step gets its own test with data below.
+@TestOn('vm')
+library;
+
+import 'package:drift/drift.dart';
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:service/db/database.dart';
+import 'package:test/test.dart';
+
+import 'generated/schema.dart';
+
+import 'generated/schema_v1.dart' as v1;
+import 'generated/schema_v2.dart' as v2;
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late SchemaVerifier verifier;
+
+  setUpAll(() {
+    verifier = SchemaVerifier(GeneratedHelper());
+  });
+
+  // Every older version migrated to every newer one ends with the same schema
+  // as a new database of that version
+  group('Schema of every migration', () {
+    const versions = GeneratedHelper.versions;
+    for (final (i, fromVersion) in versions.indexed) {
+      group('from $fromVersion', () {
+        for (final toVersion in versions.skip(i + 1)) {
+          test('to $toVersion', () async {
+            final schema = await verifier.schemaAt(fromVersion);
+            final db = AppDatabase(schema.newConnection());
+            await verifier.migrateAndValidate(db, toVersion);
+            await db.close();
+          });
+        }
+      });
+    }
+  });
+
+  test(
+    'v1 → v2: the workspaces keep their data, and alerts can be saved',
+    () async {
+      const created = 1764000000;
+      const workspace = v1.WorkspaceData(
+        slug: 'production',
+        name: 'Production',
+        description: 'The live databases',
+        defaultSchedule: '0 3 * * *',
+        defaultCompression: 'gzip',
+        defaultObjectKey: '{db}/{yyyy}-{MM}-{dd}',
+        createdAt: created,
+        updatedAt: created,
+      );
+      await verifier.testWithDataIntegrity(
+        oldVersion: 1,
+        newVersion: 2,
+        createOld: v1.DatabaseAtV1.new,
+        createNew: v2.DatabaseAtV2.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) => batch.insert(oldDb.workspace, workspace),
+        validateItems: (newDb) async {
+          final rows = await newDb.select(newDb.workspace).get();
+          expect(rows.single.toJson(), workspace.toJson());
+          expect(await newDb.select(newDb.alert).get(), isEmpty);
+          await newDb
+              .into(newDb.alert)
+              .insert(
+                v2.AlertCompanion.insert(
+                  id: 'alr_1',
+                  workspaceSlug: 'production',
+                  name: 'ops',
+                  type: 'webhook',
+                  settings: '{}',
+                  secretsEncrypted: 'x',
+                ),
+              );
+          final alert = await newDb.select(newDb.alert).getSingle();
+          expect(alert.enabled, 1);
+          expect(alert.position, 0);
+        },
+      );
+    },
+  );
+}
