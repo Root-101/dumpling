@@ -67,8 +67,8 @@ both (see [Sources and destinations](#sources-and-destinations)).
 
 |                                                                   |                                                                      |
 |-------------------------------------------------------------------|----------------------------------------------------------------------|
-| ![Backups and their health](docs/design/screens/13-backups.png)   | ![A source, created in steps](docs/design/screens/19-new-source.png) |
-| ![A config and its object key](docs/design/screens/10-config.png) | ![A run and its log](docs/design/screens/32-run-failed.png)          |
+| ![Backups and their health](docs/design/screens/14-backups.png)   | ![A source, created in steps](docs/design/screens/20-new-source.png) |
+| ![A config and its object key](docs/design/screens/11-config-output.png) | ![A run and its log](docs/design/screens/33-run-failed.png)          |
 
 Every screen, its URL and what it calls: [`docs/console.md`](docs/console.md). The whole design, as
 a PDF and images: [`docs/design/`](docs/design/README.md).

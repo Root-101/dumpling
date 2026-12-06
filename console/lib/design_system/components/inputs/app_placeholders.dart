@@ -89,7 +89,7 @@ class AppPlaceholderChips extends StatelessWidget {
                 child: Text(
                   key,
                   style: AppText.mono.copyWith(
-                    fontSize: 12,
+                    fontSize: 11,
                     color: colors.neutral.grey3,
                   ),
                 ),
