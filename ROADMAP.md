@@ -12,7 +12,7 @@ Nothing defined yet: the next one comes from *Later*.
 
 By priority, highest first. 🔴 changes the database schema: it comes with its migration.
 
-1. [x] 🔴 **Events feed** (changes, connection checks): *Activity*, not in the rail yet.
+1. [x] 🔴 **Events feed** (changes, connection checks): *Activity*.
 2. [ ] 🔴 **Restore a backup** into a database, losing nothing: back up the target database first,
    rename it, create a new database and restore into that one.
 3. [ ] **More sources** (MySQL, MariaDB, MongoDB) **and destinations** (Google Drive, SFTP, local

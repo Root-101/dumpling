@@ -8,9 +8,8 @@ have the release candidates before 0.1.0 one by one.
 
 - **Activity:** what happened in a workspace and who did it, live: sources, destinations, configs,
   alerts and API keys created, changed (before and after; a secret only as *changed*) and
-  deleted, every connection check, the alerts sent and the backups a retention deleted. Its
-  screen is reached by URL for now (`/#/workspaces/{slug}/activity`); the detail of a source or
-  destination lists its last checks. Events and the run log are kept 90 days (a run whose backup
+  deleted, every connection check, the alerts sent and the backups a retention deleted. In the
+  rail after the Run log; the detail of a source or destination lists its last checks. Events and the run log are kept 90 days (a run whose backup
   is still in the bucket stays). An API key can read it (`event.list`), without the alerts and
   keys. **The database is migrated** when the service starts (schema 5).
 

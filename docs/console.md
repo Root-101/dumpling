@@ -46,8 +46,8 @@ answers the token every other call sends as `Authorization: Bearer …`. Signing
 ![The rail, expanded](design/screens/52-rail-expanded.png)
 
 The rail on the left: at the top the **current workspace**, which opens the list of workspaces;
-then **Backups**, the **Pipeline editor** and the **Run log**, with the number of failing backups,
-**Sources** and **Destinations**, the **API keys** and the **Alerts**. At its foot the **language** and **Sign out**. The notch in the
+then **Backups**, the **Pipeline editor**, the **Run log**, with the number of failing backups, and
+the **Activity**, **Sources** and **Destinations**, the **API keys** and the **Alerts**. At its foot the **language** and **Sign out**. The notch in the
 middle of its edge expands it to show the names, and folds it again.
 
 A list longer than the screen (Backups, Sources, Destinations, the Run log, the API keys, the Alerts) scrolls
@@ -539,8 +539,8 @@ one of the menu, `PUT …/alerts/{id}/enabled`, `PUT …/alerts/order` when a ro
 
 ![Activity](design/screens/45-activity.png)
 
-**URL:** `/#/workspaces/{slug}/activity`. Not in the rail yet: reached by its URL and by *All in
-Activity* in the detail of a source or destination.
+**URL:** `/#/workspaces/{slug}/activity`. In the rail after the Run log, and *All in Activity* in
+the detail of a source or destination.
 
 What happened in the workspace, newest first and grouped by day (with its changes and failures):
 sources, destinations, configs, alerts and API keys created, changed and deleted, the workspace
