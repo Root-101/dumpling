@@ -879,7 +879,10 @@ void main() {
     final activity = ActivityCubit(auth: auth, repo: repo);
     addTearDown(activity.close);
     await pumpApp(tester, activity: activity);
-    RouteConfig.router.go('/workspaces/production/activity');
+    RouteConfig.router.go('/workspaces/production/backups');
+    await settle(tester);
+    // from the rail, after the run log
+    await tester.tap(find.byTooltip('Activity'));
     await settle(tester);
 
     expect(find.text('Source updated'), findsOneWidget);

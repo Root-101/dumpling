@@ -171,6 +171,11 @@ class _RailState extends State<_Rail> {
                   badge: failing > 0 ? RailBadge(count: failing) : null,
                   label: app.intl.nav.runs,
                 ),
+                item(
+                  ActivityScreen.navigator,
+                  app.intl.nav.activity,
+                  icons.navigation.activity,
+                ),
                 divider,
                 item(
                   SourcesScreen.navigator,

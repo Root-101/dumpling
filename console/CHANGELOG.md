@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Activity** (`/#/workspaces/{slug}/activity`, not in the rail yet): the events of the workspace
+- **Activity** (`/#/workspaces/{slug}/activity`, in the rail after the Run log): the events of the workspace
   by day, live, with a search and filters by kind, who and object; each opens with what changed
   (before and after, secrets as *Changed*), the result of a check or an alert, the previous check,
   and links to what it is about and its run.
