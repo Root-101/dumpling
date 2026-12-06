@@ -3237,6 +3237,17 @@ class $RunTableTable extends RunTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _missingAtMeta = const VerificationMeta(
+    'missingAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> missingAt = GeneratedColumn<DateTime>(
+    'missing_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
     'sizeBytes',
   );
@@ -3331,6 +3342,7 @@ class $RunTableTable extends RunTable
     destinationId,
     objectKey,
     deletedAt,
+    missingAt,
     sizeBytes,
     error,
     pendingUpload,
@@ -3443,6 +3455,12 @@ class $RunTableTable extends RunTable
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('missing_at')) {
+      context.handle(
+        _missingAtMeta,
+        missingAt.isAcceptableOrUnknown(data['missing_at']!, _missingAtMeta),
       );
     }
     if (data.containsKey('size_bytes')) {
@@ -3577,6 +3595,10 @@ class $RunTableTable extends RunTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      missingAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}missing_at'],
+      ),
       sizeBytes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}size_bytes'],
@@ -3662,6 +3684,10 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
   /// When the retention deleted its file.
   final DateTime? deletedAt;
 
+  /// When a download found its file gone from the destination: deleted or
+  /// moved outside Dumpling.
+  final DateTime? missingAt;
+
   /// Bytes uploaded so far, and in the end the size of the backup.
   final int sizeBytes;
 
@@ -3698,6 +3724,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     this.destinationId,
     this.objectKey,
     this.deletedAt,
+    this.missingAt,
     required this.sizeBytes,
     this.error,
     this.pendingUpload,
@@ -3758,6 +3785,9 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    if (!nullToAbsent || missingAt != null) {
+      map['missing_at'] = Variable<DateTime>(missingAt);
+    }
     map['size_bytes'] = Variable<int>(sizeBytes);
     if (!nullToAbsent || error != null) {
       map['error'] = Variable<String>(error);
@@ -3811,6 +3841,9 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      missingAt: missingAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missingAt),
       sizeBytes: Value(sizeBytes),
       error: error == null && nullToAbsent
           ? const Value.absent()
@@ -3860,6 +3893,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
       destinationId: serializer.fromJson<String?>(json['destinationId']),
       objectKey: serializer.fromJson<String?>(json['objectKey']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      missingAt: serializer.fromJson<DateTime?>(json['missingAt']),
       sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
       error: serializer.fromJson<String?>(json['error']),
       pendingUpload: serializer.fromJson<String?>(json['pendingUpload']),
@@ -3898,6 +3932,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
       'destinationId': serializer.toJson<String?>(destinationId),
       'objectKey': serializer.toJson<String?>(objectKey),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'missingAt': serializer.toJson<DateTime?>(missingAt),
       'sizeBytes': serializer.toJson<int>(sizeBytes),
       'error': serializer.toJson<String?>(error),
       'pendingUpload': serializer.toJson<String?>(pendingUpload),
@@ -3926,6 +3961,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     Value<String?> destinationId = const Value.absent(),
     Value<String?> objectKey = const Value.absent(),
     Value<DateTime?> deletedAt = const Value.absent(),
+    Value<DateTime?> missingAt = const Value.absent(),
     int? sizeBytes,
     Value<String?> error = const Value.absent(),
     Value<String?> pendingUpload = const Value.absent(),
@@ -3953,6 +3989,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
         : this.destinationId,
     objectKey: objectKey.present ? objectKey.value : this.objectKey,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    missingAt: missingAt.present ? missingAt.value : this.missingAt,
     sizeBytes: sizeBytes ?? this.sizeBytes,
     error: error.present ? error.value : this.error,
     pendingUpload: pendingUpload.present
@@ -3996,6 +4033,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
           : this.destinationId,
       objectKey: data.objectKey.present ? data.objectKey.value : this.objectKey,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      missingAt: data.missingAt.present ? data.missingAt.value : this.missingAt,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       error: data.error.present ? data.error.value : this.error,
       pendingUpload: data.pendingUpload.present
@@ -4032,6 +4070,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
           ..write('destinationId: $destinationId, ')
           ..write('objectKey: $objectKey, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('missingAt: $missingAt, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('error: $error, ')
           ..write('pendingUpload: $pendingUpload, ')
@@ -4062,6 +4101,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     destinationId,
     objectKey,
     deletedAt,
+    missingAt,
     sizeBytes,
     error,
     pendingUpload,
@@ -4091,6 +4131,7 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
           other.destinationId == this.destinationId &&
           other.objectKey == this.objectKey &&
           other.deletedAt == this.deletedAt &&
+          other.missingAt == this.missingAt &&
           other.sizeBytes == this.sizeBytes &&
           other.error == this.error &&
           other.pendingUpload == this.pendingUpload &&
@@ -4118,6 +4159,7 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
   final Value<String?> destinationId;
   final Value<String?> objectKey;
   final Value<DateTime?> deletedAt;
+  final Value<DateTime?> missingAt;
   final Value<int> sizeBytes;
   final Value<String?> error;
   final Value<String?> pendingUpload;
@@ -4144,6 +4186,7 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     this.destinationId = const Value.absent(),
     this.objectKey = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.missingAt = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.error = const Value.absent(),
     this.pendingUpload = const Value.absent(),
@@ -4171,6 +4214,7 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     this.destinationId = const Value.absent(),
     this.objectKey = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.missingAt = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.error = const Value.absent(),
     this.pendingUpload = const Value.absent(),
@@ -4207,6 +4251,7 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     Expression<String>? destinationId,
     Expression<String>? objectKey,
     Expression<DateTime>? deletedAt,
+    Expression<DateTime>? missingAt,
     Expression<int>? sizeBytes,
     Expression<String>? error,
     Expression<String>? pendingUpload,
@@ -4234,6 +4279,7 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
       if (destinationId != null) 'destination_id': destinationId,
       if (objectKey != null) 'object_key': objectKey,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (missingAt != null) 'missing_at': missingAt,
       if (sizeBytes != null) 'size_bytes': sizeBytes,
       if (error != null) 'error': error,
       if (pendingUpload != null) 'pending_upload': pendingUpload,
@@ -4263,6 +4309,7 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     Value<String?>? destinationId,
     Value<String?>? objectKey,
     Value<DateTime?>? deletedAt,
+    Value<DateTime?>? missingAt,
     Value<int>? sizeBytes,
     Value<String?>? error,
     Value<String?>? pendingUpload,
@@ -4290,6 +4337,7 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
       destinationId: destinationId ?? this.destinationId,
       objectKey: objectKey ?? this.objectKey,
       deletedAt: deletedAt ?? this.deletedAt,
+      missingAt: missingAt ?? this.missingAt,
       sizeBytes: sizeBytes ?? this.sizeBytes,
       error: error ?? this.error,
       pendingUpload: pendingUpload ?? this.pendingUpload,
@@ -4363,6 +4411,9 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (missingAt.present) {
+      map['missing_at'] = Variable<DateTime>(missingAt.value);
+    }
     if (sizeBytes.present) {
       map['size_bytes'] = Variable<int>(sizeBytes.value);
     }
@@ -4410,6 +4461,7 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
           ..write('destinationId: $destinationId, ')
           ..write('objectKey: $objectKey, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('missingAt: $missingAt, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('error: $error, ')
           ..write('pendingUpload: $pendingUpload, ')
@@ -8988,6 +9040,7 @@ typedef $$RunTableTableCreateCompanionBuilder = RunTableCompanion Function({
   Value<String?> destinationId,
   Value<String?> objectKey,
   Value<DateTime?> deletedAt,
+  Value<DateTime?> missingAt,
   Value<int> sizeBytes,
   Value<String?> error,
   Value<String?> pendingUpload,
@@ -9015,6 +9068,7 @@ typedef $$RunTableTableUpdateCompanionBuilder = RunTableCompanion Function({
   Value<String?> destinationId,
   Value<String?> objectKey,
   Value<DateTime?> deletedAt,
+  Value<DateTime?> missingAt,
   Value<int> sizeBytes,
   Value<String?> error,
   Value<String?> pendingUpload,
@@ -9149,6 +9203,11 @@ class $$RunTableTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get missingAt => $composableBuilder(
+    column: $table.missingAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9318,6 +9377,11 @@ class $$RunTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get missingAt => $composableBuilder(
+    column: $table.missingAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sizeBytes => $composableBuilder(
     column: $table.sizeBytes,
     builder: (column) => ColumnOrderings(column),
@@ -9468,6 +9532,9 @@ class $$RunTableTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get missingAt =>
+      $composableBuilder(column: $table.missingAt, builder: (column) => column);
+
   GeneratedColumn<int> get sizeBytes =>
       $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
 
@@ -9587,6 +9654,7 @@ class $$RunTableTableTableManager
                 Value<String?> destinationId = const Value.absent(),
                 Value<String?> objectKey = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<DateTime?> missingAt = const Value.absent(),
                 Value<int> sizeBytes = const Value.absent(),
                 Value<String?> error = const Value.absent(),
                 Value<String?> pendingUpload = const Value.absent(),
@@ -9613,6 +9681,7 @@ class $$RunTableTableTableManager
                 destinationId: destinationId,
                 objectKey: objectKey,
                 deletedAt: deletedAt,
+                missingAt: missingAt,
                 sizeBytes: sizeBytes,
                 error: error,
                 pendingUpload: pendingUpload,
@@ -9641,6 +9710,7 @@ class $$RunTableTableTableManager
                 Value<String?> destinationId = const Value.absent(),
                 Value<String?> objectKey = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<DateTime?> missingAt = const Value.absent(),
                 Value<int> sizeBytes = const Value.absent(),
                 Value<String?> error = const Value.absent(),
                 Value<String?> pendingUpload = const Value.absent(),
@@ -9667,6 +9737,7 @@ class $$RunTableTableTableManager
                 destinationId: destinationId,
                 objectKey: objectKey,
                 deletedAt: deletedAt,
+                missingAt: missingAt,
                 sizeBytes: sizeBytes,
                 error: error,
                 pendingUpload: pendingUpload,

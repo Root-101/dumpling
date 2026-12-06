@@ -105,6 +105,7 @@ class TransferService {
             destinationId: saved.ids[_newId(run.destinationId)],
             objectKey: run.objectKey,
             deletedAt: run.deletedAt,
+            missingAt: run.missingAt,
           );
         }
         for (final (alert, enabled) in alertRequests) {

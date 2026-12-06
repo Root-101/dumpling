@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// 1 is the schema of 0.1.6 to 0.2.0.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// One step per version, run in order from the version of the file. Each
   /// step only sees the schema of its own version.
@@ -57,6 +57,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.run, schema.run.destinationId);
         await m.addColumn(schema.run, schema.run.objectKey);
         await m.addColumn(schema.run, schema.run.deletedAt);
+      },
+      // 0.4.0 → a backup that is no longer in its destination
+      from3To4: (m, schema) async {
+        await m.addColumn(schema.run, schema.run.missingAt);
       },
     ),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

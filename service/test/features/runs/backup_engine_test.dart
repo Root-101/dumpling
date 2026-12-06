@@ -787,6 +787,11 @@ void main() {
       expect(refused.statusCode, 409);
       expect(refused.json['code'], 'runs.backupMissing');
       expect(refused.json['detail'], contains('no longer in the destination'));
+      // remembered: the run says it, and asking again doesn't reach the bucket
+      final detail = await getJson('$base/runs/${run['id']}');
+      expect(detail['backup'], 'missing');
+      expect(detail['missing_at'], isNotNull);
+      expect((await link(run['id'])).json['code'], 'runs.backupUnavailable');
     });
 
     test('Should note a destination that cannot read, and refuse', () async {

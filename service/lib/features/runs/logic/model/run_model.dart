@@ -52,6 +52,7 @@ class RunModel {
     'destination_id': row.destinationId,
     'object_key': row.objectKey,
     'deleted_at': row.deletedAt?.toJsonDate(),
+    'missing_at': row.missingAt?.toJsonDate(),
     'backup': ?backup?.json,
     'size_bytes': row.sizeBytes,
     'error': row.error,

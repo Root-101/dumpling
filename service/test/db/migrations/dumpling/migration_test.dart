@@ -13,6 +13,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -134,4 +135,50 @@ void main() {
       );
     },
   );
+
+  test('v3 → v4: the runs keep their backup, none of them missing', () async {
+    const created = 1764000000;
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch
+        ..insert(
+          oldDb.workspace,
+          v3.WorkspaceCompanion.insert(
+            slug: 'production',
+            name: 'Production',
+            defaultSchedule: '0 3 * * *',
+            defaultCompression: 'gzip',
+            defaultObjectKey: '{db}/{yyyy}-{MM}-{dd}',
+          ),
+        )
+        ..insert(
+          oldDb.run,
+          v3.RunCompanion.insert(
+            id: 'run_1',
+            workspaceSlug: 'production',
+            configName: 'Orders nightly',
+            sourceName: 'orders-db',
+            sourceType: 'postgres',
+            destinationName: 'bucket',
+            destinationType: 's3',
+            trigger: 'schedule',
+            status: 'success',
+            location: const Value('backups/orders/x.dump.gz'),
+            startedAt: created,
+            destinationId: const Value('dst_1'),
+            objectKey: const Value('orders/x.dump.gz'),
+          ),
+        ),
+      validateItems: (newDb) async {
+        final run = await newDb.select(newDb.run).getSingle();
+        expect(run.destinationId, 'dst_1');
+        expect(run.objectKey, 'orders/x.dump.gz');
+        expect(run.missingAt, isNull);
+      },
+    );
+  });
 }

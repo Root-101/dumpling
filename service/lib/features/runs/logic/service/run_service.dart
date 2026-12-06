@@ -140,6 +140,8 @@ class RunService {
       return file;
     } on S3ClientException catch (e) {
       if (e.status == 404) {
+        // remembered: the run says so, and no retention counts it
+        await repo.markMissing(row.id, utcNow());
         throw AppException(
           ErrorCode.runsBackupMissing,
           intl.errors.runs.backupMissing,

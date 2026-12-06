@@ -12,6 +12,9 @@ enum BackupState {
   /// A later run wrote the same object key over it
   replaced('replaced'),
 
+  /// A download found it gone: deleted or moved outside Dumpling
+  missing('missing'),
+
   /// Of before 0.4.0: Dumpling doesn't know its object
   old('old'),
 
@@ -78,6 +81,7 @@ class BackupStore {
     final place = await _place(run);
     if (place == null) return BackupState.destinationChanged;
     if (await runs.replaced(run)) return BackupState.replaced;
+    if (run.missingAt != null) return BackupState.missing;
     final check = place.destination.lastCheck;
     final denied =
         check != null &&

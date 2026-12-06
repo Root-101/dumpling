@@ -116,6 +116,7 @@ class RunTableRepo {
     String? destinationId,
     String? objectKey,
     DateTime? deletedAt,
+    DateTime? missingAt,
   }) => _db
       .into(_db.runTable)
       .insert(
@@ -143,6 +144,7 @@ class RunTableRepo {
           destinationId: Value(destinationId),
           objectKey: Value(objectKey),
           deletedAt: Value(deletedAt),
+          missingAt: Value(missingAt),
         ),
       );
 
@@ -192,7 +194,9 @@ class RunTableRepo {
   static Expression<bool> _isBackup($RunTableTable tbl) =>
       tbl.status.equalsValue(RunStatus.success) &
       tbl.objectKey.isNotNull() &
-      tbl.deletedAt.isNull();
+      tbl.deletedAt.isNull() &
+      // gone from the bucket: neither counted nor deleted by a retention
+      tbl.missingAt.isNull();
 
   /// Whether a later run, of any config, wrote over the file of [run].
   Future<bool> replaced(RunTableData run) async =>
@@ -222,6 +226,10 @@ class RunTableRepo {
                 tbl.deletedAt.isNull(),
           ))
           .write(RunTableCompanion(deletedAt: Value(at)));
+
+  /// A download found the file of the run [id] gone from its destination.
+  Future<void> markMissing(String id, DateTime at) =>
+      _write(id, RunTableCompanion(missingAt: Value(at)));
 
   /// The bytes uploaded so far.
   Future<void> setSize(String id, int bytes) =>

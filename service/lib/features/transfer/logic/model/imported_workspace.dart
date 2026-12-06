@@ -94,6 +94,7 @@ class ImportedWorkspace {
       destinationId: json.field<String?>('destination_id'),
       objectKey: json.field<String?>('object_key'),
       deletedAt: json.field<DateTime?>('deleted_at'),
+      missingAt: json.field<DateTime?>('missing_at'),
     );
   }
 }
@@ -126,6 +127,7 @@ class ImportedRun {
   final String? destinationId;
   final String? objectKey;
   final DateTime? deletedAt;
+  final DateTime? missingAt;
 
   const ImportedRun({
     required this.configId,
@@ -148,5 +150,6 @@ class ImportedRun {
     this.destinationId,
     this.objectKey,
     this.deletedAt,
+    this.missingAt,
   });
 }

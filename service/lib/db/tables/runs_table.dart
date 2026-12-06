@@ -64,6 +64,10 @@ class RunTable extends Table {
   /// When the retention deleted its file.
   DateTimeColumn get deletedAt => dateTime().nullable()();
 
+  /// When a download found its file gone from the destination: deleted or
+  /// moved outside Dumpling.
+  DateTimeColumn get missingAt => dateTime().nullable()();
+
   /// Bytes uploaded so far, and in the end the size of the backup.
   IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
 

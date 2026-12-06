@@ -1033,7 +1033,8 @@ GET /api/workspaces/e2e/runs/run_nxp6zspfy62edr5k
 ```
 
 The run as in the log (trimmed here: it also has `destination_id` and `object_key`, where its
-file is, and `deleted_at`, when its retention deleted it), plus `backup` when it succeeded and its
+file is, `deleted_at`, when its retention deleted it, and `missing_at`, when a download found it
+gone), plus `backup` when it succeeded and its
 `log`. `backup` says what can be done with the file:
 
 | `backup`              | The file                                                             |
@@ -1041,6 +1042,7 @@ file is, and `deleted_at`, when its retention deleted it), plus `backup` when it
 | `available`           | Can be [downloaded](#download-a-backup)                              |
 | `deleted`             | Was deleted by the [retention](#retention) of its config             |
 | `replaced`            | A later run wrote the same object key over it                        |
+| `missing`             | A download found it gone: deleted or moved outside Dumpling          |
 | `old`                 | Was written before 0.4.0: Dumpling doesn't know its object           |
 | `destination_changed` | Its destination was deleted or now points to another bucket          |
 | `read_denied`         | The last check of its destination says it can't read (`s3:GetObject`) |
@@ -1073,7 +1075,8 @@ A link to the file of the run, for a browser: it works once, for a minute, and w
 (the ticket in it is the credential). Permission `run.download`, which a key limited to some configs
 has only for their runs. A `409` (`runs.backupUnavailable`) unless `backup` is `available`. The
 service opens the object before it answers: a `409` (`runs.backupMissing`) when it is no longer in
-the destination, a `502` (`runs.backupUnreadable`) when the storage refuses.
+the destination (the run is `missing` from then on), a `502` (`runs.backupUnreadable`) when the
+storage refuses.
 
 ```http
 GET /api/downloads/dl_k3xq…
