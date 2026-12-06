@@ -37,6 +37,10 @@ void main() {
       'Deleted by retention on 21/Oct 04:07 AM UTC',
     );
     expect(of('replaced').notDownloadable, contains('Replaced'));
+    expect(
+      of('missing').notDownloadable,
+      contains('No longer in the destination'),
+    );
     expect(of('old').notDownloadable, contains('before backups could'));
     expect(of('destination_changed').notDownloadable, contains('destination'));
     expect(

@@ -648,6 +648,7 @@ runs:
   deleted: 'Eliminado'
   deletedOn: 'Eliminado por la retención el {time}'
   replaced: 'Reemplazado por un backup posterior con la misma clave del objeto'
+  missing: 'Ya no está en el destino: se eliminó o se movió fuera de Dumpling'
   oldBackup: 'Hecho antes de que los backups se pudieran descargar'
   readDenied: '{name} no puede leer objetos: s3:GetObject denegado'
   destinationChanged: 'Su destino se eliminó o ahora apunta a otro bucket'

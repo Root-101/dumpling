@@ -1085,6 +1085,9 @@ class AppTexts$runs$es implements AppTexts$runs$en {
   String get replaced =>
       'Reemplazado por un backup posterior con la misma clave del objeto';
   @override
+  String get missing =>
+      'Ya no está en el destino: se eliminó o se movió fuera de Dumpling';
+  @override
   String get oldBackup =>
       'Hecho antes de que los backups se pudieran descargar';
   @override
@@ -3372,6 +3375,8 @@ extension on AppTextsEs {
           }) => 'Eliminado por la retención el ${time}',
           'runs.replaced' =>
             'Reemplazado por un backup posterior con la misma clave del objeto',
+          'runs.missing' =>
+            'Ya no está en el destino: se eliminó o se movió fuera de Dumpling',
           'runs.oldBackup' =>
             'Hecho antes de que los backups se pudieran descargar',
           'runs.readDenied' => ({

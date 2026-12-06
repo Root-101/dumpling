@@ -8,7 +8,8 @@
   in Backups (`7 · 30 d`), and a backup it deleted has a *Deleted* tag in the run log and in the
   recent runs.
 - **Download** in the detail of a run that succeeded, through the service; off, with the reason,
-  when the backup is gone or can't be read.
+  when the backup is gone or can't be read. A backup deleted by hand in the bucket is said when
+  the download is asked for, and its run stays marked.
 - The detail of a destination shows what its access key may do (write, delete and read), and the
   test of its form lists them as its three checks. In the list, a tag beside its status counts the
   ones that passed (`2/3`), with which on hover.

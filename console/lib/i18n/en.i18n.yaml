@@ -648,6 +648,7 @@ runs:
   deleted: 'Deleted'
   deletedOn: 'Deleted by retention on {time: String}'
   replaced: 'Replaced by a later backup with the same object key'
+  missing: 'No longer in the destination: deleted or moved outside Dumpling'
   oldBackup: 'Made before backups could be downloaded'
   readDenied: "{name: String} can't read objects: s3:GetObject denied"
   destinationChanged: 'Its destination was deleted or now points to another bucket'

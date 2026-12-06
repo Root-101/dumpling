@@ -414,7 +414,8 @@ bucket) in the detail of a source or destination and the error of a failed conne
 password of a source never appears in it. A run that succeeded has **Download** beside where its
 file went: the browser downloads the backup through Dumpling, with a link that works once. It is
 off, with the reason under the path, when the backup was deleted by the retention of its config or
-replaced by a later run with the same object key (the path is struck through), was made before
+replaced by a later run with the same object key (the path is struck through), is no longer in
+the destination (deleted or moved by hand: a download finds out, says it and the run keeps it), was made before
 0.4.0, its destination was deleted or points to another bucket, or the destination can't read
 objects (`s3:GetObject`). In the list, a run whose backup the retention deleted has a *Deleted*
 tag (when, on hover). Under it, *Edit config* opens the canvas, *Close*, and

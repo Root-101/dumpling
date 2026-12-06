@@ -256,7 +256,9 @@ class _Result extends StatelessWidget {
     // why its file can't be downloaded, and whether it is no longer there
     final why = run.notDownloadable;
     final gone =
-        run.backup == BackupState.deleted || run.backup == BackupState.replaced;
+        run.backup == BackupState.deleted ||
+        run.backup == BackupState.replaced ||
+        run.backup == BackupState.missing;
     final (String title, Widget body) = switch (run.status) {
       RunStatus.success => (
         t.resultSuccess,

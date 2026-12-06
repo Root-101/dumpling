@@ -6,6 +6,7 @@ enum BackupState {
   available('available'),
   deleted('deleted'),
   replaced('replaced'),
+  missing('missing'),
   old('old'),
   destinationChanged('destination_changed'),
   readDenied('read_denied');
@@ -134,6 +135,7 @@ class RunModel {
     null || BackupState.available => null,
     BackupState.deleted => deletedLabel,
     BackupState.replaced => app.intl.runs.replaced,
+    BackupState.missing => app.intl.runs.missing,
     BackupState.old => app.intl.runs.oldBackup,
     BackupState.destinationChanged => app.intl.runs.destinationChanged,
     BackupState.readDenied => app.intl.runs.readDenied(name: destinationName),

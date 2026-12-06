@@ -1408,6 +1408,10 @@ class AppTexts$runs$en {
   /// en: 'Replaced by a later backup with the same object key'
   String get replaced => 'Replaced by a later backup with the same object key';
 
+  /// en: 'No longer in the destination: deleted or moved outside Dumpling'
+  String get missing =>
+      'No longer in the destination: deleted or moved outside Dumpling';
+
   /// en: 'Made before backups could be downloaded'
   String get oldBackup => 'Made before backups could be downloaded';
 
@@ -4173,6 +4177,8 @@ extension on AppTexts {
           }) => 'Deleted by retention on ${time}',
           'runs.replaced' =>
             'Replaced by a later backup with the same object key',
+          'runs.missing' =>
+            'No longer in the destination: deleted or moved outside Dumpling',
           'runs.oldBackup' => 'Made before backups could be downloaded',
           'runs.readDenied' => ({
             required String name,
