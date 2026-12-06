@@ -138,6 +138,11 @@ class RunService {
         );
       }
       return file;
+    } on SecretsUnreadable {
+      throw AppException(
+        ErrorCode.runsCredentialsUnreadable,
+        intl.errors.runs.credentialsUnreadable(name: row.destinationName),
+      );
     } on S3ClientException catch (e) {
       if (e.status == 404) {
         // remembered: the run says so, and no retention counts it

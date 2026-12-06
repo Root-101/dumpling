@@ -218,6 +218,10 @@ class ServiceMessages$errors$runs$en {
   String get backupUnavailable =>
       'The backup of this run can no longer be downloaded.';
 
+  /// en: 'The credentials of the destination "{name: String}" do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type the secret key again in the destination.'
+  String credentialsUnreadable({required String name}) =>
+      'The credentials of the destination "${name}" do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type the secret key again in the destination.';
+
   /// en: 'The backup is no longer in the destination: it was deleted or moved outside Dumpling.'
   String get backupMissing =>
       'The backup is no longer in the destination: it was deleted or moved outside Dumpling.';
@@ -419,6 +423,9 @@ extension on ServiceMessages {
       }) => 'The run "${id}" does not exist in this workspace.',
       'errors.runs.backupUnavailable' =>
         'The backup of this run can no longer be downloaded.',
+      'errors.runs.credentialsUnreadable' => ({
+        required String name,
+      }) => 'The credentials of the destination "${name}" do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type the secret key again in the destination.',
       'errors.runs.backupMissing' => 'The backup is no longer in the destination: it was deleted or moved outside Dumpling.',
       'errors.runs.downloadExpired' =>
         'This download link expired or was already used: ask for a new one.',

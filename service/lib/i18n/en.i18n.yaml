@@ -24,6 +24,7 @@ errors:
   runs:
     notFound: 'The run "{id: String}" does not exist in this workspace.'
     backupUnavailable: 'The backup of this run can no longer be downloaded.'
+    credentialsUnreadable: 'The credentials of the destination "{name: String}" do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type the secret key again in the destination.'
     backupMissing: 'The backup is no longer in the destination: it was deleted or moved outside Dumpling.'
     downloadExpired: 'This download link expired or was already used: ask for a new one.'
     backupUnreadable: 'The destination did not give the backup: {message: String}'

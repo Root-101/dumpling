@@ -794,6 +794,31 @@ void main() {
       expect((await link(run['id'])).json['code'], 'runs.backupUnavailable');
     });
 
+    test(
+      'Should say when the credentials of the destination do not decrypt',
+      () async {
+        final run = await runToEnd(await config(name: 'Another key'));
+        // as with another SECRETS_ENCRYPTION_KEY: what is stored is not ours
+        final db = di.find<AppDatabase>();
+        final mine = (await db.select(db.destinationTable).get())
+            .firstWhere((d) => d.id == destinationId)
+            .secretsEncrypted;
+        Future<void> store(String secrets) =>
+            (db.update(
+              db.destinationTable,
+            )..where((t) => t.id.equals(destinationId))).write(
+              DestinationTableCompanion(secretsEncrypted: Value(secrets)),
+            );
+        // the next tests use the same destination
+        addTearDown(() => store(mine));
+        await store('A' * 64);
+        final refused = await link(run['id']);
+        expect(refused.statusCode, 409);
+        expect(refused.json['code'], 'runs.credentialsUnreadable');
+        expect(refused.json['detail'], contains('SECRETS_ENCRYPTION_KEY'));
+      },
+    );
+
     test('Should note a destination that cannot read, and refuse', () async {
       final run = await runToEnd(await config(name: 'Cannot read'));
       s3.deniedReads = true;

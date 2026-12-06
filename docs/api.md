@@ -73,6 +73,7 @@ Accept-Language: es
 | `runs.notFound`              | 404    | No such run in the workspace (or out of an API key's reach)  |
 | `runs.backupUnavailable`     | 409    | Downloading a backup that can't be read (see its `backup`)   |
 | `runs.backupMissing`         | 409    | The backup is no longer in the destination (deleted by hand) |
+| `runs.credentialsUnreadable` | 409    | A download whose destination has credentials that don't decrypt (another `SECRETS_ENCRYPTION_KEY`) |
 | `runs.downloadExpired`       | 404    | A download link unknown, already used or older than a minute |
 | `runs.backupUnreadable`      | 502    | The destination refused or failed to give the backup         |
 

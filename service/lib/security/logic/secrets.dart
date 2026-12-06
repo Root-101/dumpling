@@ -3,6 +3,17 @@ import 'dart:math';
 
 import 'package:service/dumpling.dart';
 
+/// The stored secrets of a row don't decrypt: the service runs with another
+/// `SECRETS_ENCRYPTION_KEY` than the one they were saved with, or the value
+/// was altered or moved to another row.
+class SecretsUnreadable implements Exception {
+  const SecretsUnreadable();
+
+  @override
+  String toString() =>
+      'The stored credentials do not decrypt with this SECRETS_ENCRYPTION_KEY';
+}
+
 /// The write-only values (passwords, secret keys) of sources and destinations:
 /// one encrypted JSON per row, bound to its id.
 class Secrets {
@@ -29,9 +40,16 @@ class Secrets {
   String encrypt(String id, Map<String, String> secrets) =>
       cipher.encrypt(jsonEncode(secrets), associatedData: id);
 
-  Map<String, String> decrypt(String id, String stored) => (jsonDecode(
-    cipher.decrypt(stored, associatedData: id),
-  ) as Map<String, dynamic>).cast<String, String>();
+  /// Throws [SecretsUnreadable] when they don't decrypt.
+  Map<String, String> decrypt(String id, String stored) {
+    try {
+      return (jsonDecode(
+        cipher.decrypt(stored, associatedData: id),
+      ) as Map<String, dynamic>).cast<String, String>();
+    } on Exception {
+      throw const SecretsUnreadable();
+    }
+  }
 
   /// The stored secrets of row [id] for an edit, or none when they don't
   /// decrypt (`SECRETS_ENCRYPTION_KEY` changed): [require] then asks for them

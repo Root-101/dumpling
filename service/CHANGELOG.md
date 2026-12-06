@@ -14,7 +14,9 @@
   `runs.downloadExpired` (404), `runs.backupUnreadable` (502). The link is given only once the
   object opens: one deleted by hand in the bucket is a `runs.backupMissing` (409) there, for the
   console to say, not in the tab of the download; the run keeps it (`missing_at`, `backup`
-  `missing`) and no retention counts that backup.
+  `missing`) and no retention counts that backup. Credentials that don't decrypt (another
+  `SECRETS_ENCRYPTION_KEY`) are a `runs.credentialsUnreadable` (409) instead of a 500, and a run
+  that meets them says so in its error.
 - The test of a destination answers `permissions` (`write`, `delete`, `read`: `allowed`, `denied`
   or `unknown`); `read` is checked with a real backup, the first run that succeeds included.
   **Schema 3:** `keep_last` and `keep_days` in `config`, `destination_id`, `object_key` and

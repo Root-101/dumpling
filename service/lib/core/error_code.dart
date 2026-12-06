@@ -22,6 +22,7 @@ enum ErrorCode {
   runsNotFound('runs.notFound', StatusCode.notFound),
   runsBackupUnavailable('runs.backupUnavailable', StatusCode.conflict),
   runsBackupMissing('runs.backupMissing', StatusCode.conflict),
+  runsCredentialsUnreadable('runs.credentialsUnreadable', StatusCode.conflict),
   runsDownloadExpired('runs.downloadExpired', StatusCode.notFound),
   runsBackupUnreadable('runs.backupUnreadable', StatusCode.badGateway);
 

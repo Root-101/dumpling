@@ -229,6 +229,9 @@ class ServiceMessages$errors$runs$es implements ServiceMessages$errors$runs$en {
   String get backupUnavailable =>
       'El backup de esta ejecución ya no se puede descargar.';
   @override
+  String credentialsUnreadable({required Object name}) =>
+      'Las credenciales del destino "${name}" no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escribe de nuevo la clave secreta en el destino.';
+  @override
   String get backupMissing =>
       'El backup ya no está en el destino: se eliminó o se movió fuera de Dumpling.';
   @override
@@ -398,6 +401,9 @@ extension on ServiceMessagesEs {
       }) => 'La ejecución "${id}" no existe en este workspace.',
       'errors.runs.backupUnavailable' =>
         'El backup de esta ejecución ya no se puede descargar.',
+      'errors.runs.credentialsUnreadable' => ({
+        required Object name,
+      }) => 'Las credenciales del destino "${name}" no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escribe de nuevo la clave secreta en el destino.',
       'errors.runs.backupMissing' => 'El backup ya no está en el destino: se eliminó o se movió fuera de Dumpling.',
       'errors.runs.downloadExpired' =>
         'Este enlace de descarga caducó o ya se usó: pide uno nuevo.',
