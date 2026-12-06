@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Activity: `GET …/events` (filters `kind`, `actor`, `subject_type`, `subject`, `before`,
+  `limit`) and `GET …/events/stream` (SSE), permission `event.list` (grantable, not limitable to
+  configs; a key doesn't see alerts nor keys). The services record each change with its fields
+  before and after (secrets only as changed), the tests of saved sources and destinations, a
+  run's check of its source when it differs from the one before, the alerts sent, the deletes of
+  a retention and an import. The last send of an alert comes from them.
+- Events and runs older than 90 days are deleted at start and every day at 04:30 UTC, except runs
+  whose backup is still in the destination.
+- The database is migrated to schema 5 (table `event`).
+
 ## 0.4.0
 
 - Retention: `keep_last` and `keep_days` in a config (and in the canvas and the export; optional

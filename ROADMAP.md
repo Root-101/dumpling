@@ -12,7 +12,7 @@ Nothing defined yet: the next one comes from *Later*.
 
 By priority, highest first. 🔴 changes the database schema: it comes with its migration.
 
-1. [ ] 🔴 **Events feed** (changes, connection checks).
+1. [x] 🔴 **Events feed** (changes, connection checks): *Activity*, not in the rail yet.
 2. [ ] 🔴 **Restore a backup** into a database, losing nothing: back up the target database first,
    rename it, create a new database and restore into that one.
 3. [ ] **More sources** (MySQL, MariaDB, MongoDB) **and destinations** (Google Drive, SFTP, local
@@ -21,7 +21,7 @@ By priority, highest first. 🔴 changes the database schema: it comes with its 
    implementing it.`
 5. [ ] **Hardening left by the security audits:** a new admin password ends the sessions already
     open; refuse to start with short secrets (today only a warning); pin the JWT algorithm (HS256)
-    and an audience; a retention for the run log; no redirects followed by the S3 client; a
+    and an audience; no redirects followed by the S3 client; a
     `Content-Security-Policy` for the console. From the audit of 0.1.8:
     - A key limited to some configs with `config.update` can still point its config at another
       source or destination of the workspace.
@@ -39,10 +39,9 @@ By priority, highest first. 🔴 changes the database schema: it comes with its 
       default, behind a proxy).
 6. [ ] **`verify-full` with a CA** for PostgreSQL sources (`require` and `disable` exist).
 7. [ ] **Destination detail** with what is in the bucket (ListObjects): used space, objects, and
-    the files, size and last write of each folder; and the history of its connection checks, not
-    only the last (🔴 only this history).
+    the files, size and last write of each folder.
 8. [ ] **Source detail** with the size of the database, the copies stored and the success rate of
-    its runs; and the history of its connection checks, not only the last (🔴 only this history).
+    its runs.
 9. [ ] **Copying connections between workspaces.**
 10. [ ] **zstd compression.**
 11. [ ] **Benchmarks**, with a script that repeats them and its results in the repo (like

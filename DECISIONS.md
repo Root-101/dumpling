@@ -304,3 +304,16 @@ destinations (a type with its driver and its settings as JSON), but apart from t
 | A download goes through the service                 | A presigned URL would give the browser a link to the storage, which is often private to the network of the service; this way only Dumpling talks to it                          |
 | A link good once, for a minute                      | A browser downloads with a plain link, which can't carry the token. The ticket stands in for it, in memory: a restart drops it                                                   |
 | `delete` is tested with an object that doesn't exist | S3 checks the permission before it looks for the object, so the test tells and leaves nothing. `read` can't be told that way (a missing object and a missing permission look the same without `s3:ListBucket`): it reads the first byte of a real backup, so it is unknown until the first one |
+
+## 24. Activity
+
+| Decision                                       | Why                                                                                                                                                       |
+|------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Events are recorded by the services, not the routes | A change from the canvas, an import or a route is the same event, and one that changed nothing (a canvas saved as it was, a node only moved) records nothing |
+| Before and after values, secrets only as changed | What changed is the point of the feed; a secret's value in it would be a second copy of the credentials, unencrypted                                      |
+| Kept 90 days, and the run log too              | Both grow with every run and every test. A run whose backup is still in the destination is kept: retention and downloads need it                          |
+| A run records its source's check only when it differs | A config every hour would bury the rest; a change (it failed, it works again) is what tells something                                                  |
+| The test of a form not saved is not recorded   | It is about something that doesn't exist yet, and it is repeated while typing                                                                            |
+| Not exported; an import is one event           | They tell what happened on this service, not part of the workspace's configuration                                                                       |
+| The last send of an alert comes from its events | One place keeps it, and it survives a restart                                                                                                            |
+| An API key sees neither alerts nor keys        | Their events name addresses and other keys: what a key can't read through their routes                                                                   |

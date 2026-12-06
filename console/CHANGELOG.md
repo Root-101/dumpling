@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Activity** (`/#/workspaces/{slug}/activity`, not in the rail yet): the events of the workspace
+  by day, live, with a search and filters by kind, who and object; each opens with what changed
+  (before and after, secrets as *Changed*), the result of a check or an alert, the previous check,
+  and links to what it is about and its run.
+- The detail of a source or destination lists its last 5 connection checks, who ran each (a test
+  or a run) and when.
+- An API key can have *Activity* (`event.list`).
+
 ## 0.4.0
 
 - **Retention** in the dialog of a config, in a new step, *Advanced*: keep the last N backups, keep
