@@ -9,12 +9,39 @@ abstract class DestinationDriver {
   };
 
   /// Checks from the service that it can write in each of [folders] (the root
-  /// when empty) without leaving anything behind. It never throws: a failure
-  /// is a result.
+  /// when empty) without leaving anything behind, and then whether it can
+  /// delete and, with [readKey] (the object of a backup already there), read.
+  /// It never throws: a failure is a result.
   Future<ConnectionCheck> testConnection(
     DestinationSettings settings,
     Map<String, String> secrets,
-    List<String> folders,
+    List<String> folders, {
+    String? readKey,
+  });
+
+  /// Whether it can read [objectKey], a backup it wrote. It never throws.
+  Future<CheckPermission> canRead(
+    DestinationSettings settings,
+    Map<String, String> secrets,
+    String objectKey,
+  );
+
+  /// The key of the object [key] in [folder] (the root when null): what
+  /// [delete] and [download] take.
+  String objectKey(String? folder, String key);
+
+  /// Deletes the backup [objectKey]; one already gone is not an error.
+  Future<void> delete(
+    DestinationSettings settings,
+    Map<String, String> secrets,
+    String objectKey,
+  );
+
+  /// The backup [objectKey] as it comes, with its size when known.
+  Future<({Stream<List<int>> data, int? length})> download(
+    DestinationSettings settings,
+    Map<String, String> secrets,
+    String objectKey,
   );
 
   /// Writes [data] as [key] in [folder] (the root when null) and returns its

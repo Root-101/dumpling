@@ -11,6 +11,8 @@ typedef ConfigValues = ({
   Compression compression,
   String objectKey,
   bool enabled,
+  int? keepLast,
+  int? keepDays,
 });
 
 class ConfigTableRepo {
@@ -90,6 +92,8 @@ class ConfigTableRepo {
         compression: Value(values.compression),
         objectKey: Value(values.objectKey),
         enabled: Value(values.enabled),
+        keepLast: Value(values.keepLast),
+        keepDays: Value(values.keepDays),
       );
 
   Future<void> delete(String id) async {

@@ -628,15 +628,23 @@ class _RunRow extends StatelessWidget {
                   ],
                 ),
                 2.gap(),
-                Text(
-                  detail,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: app.styles.s.copyWith(
-                    color: run.status == RunStatus.failed
-                        ? colors.status.error
-                        : colors.neutral.grey4,
-                  ),
+                Row(
+                  spacing: 8,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        detail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: app.styles.s.copyWith(
+                          color: run.status == RunStatus.failed
+                              ? colors.status.error
+                              : colors.neutral.grey4,
+                        ),
+                      ),
+                    ),
+                    if (run.deletedAt != null) DeletedTag(run),
+                  ],
                 ),
               ],
             ),

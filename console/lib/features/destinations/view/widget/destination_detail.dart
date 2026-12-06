@@ -85,6 +85,22 @@ class DestinationDialog extends StatelessWidget {
           idleSub: t.testIdle,
           connectedSub: (_) => t.connectedSub(bucket: s3?.bucket ?? d.name),
         ),
+        if (!testing && DestinationPermissions.has(check))
+          DetailPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DetailPanelTitle(t.perms.title),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: DestinationPermissions(check),
+                ),
+              ],
+            ),
+          ),
       ],
       aside: DetailFields(
         title: app.intl.connections.connection,

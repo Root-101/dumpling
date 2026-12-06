@@ -67,7 +67,7 @@ fits in one part is a single `PutObject`.
 | Never on disk                            | A database can be bigger than the free disk of the container, and a dump on disk is one more copy of the data to protect            |
 | 16 MiB parts                             | Memory stays at a few parts. S3 allows 10 000 parts, so a backup can reach ~156 GiB; bigger ones would need bigger parts            |
 | A failed run aborts its multipart upload | No half file stays in the bucket looking like a backup, nor parts that cost storage                                                 |
-| Our own S3 client (SigV4)                | Only `PutObject` and multipart are needed; `minio` (the package) can't abort an upload by its id, which the previous point requires |
+| Our own S3 client (SigV4)                | Only `PutObject`, multipart, `DeleteObject` and `GetObject` are needed; `minio` (the package) can't abort an upload by its id, which the previous point requires |
 | The extension comes from the engine      | `.dump` or `.sql` by the dump format, plus `.gz` by the compression: an object key with its own extension could lie about the file  |
 | No compression by default                | The default dump (`-Fc`) is compressed already: gzip on top costs CPU for almost nothing. A plain SQL dump can still ask for gzip     |
 | No `.` or `..` folders in an object key  | The URL drops them after signing, so S3 would reject every upload; `{db}` always renders as one folder                              |
@@ -289,3 +289,18 @@ destinations (a type with its driver and its settings as JSON), but apart from t
 | 10 s per answer, no redirects, the answer of a webhook never read, 3 tries | §15: the server is another machine. A failed webhook can only say `host answered HTTP 404`                                      |
 | `mailer` for SMTP, the one dependency added                           | SMTP with STARTTLS and its sign-in is not in Dart nor in Winter, and writing it by hand is where mistakes with credentials are made  |
 | Exported with the workspace, in an optional field                     | A Dumpling source backs them up too; files without them stay importable, so `TransferFile.version` doesn't change                    |
+
+## 23. Retention and downloads
+
+| Decision                                            | Why                                                                                                                                                                             |
+|-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Retention deletes from the run log, never by listing | Dumpling only deletes what one of its runs wrote: a bucket shared with other files, or a wrong prefix, can't lose anything else. And the access key needs no `s3:ListBucket`     |
+| Backups of before 0.4.0 are left alone              | Their runs only have a text to read (`location`), not the destination and the object key. Guessing them from that text could delete the wrong object                             |
+| By config, off by default, no default of the workspace | Deleting is the one thing that can't be undone: nobody gets it without asking for it, config by config                                                                        |
+| Kept by the last N **or** the last N days           | With both, a backup goes only when both leave it out: a config that stops running for a month doesn't lose everything by age. The newest backup never goes                       |
+| It runs after a backup that succeeds                | No task of its own to schedule, and a config that fails doesn't keep deleting its good backups. Its lines are in the log of that run                                             |
+| A delete that fails doesn't fail the run            | The backup is there, which is what the run is for. The log says why, and the next run tries again                                                                                |
+| A backup whose destination moved is not touched     | The run keeps the bucket it wrote to: when the destination now points elsewhere, an object with the same key there is not ours                                                    |
+| A download goes through the service                 | A presigned URL would give the browser a link to the storage, which is often private to the network of the service; this way only Dumpling talks to it                          |
+| A link good once, for a minute                      | A browser downloads with a plain link, which can't carry the token. The ticket stands in for it, in memory: a restart drops it                                                   |
+| `delete` is tested with an object that doesn't exist | S3 checks the permission before it looks for the object, so the test tells and leaves nothing. `read` can't be told that way (a missing object and a missing permission look the same without `s3:ListBucket`): it reads the first byte of a real backup, so it is unknown until the first one |

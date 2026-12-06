@@ -32,6 +32,19 @@ class ConfigController {
     return ResponseEntity.ok(body: config);
   }
 
+  /// `?keep_last=7&keep_days=30`: how many backups the next run would delete
+  /// with that retention, before it is saved.
+  Future<ResponseEntity> retention(RequestEntity request) async {
+    final deletes = await configService.nextDeletes(
+      request.pathParam<String>('workspace'),
+      request.pathParam<String>('config'),
+      keepLast: request.queryParam<int>('keep_last'),
+      keepDays: request.queryParam<int>('keep_days'),
+      only: ApiKeyPrincipal.configsOf(request),
+    );
+    return ResponseEntity.ok(body: {'deletes': deletes});
+  }
+
   Future<ResponseEntity> create(RequestEntity request) async {
     final body = await request.body<ConfigRequest>();
 

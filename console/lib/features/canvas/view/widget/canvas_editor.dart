@@ -275,6 +275,8 @@ class _CanvasEditorState extends State<CanvasEditor>
         _cubit.applyConfig(edited);
         return null;
       },
+      nextDeletes: (last, days) =>
+          _cubit.nextDeletes(id, keepLast: last, keepDays: days),
       onDelete: () => _cubit.deleteConfig(id),
     );
     if (mounted) _cubit.select(null);

@@ -1,6 +1,12 @@
 import 'package:console/app_exporter.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// How one check of a test went
+enum TestCheckState { pending, running, ok, failed }
+
+/// One thing a test checks, under its result: *Write · starts and aborts…*
+typedef TestCheck = ({String label, String detail, TestCheckState state});
+
 /// The *Test connection* box at the end of a form: what the last test of the
 /// form found, and the button that runs it (always in the service)
 class ConnectionTestBanner extends StatelessWidget {
@@ -14,12 +20,16 @@ class ConnectionTestBanner extends StatelessWidget {
   /// After a test that connected: what it found
   final String Function(ConnectionCheckModel check) connectedSub;
 
+  /// What the test checks, one line each under its result (a destination)
+  final List<TestCheck> checks;
+
   const ConnectionTestBanner({
     required this.check,
     required this.testing,
     required this.onTest,
     required this.idleSub,
     required this.connectedSub,
+    this.checks = const [],
     super.key,
   });
 
@@ -46,57 +56,150 @@ class ConnectionTestBanner extends StatelessWidget {
               : app.colors.neutral.grey5,
         ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
         children: [
-          testing
-              ? SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: color,
-                  ),
-                )
-              : (check?.status == CheckStatus.connected
-                        ? app.assets.icons.actions.check
-                        : check == null
-                        ? app.assets.icons.actions.info
-                        : app.assets.icons.actions.warning)
-                    .build(size: 18, color: color),
-          app.dimensions.padding.m.gap(),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: app.styles.m.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
+          _result(check, color, title, sub),
+          if (checks.isNotEmpty)
+            Semantics(
+              label: app.intl.destinations.perms.checks,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 30),
+                child: Column(
+                  spacing: 6,
+                  children: [for (final c in checks) _checkLine(c)],
                 ),
-                if (sub.isNotEmpty)
-                  Text(
-                    sub,
-                    style: app.styles.s.copyWith(
-                      color: app.colors.neutral.grey3,
-                    ),
-                  ),
-              ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _checkLine(TestCheck c) {
+    final colors = app.colors;
+    final perms = app.intl.destinations.perms;
+    final (Widget mark, Color text, String state) = switch (c.state) {
+      TestCheckState.ok => (
+        app.assets.icons.actions.check.build(
+          size: 14,
+          color: colors.status.success,
+        ),
+        colors.neutral.grey1,
+        perms.allowed,
+      ),
+      TestCheckState.failed => (
+        app.assets.icons.actions.close.build(
+          size: 13,
+          color: colors.status.error,
+        ),
+        colors.status.error,
+        perms.denied,
+      ),
+      TestCheckState.running => (
+        SizedBox(
+          width: 12,
+          height: 12,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: colors.status.running,
+          ),
+        ),
+        colors.neutral.grey1,
+        app.intl.connections.testing,
+      ),
+      TestCheckState.pending => (
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(
+            color: colors.neutral.grey4,
+            shape: BoxShape.circle,
+          ),
+        ),
+        colors.neutral.grey3,
+        perms.unknown,
+      ),
+    };
+    return Semantics(
+      label: '${c.label}: $state',
+      child: Row(
+        spacing: 8,
+        children: [
+          SizedBox(width: 16, height: 16, child: Center(child: mark)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48),
+            child: Text(
+              c.label,
+              style: app.styles.s.copyWith(
+                fontWeight: FontWeight.w600,
+                color: text,
+              ),
             ),
           ),
-          app.dimensions.padding.m.gap(),
-          PrimaryButton.secondary(
-            onPressed: testing ? null : onTest,
-            title: this.check == null
-                ? app.intl.connections.test
-                : app.intl.connections.testAgain,
-            color: app.colors.surface.control,
-            h: 36,
-            horizontalPadding: 14,
+          Expanded(
+            child: Text(
+              c.detail,
+              style: app.styles.s.copyWith(color: colors.neutral.grey3),
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _result(
+    ConnectionCheckModel? check,
+    Color color,
+    String title,
+    String sub,
+  ) {
+    return Row(
+      children: [
+        testing
+            ? SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: color),
+              )
+            : (check?.status == CheckStatus.connected
+                      ? app.assets.icons.actions.check
+                      : check == null
+                      ? app.assets.icons.actions.info
+                      : app.assets.icons.actions.warning)
+                  .build(size: 18, color: color),
+        app.dimensions.padding.m.gap(),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: app.styles.m.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+              if (sub.isNotEmpty)
+                Text(
+                  sub,
+                  style: app.styles.s.copyWith(color: app.colors.neutral.grey3),
+                ),
+            ],
+          ),
+        ),
+        app.dimensions.padding.m.gap(),
+        PrimaryButton.secondary(
+          onPressed: testing ? null : onTest,
+          title: this.check == null
+              ? app.intl.connections.test
+              : app.intl.connections.testAgain,
+          color: app.colors.surface.control,
+          h: 36,
+          horizontalPadding: 14,
+        ),
+      ],
     );
   }
 

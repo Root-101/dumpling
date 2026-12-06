@@ -30,6 +30,7 @@ abstract final class ApiKeyPermissions {
     'config.run',
     'run.list',
     'run.get',
+    'run.download',
   ];
 
   /// What a key limited to some configs can't have: the canvas reaches every
@@ -78,6 +79,7 @@ abstract final class ApiKeyPermissions {
     'config.run',
     'run.list',
     'run.get',
+    'run.download',
     'canvas.get',
     'canvas.save',
   ];
@@ -132,7 +134,11 @@ abstract final class ApiKeyPermissions {
       ),
       (
         g.runs,
-        [p('run.list', a.list, d.runList), p('run.get', a.view, d.runGet)],
+        [
+          p('run.list', a.list, d.runList),
+          p('run.get', a.view, d.runGet),
+          p('run.download', a.download, d.runDownload),
+        ],
       ),
       (
         g.canvas,

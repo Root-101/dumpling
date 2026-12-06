@@ -68,6 +68,8 @@ class ConfigResponse {
   final String? folder;
   final String schedule;
   final bool enabled;
+  final int? keepLast;
+  final int? keepDays;
   final DateTime? nextRun;
   final RunModel? lastRun;
 
@@ -79,6 +81,8 @@ class ConfigResponse {
     required this.folder,
     required this.schedule,
     required this.enabled,
+    required this.keepLast,
+    required this.keepDays,
     required this.nextRun,
     required this.lastRun,
   });
@@ -92,6 +96,8 @@ class ConfigResponse {
       folder: json['folder'],
       schedule: json['schedule'] ?? '',
       enabled: json['enabled'] ?? true,
+      keepLast: json['keep_last'],
+      keepDays: json['keep_days'],
       nextRun: json['next_run'] == null
           ? null
           : DateTime.parse(json['next_run']),

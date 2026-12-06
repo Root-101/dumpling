@@ -426,15 +426,23 @@ class _DestinationFormState extends State<DestinationForm> {
                     ..._buildS3(),
                     app.dimensions.padding.xl.gap(),
                     BlocBuilder<DestinationFormCubit, DestinationFormState>(
-                      builder: (context, state) => ConnectionTestBanner(
-                        check: _check,
-                        testing: state is DestinationFormTestingState,
-                        onTest: _test,
-                        idleSub: app.intl.destinations.testIdle,
-                        connectedSub: (_) => app.intl.destinations.connectedSub(
-                          bucket: _bucketController.text.trim(),
-                        ),
-                      ),
+                      builder: (context, state) {
+                        final testing = state is DestinationFormTestingState;
+                        return ConnectionTestBanner(
+                          check: _check,
+                          testing: testing,
+                          onTest: _test,
+                          idleSub: app.intl.destinations.testIdle,
+                          connectedSub: (_) =>
+                              app.intl.destinations.connectedSub(
+                                bucket: _bucketController.text.trim(),
+                              ),
+                          checks: DestinationPermissions.checks(
+                            _check,
+                            testing: testing,
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ],

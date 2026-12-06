@@ -35,6 +35,13 @@ class ConfigTable extends Table {
   /// Relative to the folder, with placeholders and without extension.
   TextColumn get objectKey => text()();
 
+  /// The retention: after a backup that succeeds, the older ones that are
+  /// neither among the last [keepLast] nor newer than [keepDays] days are
+  /// deleted. Both null: every backup is kept.
+  IntColumn get keepLast => integer().nullable()();
+
+  IntColumn get keepDays => integer().nullable()();
+
   /// A disabled config keeps everything but its schedule doesn't run.
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();
 

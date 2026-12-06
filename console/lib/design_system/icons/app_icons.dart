@@ -81,6 +81,9 @@ class NodesIcons {
 
   SvgAsset get clock => const SvgAsset('$_nodes/clock.svg');
 
+  /// A config that deletes its old backups
+  SvgAsset get retention => const SvgAsset('$_nodes/retention.svg');
+
   SvgAsset get bucket => const SvgAsset('$_nodes/bucket.svg');
 
   SvgAsset get folder => const SvgAsset('$_nodes/folder.svg');
@@ -92,6 +95,8 @@ class ActionsIcons {
   static const String _actions = 'assets/icons/actions';
 
   SvgAsset get add => const SvgAsset('$_actions/add.svg');
+
+  SvgAsset get download => const SvgAsset('$_actions/download.svg');
 
   SvgAsset get close => const SvgAsset('$_actions/close.svg');
 

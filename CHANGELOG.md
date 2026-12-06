@@ -4,6 +4,17 @@ What changes in each version of Dumpling, from 0.1.0. The detail of each package
 changelogs of [`service/`](service/CHANGELOG.md) and [`console/`](console/CHANGELOG.md), which also
 have the release candidates before 0.1.0 one by one.
 
+## 0.4.0
+
+- **Retention:** a config can keep only its last backups, those of the last days, or both, and
+  deletes the rest from the bucket after each backup that succeeds. Off by default. It only
+  deletes backups Dumpling wrote from this version on, and never lists the bucket.
+- **Download a backup** through the service, with its own permission for API keys.
+- The test of a destination says whether its access key can write, delete (retention) and read
+  (downloads). The database is migrated when the service starts.
+- The placeholders of an object key and of the message of an alert are chips under the field,
+  each with what it writes: a click adds it where the cursor is.
+
 ## 0.3.0
 
 - **Alerts:** a workspace tells you when a backup fails, without anyone looking at the console.

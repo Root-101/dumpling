@@ -64,6 +64,11 @@ class ServiceMessages$errors$en {
   final ServiceMessages _root; // ignore: unused_field
 
   // Translations
+
+  /// en: 'The stored credentials do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type them again.'
+  String get secretsUnreadable =>
+      'The stored credentials do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type them again.';
+
   late final ServiceMessages$errors$auth$en auth =
       ServiceMessages$errors$auth$en._(_root);
   late final ServiceMessages$errors$workspaces$en workspaces =
@@ -213,6 +218,26 @@ class ServiceMessages$errors$runs$en {
   /// en: 'The run "{id: String}" does not exist in this workspace.'
   String notFound({required String id}) =>
       'The run "${id}" does not exist in this workspace.';
+
+  /// en: 'The backup of this run can no longer be downloaded.'
+  String get backupUnavailable =>
+      'The backup of this run can no longer be downloaded.';
+
+  /// en: 'The credentials of the destination "{name: String}" do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type the secret key again in the destination.'
+  String credentialsUnreadable({required String name}) =>
+      'The credentials of the destination "${name}" do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type the secret key again in the destination.';
+
+  /// en: 'The backup is no longer in the destination: it was deleted or moved outside Dumpling.'
+  String get backupMissing =>
+      'The backup is no longer in the destination: it was deleted or moved outside Dumpling.';
+
+  /// en: 'This download link expired or was already used: ask for a new one.'
+  String get downloadExpired =>
+      'This download link expired or was already used: ask for a new one.';
+
+  /// en: 'The destination did not give the backup: {message: String}'
+  String backupUnreadable({required String message}) =>
+      'The destination did not give the backup: ${message}';
 }
 
 // Path: errors.transfer
@@ -368,6 +393,7 @@ class ServiceMessages$alerts$test$en {
 extension on ServiceMessages {
   dynamic _flatMapFunction(String path) {
     return switch (path) {
+      'errors.secretsUnreadable' => 'The stored credentials do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type them again.',
       'errors.auth.invalidCredentials' => 'Wrong username or password',
       'errors.auth.tooManyLoginAttempts' => 'Too many failed sign-in attempts',
       'errors.workspaces.notFound' => ({
@@ -401,6 +427,17 @@ extension on ServiceMessages {
       'errors.runs.notFound' => ({
         required String id,
       }) => 'The run "${id}" does not exist in this workspace.',
+      'errors.runs.backupUnavailable' =>
+        'The backup of this run can no longer be downloaded.',
+      'errors.runs.credentialsUnreadable' => ({
+        required String name,
+      }) => 'The credentials of the destination "${name}" do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type the secret key again in the destination.',
+      'errors.runs.backupMissing' => 'The backup is no longer in the destination: it was deleted or moved outside Dumpling.',
+      'errors.runs.downloadExpired' =>
+        'This download link expired or was already used: ask for a new one.',
+      'errors.runs.backupUnreadable' => ({
+        required String message,
+      }) => 'The destination did not give the backup: ${message}',
       'errors.transfer.notAnExport' => 'Not a file exported by Dumpling',
       'errors.transfer.version' => ({
         required int version,

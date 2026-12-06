@@ -260,25 +260,32 @@ class StepsDialogTemplate extends StatelessWidget {
     );
     if (last) return step;
     return Expanded(
+      // a long label gets more of the row than a short one: four steps fit
+      flex: label.length + 6,
       child: Semantics(
         selected: on,
-        child: Row(
-          children: [
-            // the label as wide as it is (long ones end in …), the line
-            // takes the rest, up to the next step
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 220),
-              child: step,
-            ),
-            10.gap(),
-            Expanded(
-              child: Container(
-                height: 1,
-                color: done ? faded : colors.neutral.grey5,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              // the label as wide as it is (long ones end in …, never past
+              // its share of the row), the line takes the rest, up to the
+              // next step
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: (constraints.maxWidth - 28).clamp(0, 220),
+                ),
+                child: step,
               ),
-            ),
-            10.gap(),
-          ],
+              10.gap(),
+              Expanded(
+                child: Container(
+                  height: 1,
+                  color: done ? faded : colors.neutral.grey5,
+                ),
+              ),
+              10.gap(),
+            ],
+          ),
         ),
       ),
     );

@@ -8,11 +8,13 @@ class DestinationService {
   final DestinationTableRepo repo;
   final ConfigTableRepo configs;
   final WorkspaceService workspaces;
+  final RunTableRepo runs;
   final Secrets secrets;
   final AppDatabase db;
 
   DestinationService()
     : db = di.find(),
+      runs = di.find(),
       repo = di.find(),
       configs = di.find(),
       workspaces = di.find(),
@@ -151,8 +153,29 @@ class DestinationService {
       ...stored,
       ...settings.secrets,
     });
-    return _driver(request.destinationType!)
-        .testConnection(settings, values, request.cleanFolders);
+    final driver = _driver(request.destinationType!);
+    return driver.testConnection(
+      settings,
+      values,
+      request.cleanFolders,
+      readKey: destinationId == null
+          ? null
+          : await _readKey(destinationId, driver, settings),
+    );
+  }
+
+  /// The object of the newest backup written to [id], to check that it can
+  /// be read: null without one, or when [settings] point to another bucket.
+  Future<String?> _readKey(
+    String id,
+    DestinationDriver driver,
+    DestinationSettings settings,
+  ) async {
+    final run = await runs.lastBackupOf(id);
+    final key = run?.objectKey;
+    return key != null && driver.location(settings, null, key) == run!.location
+        ? key
+        : null;
   }
 
   /// Tests the saved connection in its folders and keeps the result as its
@@ -164,11 +187,24 @@ class DestinationService {
       destination.type,
       jsonDecode(destination.settings) as Map<String, dynamic>,
     )!;
-    final check = await _driver(destination.type).testConnection(
-      settings,
-      secrets.decrypt(destination.id, destination.secretsEncrypted),
-      [for (final folder in row.folders) folder.path],
-    );
+    final driver = _driver(destination.type);
+    ConnectionCheck check;
+    try {
+      check = await driver.testConnection(
+        settings,
+        secrets.decrypt(destination.id, destination.secretsEncrypted),
+        [for (final folder in row.folders) folder.path],
+        readKey: await _readKey(id, driver, settings),
+      );
+    } on SecretsUnreadable {
+      // a test that failed, with why: not a 500
+      check = ConnectionCheck(
+        status: CheckStatus.failed,
+        message: intl.errors.secretsUnreadable,
+        durationMs: 0,
+        checkedAt: utcNow(),
+      );
+    }
     await repo.updateLastCheck(id: id, lastCheck: jsonEncode(check));
     return check;
   }

@@ -13,6 +13,10 @@ class ConfigModel {
   final Compression compression;
   final String objectKey;
   final bool enabled;
+
+  /// Its retention (see [Retention]); both null: every backup is kept.
+  final int? keepLast;
+  final int? keepDays;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -30,6 +34,8 @@ class ConfigModel {
     required this.compression,
     required this.objectKey,
     required this.enabled,
+    this.keepLast,
+    this.keepDays,
     required this.createdAt,
     required this.updatedAt,
     this.lastRun,
@@ -47,6 +53,8 @@ class ConfigModel {
         compression: row.compression,
         objectKey: row.objectKey,
         enabled: row.enabled,
+        keepLast: row.keepLast,
+        keepDays: row.keepDays,
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
         lastRun: lastRun,
@@ -71,6 +79,8 @@ class ConfigModel {
     'compression': compression.name,
     'object_key': objectKey,
     'enabled': enabled,
+    'keep_last': keepLast,
+    'keep_days': keepDays,
     'next_run': nextRun()?.toJsonDate(),
     'last_run': lastRun == null ? null : RunModel(lastRun!),
     'created_at': createdAt.toJsonDate(),

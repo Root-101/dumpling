@@ -55,6 +55,20 @@ class RunsClient extends BaseClient {
     ).timeout(silence),
   );
 
+  /// A link that downloads the backup of run [id], once and for a minute:
+  /// its path, from the root of the service
+  Future<String> downloadLink({
+    required String workspace,
+    required String id,
+    String? token,
+  }) async {
+    Response rawResponse = await dio.post(
+      '${_runsUrl(workspace)}/$id/download',
+      options: options(token: token),
+    );
+    return '${Environment.serviceUrl}${rawResponse.data['url']}';
+  }
+
   /// One run with its log
   Future<Map<String, dynamic>> get({
     required String workspace,

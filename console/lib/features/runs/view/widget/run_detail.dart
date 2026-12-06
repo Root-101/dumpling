@@ -58,7 +58,7 @@ class _RunDialogState extends State<RunDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Result(run: run),
+                      _Result(run: run, workspace: widget.workspace),
                       20.gap(),
                       _Meta(run: run),
                       22.gap(),
@@ -242,8 +242,9 @@ class _Header extends StatelessWidget {
 /// How it ended: where the file went, the error, or a generic progress
 class _Result extends StatelessWidget {
   final RunModel run;
+  final String? workspace;
 
-  const _Result({required this.run});
+  const _Result({required this.run, this.workspace});
 
   @override
   Widget build(BuildContext context) {
@@ -252,18 +253,38 @@ class _Result extends StatelessWidget {
     final color = RunStatusLabel.colorOf(run.status);
     final size = run.sizeBytes;
     final running = run.status == RunStatus.running;
+    // why its file can't be downloaded, and whether it is no longer there
+    final why = run.notDownloadable;
+    final gone =
+        run.backup == BackupState.deleted ||
+        run.backup == BackupState.replaced ||
+        run.backup == BackupState.missing;
     final (String title, Widget body) = switch (run.status) {
       RunStatus.success => (
         t.resultSuccess,
-        // selectable: to copy where the file went
-        SelectionArea(
-          child: Text(
-            run.location ?? '—',
-            style: AppText.mono.copyWith(
-              fontSize: 12,
-              color: colors.text.primary,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
+          children: [
+            // selectable: to copy where the file went
+            SelectionArea(
+              child: Text(
+                run.location ?? '—',
+                style: AppText.mono.copyWith(
+                  fontSize: 12,
+                  // gone: struck through
+                  color: gone ? colors.text.subtle : colors.text.primary,
+                  decoration: gone ? TextDecoration.lineThrough : null,
+                  decorationColor: colors.text.subtle,
+                ),
+              ),
             ),
-          ),
+            if (why != null)
+              Text(
+                why,
+                style: app.styles.s.copyWith(color: colors.text.secondary),
+              ),
+          ],
         ),
       ),
       RunStatus.failed => (
@@ -367,6 +388,35 @@ class _Result extends StatelessWidget {
               ],
             ),
           ),
+          // once the detail says what can be done with the file
+          if (run.backup != null) ...[
+            12.gap(),
+            Tooltip(
+              message: why ?? '',
+              // the secondary button looks the same disabled: dim it
+              child: Opacity(
+                opacity: why == null ? 1 : 0.45,
+                child: PrimaryButton.secondary(
+                  title: t.download,
+                  icon: app.assets.icons.actions.download,
+                  color: colors.surface.control,
+                  h: 36,
+                  horizontalPadding: 14,
+                  onPressed: why != null
+                      ? null
+                      : () async {
+                          final root = app.context;
+                          final error = await context
+                              .read<RunsCubit>()
+                              .download(run, workspace: workspace);
+                          if (error != null && root.mounted) {
+                            app.snack.showError(message: error, context: root);
+                          }
+                        },
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

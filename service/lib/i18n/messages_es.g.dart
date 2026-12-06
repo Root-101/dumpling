@@ -71,6 +71,9 @@ class ServiceMessages$errors$es implements ServiceMessages$errors$en {
 
   // Translations
   @override
+  String get secretsUnreadable =>
+      'Las credenciales guardadas no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escríbelas de nuevo.';
+  @override
   late final ServiceMessages$errors$auth$es auth =
       ServiceMessages$errors$auth$es._(_root);
   @override
@@ -225,6 +228,21 @@ class ServiceMessages$errors$runs$es implements ServiceMessages$errors$runs$en {
   @override
   String notFound({required Object id}) =>
       'La ejecución "${id}" no existe en este workspace.';
+  @override
+  String get backupUnavailable =>
+      'El backup de esta ejecución ya no se puede descargar.';
+  @override
+  String credentialsUnreadable({required Object name}) =>
+      'Las credenciales del destino "${name}" no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escribe de nuevo la clave secreta en el destino.';
+  @override
+  String get backupMissing =>
+      'El backup ya no está en el destino: se eliminó o se movió fuera de Dumpling.';
+  @override
+  String get downloadExpired =>
+      'Este enlace de descarga caducó o ya se usó: pide uno nuevo.';
+  @override
+  String backupUnreadable({required Object message}) =>
+      'El destino no entregó el backup: ${message}';
 }
 
 // Path: errors.transfer
@@ -350,6 +368,7 @@ class ServiceMessages$alerts$test$es implements ServiceMessages$alerts$test$en {
 extension on ServiceMessagesEs {
   dynamic _flatMapFunction(String path) {
     return switch (path) {
+      'errors.secretsUnreadable' => 'Las credenciales guardadas no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escríbelas de nuevo.',
       'errors.auth.invalidCredentials' => 'Usuario o contraseña incorrectos',
       'errors.auth.tooManyLoginAttempts' =>
         'Demasiados intentos de inicio de sesión fallidos',
@@ -384,6 +403,17 @@ extension on ServiceMessagesEs {
       'errors.runs.notFound' => ({
         required Object id,
       }) => 'La ejecución "${id}" no existe en este workspace.',
+      'errors.runs.backupUnavailable' =>
+        'El backup de esta ejecución ya no se puede descargar.',
+      'errors.runs.credentialsUnreadable' => ({
+        required Object name,
+      }) => 'Las credenciales del destino "${name}" no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escribe de nuevo la clave secreta en el destino.',
+      'errors.runs.backupMissing' => 'El backup ya no está en el destino: se eliminó o se movió fuera de Dumpling.',
+      'errors.runs.downloadExpired' =>
+        'Este enlace de descarga caducó o ya se usó: pide uno nuevo.',
+      'errors.runs.backupUnreadable' => ({
+        required Object message,
+      }) => 'El destino no entregó el backup: ${message}',
       'errors.transfer.notAnExport' =>
         'No es un fichero exportado por Dumpling',
       'errors.transfer.version' => ({

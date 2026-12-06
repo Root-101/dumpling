@@ -26,6 +26,11 @@ enum CheckStatus {
   failed,
 }
 
+/// Whether a destination may do something, as its last test or run found.
+/// [unknown]: not checked yet (to read, a backup must exist), or the check
+/// itself failed.
+enum CheckPermission { allowed, denied, unknown }
+
 class ConnectionCheck {
   final CheckStatus status;
 
@@ -39,6 +44,11 @@ class ConnectionCheck {
   final int durationMs;
   final DateTime checkedAt;
 
+  /// Of a destination that connected (it can write): whether it can also
+  /// delete, which the retention needs, and read, which a download needs.
+  final CheckPermission? canDelete;
+  final CheckPermission? canRead;
+
   ConnectionCheck({
     required this.status,
     String? serverVersion,
@@ -46,6 +56,8 @@ class ConnectionCheck {
     String? message,
     required this.durationMs,
     required this.checkedAt,
+    this.canDelete,
+    this.canRead,
   }) : serverVersion = serverVersion == null ? null : clipText(serverVersion),
        message = message == null ? null : clipText(message);
 
@@ -57,7 +69,32 @@ class ConnectionCheck {
         message: json['message'] as String?,
         durationMs: json['duration_ms'] as int,
         checkedAt: DateTime.parse(json['checked_at'] as String),
+        canDelete: _permission(json, 'delete'),
+        canRead: _permission(json, 'read'),
       );
+
+  /// Null in the checks of before 0.4.0 and in those of a source.
+  static CheckPermission? _permission(Map<String, dynamic> json, String name) {
+    final value = (json['permissions'] as Map<String, dynamic>?)?[name];
+    return value == null
+        ? null
+        : CheckPermission.values.byName(value as String);
+  }
+
+  /// This check with what a run found about a permission.
+  ConnectionCheck withPermissions({
+    CheckPermission? canDelete,
+    CheckPermission? canRead,
+  }) => ConnectionCheck(
+    status: status,
+    serverVersion: serverVersion,
+    toolVersion: toolVersion,
+    message: message,
+    durationMs: durationMs,
+    checkedAt: checkedAt,
+    canDelete: canDelete ?? this.canDelete ?? CheckPermission.unknown,
+    canRead: canRead ?? this.canRead ?? CheckPermission.unknown,
+  );
 
   Map<String, Object?> toJson() => {
     'status': status.name,
@@ -66,5 +103,12 @@ class ConnectionCheck {
     'message': message,
     'duration_ms': durationMs,
     'checked_at': checkedAt.toJsonDate(),
+    'permissions': canDelete == null && canRead == null
+        ? null
+        : {
+            'write': CheckPermission.allowed.name,
+            'delete': (canDelete ?? CheckPermission.unknown).name,
+            'read': (canRead ?? CheckPermission.unknown).name,
+          },
   };
 }

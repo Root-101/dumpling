@@ -202,6 +202,30 @@ def main():
     failed = call('GET', f'/workspaces/{ws}/runs?status=failed', expect=200)
     check(len(failed) == 1, 'and filters them by status')
 
+    step('download and retention')
+    kept = call('GET', f'/workspaces/{ws}/configs', expect=200)[0]
+    backup = call('GET', f'/workspaces/{ws}/runs?config={kept["id"]}', expect=200)[0]
+    bucket_now = call('GET', f'/workspaces/{ws}/destinations/{bucket}', expect=200)
+    check(bucket_now['last_check']['permissions'] == {
+        'write': 'allowed', 'delete': 'allowed', 'read': 'allowed'},
+        'the bucket can write, delete and read')
+    link = call('POST', f'/workspaces/{ws}/runs/{backup["id"]}/download', expect=201)
+    with urllib.request.urlopen(E['DUMPLING_URL'].rstrip('/') + link['url']) as response:
+        check(len(response.read()) == backup['size_bytes'], 'the download is the whole backup')
+    call('PUT', f'/workspaces/{ws}/configs/{kept["id"]}', {
+        **{k: kept[k] for k in ('name', 'source_id', 'destination_id', 'folder', 'schedule',
+                                'compression', 'object_key')}, 'keep_last': 1}, expect=200)
+    run = run_now(ws, kept['id'])
+    check(any(line['message'] == 'Retention: deleted 1 backup' for line in run['log']),
+          'the next run deletes the older backup')
+    gone = call('GET', f'/workspaces/{ws}/runs/{backup["id"]}', expect=200)
+    check(gone['backup'] == 'deleted' and gone['deleted_at'], 'its run says so')
+    try:
+        s3_get(backup['location'].split('/', 1)[1])
+        check(False, 'the object is gone from the bucket')
+    except Exception:
+        check(True, 'the object is gone from the bucket')
+
     step('Dumpling as a source')
     itself = call('POST', f'/workspaces/{ws}/sources', {
         'name': 'this-dumpling', 'type': 'dumpling', 'settings': {}}, expect=201)['id']

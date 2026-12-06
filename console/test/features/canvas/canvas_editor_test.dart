@@ -352,12 +352,12 @@ void main() {
       );
       await settle();
       expect(cubit.state.data.selectedId, 'j1');
-      expect(find.text('Step 1 of 3'), findsNothing);
+      expect(find.text('Step 1 of 4'), findsNothing);
       expect(find.byTooltip('Run now'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Edit config'));
       await settle();
-      expect(find.text('Step 1 of 3'), findsOneWidget);
+      expect(find.text('Step 1 of 4'), findsOneWidget);
       expect(find.widgetWithText(TextField, '0 2 * * *'), findsOneWidget);
 
       // the frequency rewrites the cron field, in the dialog only
@@ -382,7 +382,7 @@ void main() {
       await tester.pump();
 
       // an extension in the key is refused, and Next waits for it
-      expect(find.text('Step 2 of 3'), findsOneWidget);
+      expect(find.text('Step 2 of 4'), findsOneWidget);
       await tester.enterText(
         find.widgetWithText(TextField, '{yyyy}/{MM}/{dd}'),
         '{db}/{yyyy}.sql',
@@ -403,8 +403,14 @@ void main() {
       await tester.tap(find.widgetWithText(PrimaryButton, 'Next'));
       await tester.pump();
 
+      // the advanced settings: a retention, off until asked for
+      expect(find.text('Step 3 of 4'), findsOneWidget);
+      expect(find.text('Off: every backup is kept'), findsOneWidget);
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Next'));
+      await tester.pump();
+
       // the review has it all, and Save changes applies it to the canvas
-      expect(find.text('Step 3 of 3'), findsOneWidget);
+      expect(find.text('Step 4 of 4'), findsOneWidget);
       expect(find.text('NEXT RUN WRITES'), findsOneWidget);
       await tester.tap(find.widgetWithText(PrimaryButton, 'Save changes'));
       for (var i = 0; i < 5; i++) {

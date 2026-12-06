@@ -446,7 +446,18 @@ class _DestinationsScreenState extends State<DestinationsScreen>
         '$used',
         style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
       ),
-      ConnectionStatusLabel(check: destination.lastCheck, testing: testing),
+      Row(
+        spacing: 8,
+        children: [
+          Flexible(
+            child: ConnectionStatusLabel(
+              check: destination.lastCheck,
+              testing: testing,
+            ),
+          ),
+          if (!testing) DestinationChecksTag(destination.lastCheck),
+        ],
+      ),
       _buildMenu(data, destination),
     ];
   }
@@ -615,6 +626,10 @@ class _DestinationsScreenState extends State<DestinationsScreen>
                     testing: data.testing.contains(destination.id),
                   ),
                 ),
+                if (!data.testing.contains(destination.id)) ...[
+                  8.gap(),
+                  DestinationChecksTag(destination.lastCheck),
+                ],
               ],
             ),
           ),

@@ -29,7 +29,10 @@ class RunModel {
   /// With [withLog], the lines of its log too (only the detail has them).
   final bool withLog;
 
-  RunModel(this.row, {this.withLog = false});
+  /// What can be done with its file (only the detail says it).
+  final BackupState? backup;
+
+  RunModel(this.row, {this.withLog = false, this.backup});
 
   Map<String, Object?> toJson() => {
     'id': row.id,
@@ -46,6 +49,11 @@ class RunModel {
     'key_id': row.keyId,
     'key_name': row.keyName,
     'location': row.location,
+    'destination_id': row.destinationId,
+    'object_key': row.objectKey,
+    'deleted_at': row.deletedAt?.toJsonDate(),
+    'missing_at': row.missingAt?.toJsonDate(),
+    'backup': ?backup?.json,
     'size_bytes': row.sizeBytes,
     'error': row.error,
     'started_at': row.startedAt.toJsonDate(),

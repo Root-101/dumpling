@@ -27,8 +27,9 @@ class S3ClientException implements Exception {
 }
 
 /// The few S3 calls Dumpling needs, signed with SigV4, against any
-/// S3-compatible endpoint (AWS, R2, MinIO, feather-io…). A destination only
-/// writes: no listing, reading or deleting objects.
+/// S3-compatible endpoint (AWS, R2, MinIO, feather-io…). A destination
+/// writes, deletes the backups its retention drops and reads the one that is
+/// downloaded: it never lists a bucket.
 class S3Client {
   /// To connect, and to answer a request without a body.
   static const Duration timeout = Duration(seconds: 10);
@@ -194,10 +195,129 @@ class S3Client {
     await _send('DELETE', key, query: {'uploadId': uploadId});
   }
 
+  /// Deletes [key]. S3 answers the same whether it existed or not.
+  Future<void> deleteObject(String key) => _retrying(
+    'A delete failed, trying again',
+    {'key': key},
+    () => _send('DELETE', key),
+  );
+
+  /// Reads the first byte of [key]: whether the access key may read it.
+  Future<void> readFirstByte(String key) =>
+      _send('GET', key, headers: const {'range': 'bytes=0-0'});
+
+  /// The object [key] as it comes, with its size when S3 says it. The
+  /// connection stays open until the stream ends or is cancelled.
+  Future<({Stream<List<int>> data, int? length})> getObject(String key) async {
+    final (:client, :response, :wait) = await _open('GET', key);
+    if (response.statusCode >= 300) {
+      try {
+        throw await _failure(response, wait);
+      } finally {
+        client.close(force: true);
+      }
+    }
+    var closed = false;
+    void close() {
+      if (!closed) client.close(force: true);
+      closed = true;
+    }
+
+    final length = response.contentLength;
+    return (
+      // a server that stops sending must not hold the download forever
+      data: response
+          .timeout(
+            transferTimeout,
+            onTimeout: (sink) => sink
+              ..addError(
+                S3ClientException(
+                  'Timed out after ${transferTimeout.inSeconds} s',
+                ),
+              )
+              ..close(),
+          )
+          .transform(
+            StreamTransformer<List<int>, List<int>>.fromHandlers(
+              handleDone: (sink) {
+                close();
+                sink.close();
+              },
+              handleError: (error, stackTrace, sink) {
+                close();
+                sink.addError(
+                  error is S3ClientException
+                      ? error
+                      : S3ClientException('$error'),
+                  stackTrace,
+                );
+              },
+            ),
+          ),
+      length: length < 0 ? null : length,
+    );
+  }
+
   Future<({String body, String? etag})> _send(
     String method,
     String key, {
     Map<String, String> query = const {},
+    Map<String, String> headers = const {},
+    Uint8List? body,
+  }) async {
+    final (:client, :response, :wait) = await _open(
+      method,
+      key,
+      query: query,
+      extra: headers,
+      body: body,
+    );
+    try {
+      if (response.statusCode >= 300) throw await _failure(response, wait);
+      final answer = await _guard(_read(response).timeout(wait), wait);
+      return (body: answer, etag: response.headers.value('etag'));
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// What S3 answered instead of doing it.
+  static Future<S3ClientException> _failure(
+    HttpClientResponse response,
+    Duration wait,
+  ) async {
+    final answer = await _guard(_read(response).timeout(wait), wait);
+    return S3ClientException(
+      _tag(answer, 'Message') ?? 'HTTP ${response.statusCode}',
+      status: response.statusCode,
+      code: _tag(answer, 'Code'),
+    );
+  }
+
+  /// [call], with the failures of the network as [S3ClientException].
+  static Future<T> _guard<T>(Future<T> call, Duration wait) async {
+    try {
+      return await call;
+    } on SocketException catch (e) {
+      throw S3ClientException(e.osError?.message ?? e.message);
+    } on HandshakeException catch (e) {
+      throw S3ClientException(e.message);
+    } on HttpException catch (e) {
+      // Not an HTTP answer: http on a TLS port, a server that hangs up
+      throw S3ClientException(e.message);
+    } on TimeoutException {
+      throw S3ClientException('Timed out after ${wait.inSeconds} s');
+    }
+  }
+
+  /// Sends the signed request and returns its answer, not read yet: the
+  /// caller closes [client]. [extra] headers go unsigned.
+  Future<({HttpClient client, HttpClientResponse response, Duration wait})>
+  _open(
+    String method,
+    String key, {
+    Map<String, String> query = const {},
+    Map<String, String> extra = const {},
     Uint8List? body,
   }) async {
     final keyPath = key.split('/').map(SigV4Signer.uriEncode).join('/');
@@ -244,42 +364,30 @@ class S3Client {
       // a small compressed answer would grow past [maxAnswer] in memory
       ..autoUncompress = false;
     try {
-      final request = await client.openUrl(method, uri).timeout(timeout);
-      // dart:io asks for gzip; without autoUncompress the answer must come plain
-      request.headers.removeAll(HttpHeaders.acceptEncodingHeader);
-      headers.forEach((name, value) {
-        if (name != 'host') request.headers.set(name, value);
-      });
-      request.headers.set(
-        'authorization',
-        '${SigV4Signer.algorithm} Credential=$accessKeyId/$scope, '
-            'SignedHeaders=$signedHeaders, Signature=$signature',
-      );
-      if (body != null) {
-        request.contentLength = body.length;
-        request.add(body);
-      }
-      final response = await request.close().timeout(wait);
-      final answer = await _read(response).timeout(wait);
-      if (response.statusCode >= 300) {
-        throw S3ClientException(
-          _tag(answer, 'Message') ?? 'HTTP ${response.statusCode}',
-          status: response.statusCode,
-          code: _tag(answer, 'Code'),
+      return await _guard(() async {
+        final request = await client.openUrl(method, uri).timeout(timeout);
+        // dart:io asks for gzip; without autoUncompress the answer must come
+        // plain
+        request.headers.removeAll(HttpHeaders.acceptEncodingHeader);
+        headers.forEach((name, value) {
+          if (name != 'host') request.headers.set(name, value);
+        });
+        extra.forEach(request.headers.set);
+        request.headers.set(
+          'authorization',
+          '${SigV4Signer.algorithm} Credential=$accessKeyId/$scope, '
+              'SignedHeaders=$signedHeaders, Signature=$signature',
         );
-      }
-      return (body: answer, etag: response.headers.value('etag'));
-    } on SocketException catch (e) {
-      throw S3ClientException(e.osError?.message ?? e.message);
-    } on HandshakeException catch (e) {
-      throw S3ClientException(e.message);
-    } on HttpException catch (e) {
-      // Not an HTTP answer: http on a TLS port, a server that hangs up
-      throw S3ClientException(e.message);
-    } on TimeoutException {
-      throw S3ClientException('Timed out after ${wait.inSeconds} s');
-    } finally {
+        if (body != null) {
+          request.contentLength = body.length;
+          request.add(body);
+        }
+        final response = await request.close().timeout(wait);
+        return (client: client, response: response, wait: wait);
+      }(), wait);
+    } catch (_) {
       client.close(force: true);
+      rethrow;
     }
   }
 

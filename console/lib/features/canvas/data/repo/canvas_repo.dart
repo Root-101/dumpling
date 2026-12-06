@@ -63,6 +63,28 @@ class CanvasRepo {
       throw ExceptionConverter.parse(e);
     }
   }
+
+  /// How many backups the next run of config [id] would delete with this
+  /// retention, before it is saved
+  Future<int> nextDeletes({
+    required String workspace,
+    required String id,
+    int? keepLast,
+    int? keepDays,
+    String? token,
+  }) async {
+    try {
+      return await client.nextDeletes(
+        workspace: workspace,
+        id: id,
+        keepLast: keepLast,
+        keepDays: keepDays,
+        token: token,
+      );
+    } catch (e) {
+      throw ExceptionConverter.parse(e);
+    }
+  }
 }
 
 extension CanvasResponseMapping on CanvasResponse {
@@ -89,6 +111,9 @@ extension CanvasResponseMapping on CanvasResponse {
       settings: json['settings'],
       folders: (json['folders'] as List).cast<String>(),
       pos: position(json) ?? Offset.zero,
+      canDelete: ConnectionCheckResponse.permission(
+        json['last_check']?['permissions']?['delete'],
+      ),
     );
 
     BackupConfig config(Map<String, dynamic> json) {
@@ -106,6 +131,8 @@ extension CanvasResponseMapping on CanvasResponse {
         compression: json['compression'],
         objectKey: json['object_key'],
         enabled: json['enabled'],
+        keepLast: json['keep_last'],
+        keepDays: json['keep_days'],
         nextRun: next == null ? null : DateTime.parse(next),
         lastRun: last == null ? null : LastRun.fromJson(last),
       );
@@ -305,6 +332,8 @@ extension CanvasDataMapping on CanvasData {
               'compression': ?c.compression,
               'object_key': ?c.objectKey,
               'enabled': c.enabled,
+              'keep_last': c.keepLast,
+              'keep_days': c.keepDays,
             },
       ],
     );
