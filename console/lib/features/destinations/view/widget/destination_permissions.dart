@@ -15,6 +15,44 @@ class DestinationPermissions extends StatelessWidget {
       check.status == CheckStatus.connected &&
       check.canDelete != null;
 
+  /// The three checks of a test, for the box of the form: writing runs
+  /// first, and a test that didn't connect checked nothing else
+  static List<TestCheck> checks(
+    ConnectionCheckModel? check, {
+    required bool testing,
+  }) {
+    final t = app.intl.destinations.perms;
+    final connected = !testing && check?.status == CheckStatus.connected;
+    TestCheckState of(CheckPermission? permission) => switch (permission) {
+      CheckPermission.allowed when connected => TestCheckState.ok,
+      CheckPermission.denied when connected => TestCheckState.failed,
+      _ => TestCheckState.pending,
+    };
+    final read = of(check?.canRead);
+    return [
+      (
+        label: t.write,
+        detail: t.writeHow,
+        state: testing
+            ? TestCheckState.running
+            : check == null
+            ? TestCheckState.pending
+            : connected
+            ? TestCheckState.ok
+            : TestCheckState.failed,
+      ),
+      (
+        label: t.read,
+        // connected and still not known: no backup to read yet
+        detail: connected && read == TestCheckState.pending
+            ? t.readHowLater
+            : t.readHow,
+        state: read,
+      ),
+      (label: t.delete, detail: t.deleteHow, state: of(check?.canDelete)),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final check = this.check;

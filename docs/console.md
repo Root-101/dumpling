@@ -344,9 +344,10 @@ The same dialog in three steps:
    and `s3:AbortMultipartUpload` for the backups, `s3:DeleteObject` for retention and
    `s3:GetObject` to download a backup. The connection test starts a multipart upload at the bucket
    root and aborts it, so it proves the key, the bucket and the write permission without leaving
-   anything behind; *Next* waits for one that connects. Under its result, what else the key may
-   do: *Delete* and *Read*, each *Allowed*, *Denied* or *Not checked* (reading can only be checked
-   once a backup was written there).
+   anything behind; *Next* waits for one that connects. Under its result, its three checks, each
+   with what it does and a mark (✓ passed, ✕ denied, a dot while not checked): *Write*, *Read*
+   (it reads the newest backup, so it waits for the first one) and *Delete*. A test that doesn't
+   connect stops at *Write*.
 3. **Folders:** the summary and the folders (optional), dragged by their handle into the order
    they keep. Each new folder is tested the same way (*Check n folders*) before saving; editing,
    the saved ones count as tested until the connection changes.

@@ -412,6 +412,11 @@ destinations:
     deleteDenied: "Retention can't delete here"
     readDenied: "Backups can't be downloaded"
     readLater: "It can't be checked yet: no backup has been written here"
+    checks: 'Checks'
+    writeHow: 'starts and aborts a multipart upload'
+    readHow: 'reads the first byte of the newest backup'
+    readHowLater: 'checked once a backup has been written here'
+    deleteHow: "asks to delete a key that doesn't exist"
   foldersHelp: 'Optional. Each folder is a connection point on the canvas; with folders, the bucket root is not one. Each new folder is checked before saving.'
   testIdle: 'Dumpling starts and aborts a multipart upload at the bucket root; nothing is left in the bucket.'
   foldersPending(plural, param=n):

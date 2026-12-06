@@ -68,6 +68,54 @@ void main() {
     expect(of({'delete': 'perhaps'}).canDelete, CheckPermission.unknown);
   });
 
+  test('The checks of a destination test, as its box lists them', () {
+    List<TestCheckState> states(
+      ConnectionCheckModel? check, {
+      bool testing = false,
+    }) => [
+      for (final c in DestinationPermissions.checks(check, testing: testing))
+        c.state,
+    ];
+    ConnectionCheckModel check(
+      CheckStatus status, {
+      CheckPermission? canDelete,
+      CheckPermission? canRead,
+    }) => ConnectionCheckModel(
+      status: status,
+      checkedAt: DateTime.utc(2026, 10, 20),
+      canDelete: canDelete,
+      canRead: canRead,
+    );
+    const pending = TestCheckState.pending;
+
+    expect(states(null), [pending, pending, pending]);
+    expect(states(null, testing: true), [
+      TestCheckState.running,
+      pending,
+      pending,
+    ]);
+    expect(states(check(CheckStatus.failed)), [
+      TestCheckState.failed,
+      pending,
+      pending,
+    ]);
+    // write, read, delete: reading waits for a first backup
+    final connected = check(
+      CheckStatus.connected,
+      canDelete: CheckPermission.denied,
+      canRead: CheckPermission.unknown,
+    );
+    expect(states(connected), [
+      TestCheckState.ok,
+      pending,
+      TestCheckState.failed,
+    ]);
+    expect(
+      DestinationPermissions.checks(connected, testing: false)[1].detail,
+      'checked once a backup has been written here',
+    );
+  });
+
   group('download', () {
     late _MockRepo repo;
     late RunsCubit cubit;

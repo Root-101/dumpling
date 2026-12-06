@@ -428,26 +428,19 @@ class _DestinationFormState extends State<DestinationForm> {
                     BlocBuilder<DestinationFormCubit, DestinationFormState>(
                       builder: (context, state) {
                         final testing = state is DestinationFormTestingState;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ConnectionTestBanner(
-                              check: _check,
-                              testing: testing,
-                              onTest: _test,
-                              idleSub: app.intl.destinations.testIdle,
-                              connectedSub: (_) =>
-                                  app.intl.destinations.connectedSub(
-                                    bucket: _bucketController.text.trim(),
-                                  ),
-                            ),
-                            // what else the access key may do
-                            if (!testing &&
-                                DestinationPermissions.has(_check)) ...[
-                              app.dimensions.padding.m.gap(),
-                              DestinationPermissions(_check),
-                            ],
-                          ],
+                        return ConnectionTestBanner(
+                          check: _check,
+                          testing: testing,
+                          onTest: _test,
+                          idleSub: app.intl.destinations.testIdle,
+                          connectedSub: (_) =>
+                              app.intl.destinations.connectedSub(
+                                bucket: _bucketController.text.trim(),
+                              ),
+                          checks: DestinationPermissions.checks(
+                            _check,
+                            testing: testing,
+                          ),
                         );
                       },
                     ),

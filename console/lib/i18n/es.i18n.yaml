@@ -412,6 +412,11 @@ destinations:
     deleteDenied: 'La retención no puede eliminar aquí'
     readDenied: 'Los backups no se pueden descargar'
     readLater: 'Todavía no se puede comprobar: aún no se ha escrito ningún backup aquí'
+    checks: 'Comprobaciones'
+    writeHow: 'inicia y aborta una subida multiparte'
+    readHow: 'lee el primer byte del backup más reciente'
+    readHowLater: 'se comprueba cuando se haya escrito un backup aquí'
+    deleteHow: 'pide eliminar una clave que no existe'
   foldersHelp: 'Opcionales. Cada carpeta es un punto de conexión del canvas; con carpetas, la raíz del bucket no lo es. Cada carpeta nueva se prueba antes de guardar.'
   testIdle: 'Dumpling inicia y cancela una subida multipart en la raíz del bucket; no queda nada en el bucket.'
   foldersPending(plural, param=n):

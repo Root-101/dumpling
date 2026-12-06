@@ -1912,6 +1912,17 @@ class AppTexts$destinations$perms$es implements AppTexts$destinations$perms$en {
   @override
   String get readLater =>
       'Todavía no se puede comprobar: aún no se ha escrito ningún backup aquí';
+  @override
+  String get checks => 'Comprobaciones';
+  @override
+  String get writeHow => 'inicia y aborta una subida multiparte';
+  @override
+  String get readHow => 'lee el primer byte del backup más reciente';
+  @override
+  String get readHowLater =>
+      'se comprueba cuando se haya escrito un backup aquí';
+  @override
+  String get deleteHow => 'pide eliminar una clave que no existe';
 }
 
 // Path: destinations.typeSub
@@ -3054,6 +3065,15 @@ extension on AppTextsEs {
           'destinations.perms.readDenied' =>
             'Los backups no se pueden descargar',
           'destinations.perms.readLater' => 'Todavía no se puede comprobar: aún no se ha escrito ningún backup aquí',
+          'destinations.perms.checks' => 'Comprobaciones',
+          'destinations.perms.writeHow' =>
+            'inicia y aborta una subida multiparte',
+          'destinations.perms.readHow' =>
+            'lee el primer byte del backup más reciente',
+          'destinations.perms.readHowLater' =>
+            'se comprueba cuando se haya escrito un backup aquí',
+          'destinations.perms.deleteHow' =>
+            'pide eliminar una clave que no existe',
           'destinations.foldersHelp' => 'Opcionales. Cada carpeta es un punto de conexión del canvas; con carpetas, la raíz del bucket no lo es. Cada carpeta nueva se prueba antes de guardar.',
           'destinations.testIdle' => 'Dumpling inicia y cancela una subida multipart en la raíz del bucket; no queda nada en el bucket.',
           'destinations.foldersPending' =>
@@ -3249,6 +3269,9 @@ extension on AppTextsEs {
             'día de la semana (0–6, domingo = 0)',
           'canvas.inspector.cronExample.hourly' => 'Cada hora, en punto',
           'canvas.inspector.cronExample.quarter' => 'Cada 15 minutos',
+          _ => null,
+        } ??
+        switch (path) {
           'canvas.inspector.cronExample.daily' => 'Todos los días a las 02:00',
           'canvas.inspector.cronExample.sundays' => 'Los domingos a las 03:00',
           'canvas.inspector.cronExample.monthly' =>
@@ -3257,9 +3280,6 @@ extension on AppTextsEs {
             '* es cualquier valor, */n cada n, a-b un rango y a,b una lista.',
           'canvas.inspector.connectDestination' =>
             'Conecta un destino para elegir dónde se guarda.',
-          _ => null,
-        } ??
-        switch (path) {
           'canvas.inspector.relativeToFolder' => ({
             required String folder,
           }) => 'Relativa a la carpeta ${folder}. La extensión se agrega según el formato del dump y la compresión.',

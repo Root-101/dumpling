@@ -9,7 +9,8 @@
   recent runs.
 - **Download** in the detail of a run that succeeded, through the service; off, with the reason,
   when the backup is gone or can't be read.
-- The detail and the form of a destination show what its access key may do: write, delete and read.
+- The detail of a destination shows what its access key may do (write, delete and read), and the
+  test of its form lists them as its three checks.
 - An API key can have *Download* (`run.download`), marked only by *Full access*.
 - The steps of a dialog share its width by the length of their names: four fit.
 

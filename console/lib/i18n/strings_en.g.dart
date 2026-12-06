@@ -2557,6 +2557,21 @@ class AppTexts$destinations$perms$en {
   /// en: 'It can't be checked yet: no backup has been written here'
   String get readLater =>
       'It can\'t be checked yet: no backup has been written here';
+
+  /// en: 'Checks'
+  String get checks => 'Checks';
+
+  /// en: 'starts and aborts a multipart upload'
+  String get writeHow => 'starts and aborts a multipart upload';
+
+  /// en: 'reads the first byte of the newest backup'
+  String get readHow => 'reads the first byte of the newest backup';
+
+  /// en: 'checked once a backup has been written here'
+  String get readHowLater => 'checked once a backup has been written here';
+
+  /// en: 'asks to delete a key that doesn't exist'
+  String get deleteHow => 'asks to delete a key that doesn\'t exist';
 }
 
 // Path: destinations.typeSub
@@ -3857,6 +3872,15 @@ extension on AppTexts {
           'destinations.perms.readDenied' => 'Backups can\'t be downloaded',
           'destinations.perms.readLater' =>
             'It can\'t be checked yet: no backup has been written here',
+          'destinations.perms.checks' => 'Checks',
+          'destinations.perms.writeHow' =>
+            'starts and aborts a multipart upload',
+          'destinations.perms.readHow' =>
+            'reads the first byte of the newest backup',
+          'destinations.perms.readHowLater' =>
+            'checked once a backup has been written here',
+          'destinations.perms.deleteHow' =>
+            'asks to delete a key that doesn\'t exist',
           'destinations.foldersHelp' => 'Optional. Each folder is a connection point on the canvas; with folders, the bucket root is not one. Each new folder is checked before saving.',
           'destinations.testIdle' => 'Dumpling starts and aborts a multipart upload at the bucket root; nothing is left in the bucket.',
           'destinations.foldersPending' =>
@@ -4048,6 +4072,9 @@ extension on AppTexts {
             'day of week (0–6, Sunday = 0)',
           'canvas.inspector.cronExample.hourly' => 'Every hour, on the hour',
           'canvas.inspector.cronExample.quarter' => 'Every 15 minutes',
+          _ => null,
+        } ??
+        switch (path) {
           'canvas.inspector.cronExample.daily' => 'Every day at 02:00',
           'canvas.inspector.cronExample.sundays' => 'Sundays at 03:00',
           'canvas.inspector.cronExample.monthly' =>
@@ -4056,9 +4083,6 @@ extension on AppTexts {
             '* means every value, */n every n, a-b a range and a,b a list.',
           'canvas.inspector.connectDestination' =>
             'Connect a destination to choose where it goes.',
-          _ => null,
-        } ??
-        switch (path) {
           'canvas.inspector.relativeToFolder' => ({
             required String folder,
           }) => 'Relative to the folder ${folder}. The extension is added from the dump format and the compression.',
