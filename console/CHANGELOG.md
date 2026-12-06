@@ -16,6 +16,9 @@
 - An API key can have *Download* (`run.download`), marked only by *Full access*.
 - The steps of a dialog share its width by the length of their names: four fit.
 - A placeholder chip of an alert's message adds it where the cursor is, not at the end.
+- The object key of a config has its placeholders as chips under it, as the message of an alert:
+  a click adds one where the cursor is. In both, the tooltip of a chip says what it writes, and
+  the message of an alert has the info icon that lists them.
 
 ## 0.3.0
 

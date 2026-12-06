@@ -158,7 +158,8 @@ Opened from its node (its pencil, or double click), with its id in a tag beside 
    writes to and without extension (the service adds `.dump` or `.sql`, and `.gz` with gzip). The
    info icon next to it lists its placeholders: `{yyyy}`, `{MM}`, `{dd}`, `{HH}`, `{mm}` (the start
    of the run, in UTC), `{db}` (the database) and `{run_id}` (different every run; without it, two
-   backups with the same key overwrite each other). Then the **compression**, gzip or none, with a
+   backups with the same key overwrite each other). Each is also a chip under the field: its
+   tooltip says what it writes, and a click adds it where the cursor is. Then the **compression**, gzip or none, with a
    warning when gzip goes on top of a custom dump, already compressed.
 3. **Advanced:** what most backups can leave as it is, said at the top. The **retention**, off by
    default: every backup is kept. Its switch shows the two rules, *Keep the last* N backups and
@@ -517,8 +518,9 @@ alert without touching its connection needs no new test, and a secret left empty
 
 *Message & save*: what it says (and the subject of an email). Both are optional, with the default
 shown as the hint; what is in braces (`{config}`, `{source}`, `{destination}`, `{error}`…) is
-replaced with the data of the run, the chips add one where the cursor is, and a preview shows it
-with an example.
+replaced with the data of the run. The info icon by *Message* lists them; each is a chip under
+the field, with what it writes in its tooltip, and a click adds it where the cursor is. A preview
+shows the message with an example.
 
 ![New alert, its message](design/screens/43-alert-message.png)
 

@@ -206,9 +206,9 @@ void main() {
 
   test('A placeholder goes where the cursor is, not at the end', () {
     const text = 'Failed:  on prod';
-    TextEditingValue at(TextSelection selection) => AlertForm.insert(
+    TextEditingValue at(TextSelection selection) => insertAtCursor(
       TextEditingValue(text: text, selection: selection),
-      'config',
+      '{config}',
     );
 
     final cursor = at(const TextSelection.collapsed(offset: 8));
@@ -223,6 +223,13 @@ void main() {
     expect(
       at(const TextSelection.collapsed(offset: -1)).text,
       'Failed:  on prod{config}',
+    );
+  });
+
+  test('Every placeholder of an alert says what it writes', () {
+    expect(
+      [for (final (key, _) in AlertForm.placeholdersHelp()) key],
+      [for (final name in AlertForm.placeholders) '{$name}'],
     );
   });
 }

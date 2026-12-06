@@ -12,6 +12,8 @@ have the release candidates before 0.1.0 one by one.
 - **Download a backup** through the service, with its own permission for API keys.
 - The test of a destination says whether its access key can write, delete (retention) and read
   (downloads). The database is migrated when the service starts.
+- The placeholders of an object key and of the message of an alert are chips under the field,
+  each with what it writes: a click adds it where the cursor is.
 
 ## 0.3.0
 

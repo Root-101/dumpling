@@ -164,6 +164,9 @@ class AppTexts$common$en {
   /// en: 'Add'
   String get add => 'Add';
 
+  /// en: 'Click to add'
+  String get clickToAdd => 'Click to add';
+
   /// en: 'Saving…'
   String get saving => 'Saving…';
 
@@ -2299,6 +2302,13 @@ class AppTexts$alerts$en {
 
   /// en: 'Could not connect: connection refused'
   String get exampleError => 'Could not connect: connection refused';
+
+  /// en: 'Each placeholder is replaced with the data of the run that failed.'
+  String get placeholdersIntro =>
+      'Each placeholder is replaced with the data of the run that failed.';
+
+  late final AppTexts$alerts$placeholderHelp$en placeholderHelp =
+      AppTexts$alerts$placeholderHelp$en._(_root);
 }
 
 // Path: workspaces.transfer
@@ -3237,6 +3247,40 @@ class AppTexts$apiKeys$perm$en {
       'Save the whole canvas: it can add, change and delete sources, destinations and configs';
 }
 
+// Path: alerts.placeholderHelp
+class AppTexts$alerts$placeholderHelp$en {
+  AppTexts$alerts$placeholderHelp$en._(this._root);
+
+  final AppTexts _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Slug of the workspace'
+  String get workspace => 'Slug of the workspace';
+
+  /// en: 'Name of the config that failed'
+  String get config => 'Name of the config that failed';
+
+  /// en: 'Name of its source'
+  String get source => 'Name of its source';
+
+  /// en: 'Name of its destination'
+  String get destination => 'Name of its destination';
+
+  /// en: 'Why the run failed'
+  String get error => 'Why the run failed';
+
+  /// en: 'Id of the run'
+  String get runId => 'Id of the run';
+
+  /// en: 'When the run started, in UTC (2026-12-04T03:00:00.000Z)'
+  String get startedAt =>
+      'When the run started, in UTC (2026-12-04T03:00:00.000Z)';
+
+  /// en: 'How long the run took, in seconds (12 s)'
+  String get duration => 'How long the run took, in seconds (12 s)';
+}
+
 // Path: canvas.inspector.placeholderHelp
 class AppTexts$canvas$inspector$placeholderHelp$en {
   AppTexts$canvas$inspector$placeholderHelp$en._(this._root);
@@ -3352,6 +3396,7 @@ extension on AppTexts {
           'common.duplicate' => 'Duplicate',
           'common.delete' => 'Delete',
           'common.add' => 'Add',
+          'common.clickToAdd' => 'Click to add',
           'common.saving' => 'Saving…',
           'common.saveChanges' => 'Save changes',
           'common.noMatches' => 'Nothing matches your search',
@@ -4075,10 +4120,10 @@ extension on AppTexts {
           'canvas.inspector.cronField.weekday' =>
             'day of week (0–6, Sunday = 0)',
           'canvas.inspector.cronExample.hourly' => 'Every hour, on the hour',
-          'canvas.inspector.cronExample.quarter' => 'Every 15 minutes',
           _ => null,
         } ??
         switch (path) {
+          'canvas.inspector.cronExample.quarter' => 'Every 15 minutes',
           'canvas.inspector.cronExample.daily' => 'Every day at 02:00',
           'canvas.inspector.cronExample.sundays' => 'Sundays at 03:00',
           'canvas.inspector.cronExample.monthly' =>
@@ -4605,6 +4650,17 @@ extension on AppTexts {
           'alerts.messageHelpEmail' => 'Optional: empty sends the default. What is in braces is replaced with the data of the run, in the subject and in the message.',
           'alerts.preview' => 'Preview',
           'alerts.exampleError' => 'Could not connect: connection refused',
+          'alerts.placeholdersIntro' => 'Each placeholder is replaced with the data of the run that failed.',
+          'alerts.placeholderHelp.workspace' => 'Slug of the workspace',
+          'alerts.placeholderHelp.config' => 'Name of the config that failed',
+          'alerts.placeholderHelp.source' => 'Name of its source',
+          'alerts.placeholderHelp.destination' => 'Name of its destination',
+          'alerts.placeholderHelp.error' => 'Why the run failed',
+          'alerts.placeholderHelp.runId' => 'Id of the run',
+          'alerts.placeholderHelp.startedAt' =>
+            'When the run started, in UTC (2026-12-04T03:00:00.000Z)',
+          'alerts.placeholderHelp.duration' =>
+            'How long the run took, in seconds (12 s)',
           _ => null,
         };
   }

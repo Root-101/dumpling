@@ -71,16 +71,19 @@ class AlertForm extends StatefulWidget {
     );
   }
 
-  /// [value] with `{name}` where its cursor is (over what is selected), or
-  /// at the end of a message that was never clicked; the cursor after it.
-  static TextEditingValue insert(TextEditingValue value, String name) {
-    final at = value.selection.isValid
-        ? value.selection
-        : TextSelection.collapsed(offset: value.text.length);
-    return TextEditingValue(
-      text: value.text.replaceRange(at.start, at.end, '{$name}'),
-      selection: TextSelection.collapsed(offset: at.start + name.length + 2),
-    );
+  /// [placeholders] in braces, each with what it writes
+  static List<AppPlaceholder> placeholdersHelp() {
+    final h = app.intl.alerts.placeholderHelp;
+    return [
+      ('{workspace}', h.workspace),
+      ('{config}', h.config),
+      ('{source}', h.source),
+      ('{destination}', h.destination),
+      ('{error}', h.error),
+      ('{run_id}', h.runId),
+      ('{started_at}', h.startedAt),
+      ('{duration}', h.duration),
+    ];
   }
 
   final AlertModel? alert;
@@ -904,6 +907,10 @@ class _AlertFormState extends State<AlertForm> {
       AppFormInput(
         controller: _messageController,
         label: t.message,
+        richInfo: placeholdersInfo(
+          intro: t.placeholdersIntro,
+          items: AlertForm.placeholdersHelp(),
+        ),
         hint: AlertForm.defaultMessage,
         helperText: _email ? t.messageHelpEmail : t.messageHelp,
         minLines: 3,
@@ -915,39 +922,11 @@ class _AlertFormState extends State<AlertForm> {
         onChange: (_) => _changed(AlertFormField.message),
       ),
       app.dimensions.padding.s.gap(),
-      Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final name in AlertForm.placeholders)
-            Tooltip(
-              message: app.intl.common.add,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: () {
-                  _messageController.value = AlertForm.insert(
-                    _messageController.value,
-                    name,
-                  );
-                  _changed(AlertFormField.message);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.surface.control,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    '{$name}',
-                    style: mono.copyWith(color: colors.neutral.grey3),
-                  ),
-                ),
-              ),
-            ),
-        ],
+      AppPlaceholderChips(
+        items: AlertForm.placeholdersHelp(),
+        controller: _messageController,
+        maxLength: 2000,
+        onAdded: () => _changed(AlertFormField.message),
       ),
       app.dimensions.padding.l.gap(),
       Container(

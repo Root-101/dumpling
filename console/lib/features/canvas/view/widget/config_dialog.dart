@@ -453,6 +453,7 @@ class _ConfigDialogState extends State<ConfigDialog> {
         mono: true,
         maxLength: ConfigRules.maxObjectKeyLength,
         error: _keyError,
+        chips: _placeholders(),
         onChanged: (v) {
           final key = v.trim();
           _set(_c.copyWith(objectKey: () => key.isEmpty ? null : key));
@@ -839,6 +840,10 @@ class _Input extends StatefulWidget {
 
   /// Only digits can be typed
   final bool digits;
+
+  /// Under the field, what a tap writes where the cursor is, each with what
+  /// its tooltip says
+  final List<AppPlaceholder> chips;
   final ValueChanged<String> onChanged;
 
   const _Input({
@@ -851,6 +856,7 @@ class _Input extends StatefulWidget {
     this.enabled = true,
     this.suffix,
     this.digits = false,
+    this.chips = const [],
   });
 
   @override
@@ -885,6 +891,27 @@ class _InputState extends State<_Input> {
           borderRadius: app.dimensions.radius.s,
           borderSide: BorderSide(color: color, width: width),
         );
+    final field = _field(colors, border);
+    if (widget.chips.isEmpty) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        field,
+        AppPlaceholderChips(
+          items: widget.chips,
+          controller: _controller,
+          maxLength: widget.maxLength,
+          onAdded: () => widget.onChanged(_controller.text),
+        ),
+      ],
+    );
+  }
+
+  Widget _field(
+    AppColors colors,
+    OutlineInputBorder Function(Color, [double]) border,
+  ) {
     return TextField(
       controller: _controller,
       onChanged: widget.onChanged,
@@ -937,6 +964,20 @@ class _Label extends StatelessWidget {
   );
 }
 
+/// The placeholders of an object key and what each writes
+List<AppPlaceholder> _placeholders() {
+  final h = app.intl.canvas.inspector.placeholderHelp;
+  return [
+    ('{yyyy}', h.year),
+    ('{MM}', h.month),
+    ('{dd}', h.day),
+    ('{HH}', h.hour),
+    ('{mm}', h.minute),
+    ('{db}', h.db),
+    ('{run_id}', h.runId),
+  ];
+}
+
 /// Info icon by the object key: on hover or tap, what each placeholder writes
 /// (those of the service's `ObjectKey.render`)
 class _PlaceholdersInfo extends StatelessWidget {
@@ -945,37 +986,16 @@ class _PlaceholdersInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = app.intl.canvas.inspector;
-    final h = t.placeholderHelp;
     final colors = app.colors;
-    final mono = AppText.mono.copyWith(
-      fontSize: 12,
-      color: colors.brand.accent,
-    );
     return Tooltip(
       triggerMode: TooltipTriggerMode.tap,
       showDuration: const Duration(seconds: 30),
       constraints: const BoxConstraints(maxWidth: 380),
       padding: const EdgeInsets.all(12),
-      richMessage: TextSpan(
-        children: [
-          TextSpan(text: '${t.placeholdersIntro}\n'),
-          for (final (key, text) in [
-            ('{yyyy}', h.year),
-            ('{MM}', h.month),
-            ('{dd}', h.day),
-            ('{HH}', h.hour),
-            ('{mm}', h.minute),
-            ('{db}', h.db),
-            ('{run_id}', h.runId),
-          ]) ...[
-            TextSpan(text: '\n$key', style: mono),
-            TextSpan(text: '  $text'),
-          ],
-          TextSpan(
-            text: '\n\n${t.placeholdersOther}',
-            style: TextStyle(color: colors.text.subtle),
-          ),
-        ],
+      richMessage: placeholdersInfo(
+        intro: t.placeholdersIntro,
+        items: _placeholders(),
+        footer: t.placeholdersOther,
       ),
       child: Semantics(
         button: true,

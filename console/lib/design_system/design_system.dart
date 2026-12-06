@@ -18,6 +18,7 @@ export 'components/inputs/app_color_picker.dart';
 export 'components/inputs/app_field_warning.dart';
 export 'components/inputs/app_form_input.dart';
 export 'components/inputs/app_form_password_input.dart';
+export 'components/inputs/app_placeholders.dart';
 export 'components/inputs/app_switch.dart';
 export 'components/inputs/app_text_search_field.dart';
 export 'components/inputs/app_view_toggle.dart';

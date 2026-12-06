@@ -191,6 +191,28 @@ void main() {
     expect(asked, [(7, null), (2, null)]);
   });
 
+  testWidgets('A placeholder chip writes it in the object key', (tester) async {
+    await pumpDialog(tester);
+    await next(tester); // Output
+    expect(
+      find.byTooltip(
+        ['Name of the database backed up', 'Click to add'].join('\n'),
+      ),
+      findsOneWidget,
+    );
+    // the cursor after {db}
+    final field = find.widgetWithText(TextField, '{db}/{run_id}');
+    tester.widget<TextField>(field).controller!.selection =
+        const TextSelection.collapsed(offset: 4);
+    await tester.tap(find.text('{yyyy}'));
+    await tester.pumpAndSettle();
+    await next(tester); // Advanced
+    await next(tester); // Review
+    await tester.tap(find.widgetWithText(PrimaryButton, 'Save changes'));
+    await tester.pumpAndSettle();
+    expect(saved!.objectKey, '{db}{yyyy}/{run_id}');
+  });
+
   test('A config says its retention in short and in full', () {
     BackupConfig config({int? last, int? days}) => BackupConfig(
       id: 'c',

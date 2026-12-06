@@ -160,6 +160,8 @@ class AppTexts$common$es implements AppTexts$common$en {
   @override
   String get add => 'Agregar';
   @override
+  String get clickToAdd => 'Clic para agregar';
+  @override
   String get saving => 'Guardando…';
   @override
   String get saveChanges => 'Guardar cambios';
@@ -1715,6 +1717,12 @@ class AppTexts$alerts$es implements AppTexts$alerts$en {
   String get preview => 'Vista previa';
   @override
   String get exampleError => 'Could not connect: connection refused';
+  @override
+  String get placeholdersIntro =>
+      'Cada placeholder se reemplaza con los datos de la ejecución que falló.';
+  @override
+  late final AppTexts$alerts$placeholderHelp$es placeholderHelp =
+      AppTexts$alerts$placeholderHelp$es._(_root);
 }
 
 // Path: workspaces.transfer
@@ -2433,6 +2441,33 @@ class AppTexts$apiKeys$perm$es implements AppTexts$apiKeys$perm$en {
       'Guardar el lienzo completo: puede agregar, cambiar y borrar orígenes, destinos y configs';
 }
 
+// Path: alerts.placeholderHelp
+class AppTexts$alerts$placeholderHelp$es
+    implements AppTexts$alerts$placeholderHelp$en {
+  AppTexts$alerts$placeholderHelp$es._(this._root);
+
+  final AppTextsEs _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get workspace => 'Slug del workspace';
+  @override
+  String get config => 'Nombre del config que falló';
+  @override
+  String get source => 'Nombre de su origen';
+  @override
+  String get destination => 'Nombre de su destino';
+  @override
+  String get error => 'Por qué falló la ejecución';
+  @override
+  String get runId => 'Id de la ejecución';
+  @override
+  String get startedAt =>
+      'Cuándo empezó la ejecución, en UTC (2026-12-04T03:00:00.000Z)';
+  @override
+  String get duration => 'Cuánto duró la ejecución, en segundos (12 s)';
+}
+
 // Path: canvas.inspector.placeholderHelp
 class AppTexts$canvas$inspector$placeholderHelp$es
     implements AppTexts$canvas$inspector$placeholderHelp$en {
@@ -2533,6 +2568,7 @@ extension on AppTextsEs {
           'common.duplicate' => 'Duplicar',
           'common.delete' => 'Eliminar',
           'common.add' => 'Agregar',
+          'common.clickToAdd' => 'Clic para agregar',
           'common.saving' => 'Guardando…',
           'common.saveChanges' => 'Guardar cambios',
           'common.noMatches' => 'Nada coincide con tu búsqueda',
@@ -3271,10 +3307,10 @@ extension on AppTextsEs {
           'canvas.inspector.cronField.weekday' =>
             'día de la semana (0–6, domingo = 0)',
           'canvas.inspector.cronExample.hourly' => 'Cada hora, en punto',
-          'canvas.inspector.cronExample.quarter' => 'Cada 15 minutos',
           _ => null,
         } ??
         switch (path) {
+          'canvas.inspector.cronExample.quarter' => 'Cada 15 minutos',
           'canvas.inspector.cronExample.daily' => 'Todos los días a las 02:00',
           'canvas.inspector.cronExample.sundays' => 'Los domingos a las 03:00',
           'canvas.inspector.cronExample.monthly' =>
@@ -3812,6 +3848,17 @@ extension on AppTextsEs {
           'alerts.messageHelpEmail' => 'Opcional: vacío envía el texto por defecto. Lo que va entre llaves se reemplaza con los datos de la ejecución, en el asunto y en el mensaje.',
           'alerts.preview' => 'Vista previa',
           'alerts.exampleError' => 'Could not connect: connection refused',
+          'alerts.placeholdersIntro' => 'Cada placeholder se reemplaza con los datos de la ejecución que falló.',
+          'alerts.placeholderHelp.workspace' => 'Slug del workspace',
+          'alerts.placeholderHelp.config' => 'Nombre del config que falló',
+          'alerts.placeholderHelp.source' => 'Nombre de su origen',
+          'alerts.placeholderHelp.destination' => 'Nombre de su destino',
+          'alerts.placeholderHelp.error' => 'Por qué falló la ejecución',
+          'alerts.placeholderHelp.runId' => 'Id de la ejecución',
+          'alerts.placeholderHelp.startedAt' =>
+            'Cuándo empezó la ejecución, en UTC (2026-12-04T03:00:00.000Z)',
+          'alerts.placeholderHelp.duration' =>
+            'Cuánto duró la ejecución, en segundos (12 s)',
           _ => null,
         };
   }
