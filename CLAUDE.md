@@ -126,3 +126,9 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
    (amd64 and arm64); `latest` moves only for versions without `-rc`. A `-rc` tag tries the
    workflow without touching `latest`. Then pull the image logged out and run the compose from an
    empty folder to check it.
+5. Create the GitHub Release on that tag, always (the workflow doesn't): `gh release create X.Y.Z
+   --verify-tag --title "Dumpling X.Y.Z" --notes-file <file>`, once the image is published. Its
+   notes, as in the earlier ones: one line of what the version brings, a quote with what the
+   upgrade needs (the database is migrated, or what to do first), `## Since <previous release>`
+   with the root changelog of each version since (`### X.Y.Z`, one line per item, links made
+   absolute to the tag) and the `## Run it` block with the tag. A `-rc` is `--prerelease`.
