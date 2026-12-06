@@ -186,6 +186,25 @@ class BackupsCubit extends Cubit<BackupsState>
     return null;
   }
 
+  /// How many backups the next run of config [id] would delete with this
+  /// retention; null when it can't be known (not saved yet, the service
+  /// fails): the dialog then says nothing
+  Future<int?> nextDeletes(String id, {int? keepLast, int? keepDays}) async {
+    final workspace = state.data.workspace;
+    if (workspace == null || id.startsWith(CanvasCubit.newPrefix)) return null;
+    try {
+      return await repo.nextDeletes(
+        workspace: workspace,
+        id: id,
+        keepLast: keepLast,
+        keepDays: keepDays,
+        token: _token,
+      );
+    } on Exception {
+      return null;
+    }
+  }
+
   /// Deletes its config: it stops running; its runs stay in the run log
   Future<void> delete(BackupRow backup) async {
     final deleting = _delete(backup);

@@ -90,6 +90,11 @@ class ImportedWorkspace {
       startedAt: json.field<DateTime>('started_at'),
       finishedAt: json.field<DateTime?>('finished_at'),
       durationMs: json.field<int?>('duration_ms'),
+      // Not in the files of before 0.4.0
+      destinationId: json.field<String?>('destination_id'),
+      objectKey: json.field<String?>('object_key'),
+      deletedAt: json.field<DateTime?>('deleted_at'),
+      missingAt: json.field<DateTime?>('missing_at'),
     );
   }
 }
@@ -117,6 +122,13 @@ class ImportedRun {
   final DateTime? finishedAt;
   final int? durationMs;
 
+  /// The destination id is the one in the file, replaced on import like
+  /// [configId].
+  final String? destinationId;
+  final String? objectKey;
+  final DateTime? deletedAt;
+  final DateTime? missingAt;
+
   const ImportedRun({
     required this.configId,
     required this.configName,
@@ -135,5 +147,9 @@ class ImportedRun {
     this.error,
     this.finishedAt,
     this.durationMs,
+    this.destinationId,
+    this.objectKey,
+    this.deletedAt,
+    this.missingAt,
   });
 }

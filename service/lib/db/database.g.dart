@@ -2169,6 +2169,28 @@ class $ConfigTableTable extends ConfigTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _keepLastMeta = const VerificationMeta(
+    'keepLast',
+  );
+  @override
+  late final GeneratedColumn<int> keepLast = GeneratedColumn<int>(
+    'keep_last',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _keepDaysMeta = const VerificationMeta(
+    'keepDays',
+  );
+  @override
+  late final GeneratedColumn<int> keepDays = GeneratedColumn<int>(
+    'keep_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _enabledMeta = const VerificationMeta(
     'enabled',
   );
@@ -2253,6 +2275,8 @@ class $ConfigTableTable extends ConfigTable
     schedule,
     compression,
     objectKey,
+    keepLast,
+    keepDays,
     enabled,
     canvasX,
     canvasY,
@@ -2337,6 +2361,18 @@ class $ConfigTableTable extends ConfigTable
     } else if (isInserting) {
       context.missing(_objectKeyMeta);
     }
+    if (data.containsKey('keep_last')) {
+      context.handle(
+        _keepLastMeta,
+        keepLast.isAcceptableOrUnknown(data['keep_last']!, _keepLastMeta),
+      );
+    }
+    if (data.containsKey('keep_days')) {
+      context.handle(
+        _keepDaysMeta,
+        keepDays.isAcceptableOrUnknown(data['keep_days']!, _keepDaysMeta),
+      );
+    }
     if (data.containsKey('enabled')) {
       context.handle(
         _enabledMeta,
@@ -2420,6 +2456,14 @@ class $ConfigTableTable extends ConfigTable
         DriftSqlType.string,
         data['${effectivePrefix}object_key'],
       )!,
+      keepLast: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}keep_last'],
+      ),
+      keepDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}keep_days'],
+      ),
       enabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}enabled'],
@@ -2480,6 +2524,12 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
   /// Relative to the folder, with placeholders and without extension.
   final String objectKey;
 
+  /// The retention: after a backup that succeeds, the older ones that are
+  /// neither among the last [keepLast] nor newer than [keepDays] days are
+  /// deleted. Both null: every backup is kept.
+  final int? keepLast;
+  final int? keepDays;
+
   /// A disabled config keeps everything but its schedule doesn't run.
   final bool enabled;
 
@@ -2501,6 +2551,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
     required this.schedule,
     required this.compression,
     required this.objectKey,
+    this.keepLast,
+    this.keepDays,
     required this.enabled,
     this.canvasX,
     this.canvasY,
@@ -2526,6 +2578,12 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
       );
     }
     map['object_key'] = Variable<String>(objectKey);
+    if (!nullToAbsent || keepLast != null) {
+      map['keep_last'] = Variable<int>(keepLast);
+    }
+    if (!nullToAbsent || keepDays != null) {
+      map['keep_days'] = Variable<int>(keepDays);
+    }
     map['enabled'] = Variable<bool>(enabled);
     if (!nullToAbsent || canvasX != null) {
       map['canvas_x'] = Variable<double>(canvasX);
@@ -2552,6 +2610,12 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
       schedule: Value(schedule),
       compression: Value(compression),
       objectKey: Value(objectKey),
+      keepLast: keepLast == null && nullToAbsent
+          ? const Value.absent()
+          : Value(keepLast),
+      keepDays: keepDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(keepDays),
       enabled: Value(enabled),
       canvasX: canvasX == null && nullToAbsent
           ? const Value.absent()
@@ -2582,6 +2646,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
         serializer.fromJson<String>(json['compression']),
       ),
       objectKey: serializer.fromJson<String>(json['objectKey']),
+      keepLast: serializer.fromJson<int?>(json['keepLast']),
+      keepDays: serializer.fromJson<int?>(json['keepDays']),
       enabled: serializer.fromJson<bool>(json['enabled']),
       canvasX: serializer.fromJson<double?>(json['canvasX']),
       canvasY: serializer.fromJson<double?>(json['canvasY']),
@@ -2605,6 +2671,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
         $ConfigTableTable.$convertercompression.toJson(compression),
       ),
       'objectKey': serializer.toJson<String>(objectKey),
+      'keepLast': serializer.toJson<int?>(keepLast),
+      'keepDays': serializer.toJson<int?>(keepDays),
       'enabled': serializer.toJson<bool>(enabled),
       'canvasX': serializer.toJson<double?>(canvasX),
       'canvasY': serializer.toJson<double?>(canvasY),
@@ -2624,6 +2692,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
     String? schedule,
     Compression? compression,
     String? objectKey,
+    Value<int?> keepLast = const Value.absent(),
+    Value<int?> keepDays = const Value.absent(),
     bool? enabled,
     Value<double?> canvasX = const Value.absent(),
     Value<double?> canvasY = const Value.absent(),
@@ -2640,6 +2710,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
     schedule: schedule ?? this.schedule,
     compression: compression ?? this.compression,
     objectKey: objectKey ?? this.objectKey,
+    keepLast: keepLast.present ? keepLast.value : this.keepLast,
+    keepDays: keepDays.present ? keepDays.value : this.keepDays,
     enabled: enabled ?? this.enabled,
     canvasX: canvasX.present ? canvasX.value : this.canvasX,
     canvasY: canvasY.present ? canvasY.value : this.canvasY,
@@ -2664,6 +2736,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
           ? data.compression.value
           : this.compression,
       objectKey: data.objectKey.present ? data.objectKey.value : this.objectKey,
+      keepLast: data.keepLast.present ? data.keepLast.value : this.keepLast,
+      keepDays: data.keepDays.present ? data.keepDays.value : this.keepDays,
       enabled: data.enabled.present ? data.enabled.value : this.enabled,
       canvasX: data.canvasX.present ? data.canvasX.value : this.canvasX,
       canvasY: data.canvasY.present ? data.canvasY.value : this.canvasY,
@@ -2685,6 +2759,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
           ..write('schedule: $schedule, ')
           ..write('compression: $compression, ')
           ..write('objectKey: $objectKey, ')
+          ..write('keepLast: $keepLast, ')
+          ..write('keepDays: $keepDays, ')
           ..write('enabled: $enabled, ')
           ..write('canvasX: $canvasX, ')
           ..write('canvasY: $canvasY, ')
@@ -2706,6 +2782,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
     schedule,
     compression,
     objectKey,
+    keepLast,
+    keepDays,
     enabled,
     canvasX,
     canvasY,
@@ -2726,6 +2804,8 @@ class ConfigTableData extends DataClass implements Insertable<ConfigTableData> {
           other.schedule == this.schedule &&
           other.compression == this.compression &&
           other.objectKey == this.objectKey &&
+          other.keepLast == this.keepLast &&
+          other.keepDays == this.keepDays &&
           other.enabled == this.enabled &&
           other.canvasX == this.canvasX &&
           other.canvasY == this.canvasY &&
@@ -2744,6 +2824,8 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
   final Value<String> schedule;
   final Value<Compression> compression;
   final Value<String> objectKey;
+  final Value<int?> keepLast;
+  final Value<int?> keepDays;
   final Value<bool> enabled;
   final Value<double?> canvasX;
   final Value<double?> canvasY;
@@ -2761,6 +2843,8 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
     this.schedule = const Value.absent(),
     this.compression = const Value.absent(),
     this.objectKey = const Value.absent(),
+    this.keepLast = const Value.absent(),
+    this.keepDays = const Value.absent(),
     this.enabled = const Value.absent(),
     this.canvasX = const Value.absent(),
     this.canvasY = const Value.absent(),
@@ -2779,6 +2863,8 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
     required String schedule,
     required Compression compression,
     required String objectKey,
+    this.keepLast = const Value.absent(),
+    this.keepDays = const Value.absent(),
     this.enabled = const Value.absent(),
     this.canvasX = const Value.absent(),
     this.canvasY = const Value.absent(),
@@ -2804,6 +2890,8 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
     Expression<String>? schedule,
     Expression<String>? compression,
     Expression<String>? objectKey,
+    Expression<int>? keepLast,
+    Expression<int>? keepDays,
     Expression<bool>? enabled,
     Expression<double>? canvasX,
     Expression<double>? canvasY,
@@ -2822,6 +2910,8 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
       if (schedule != null) 'schedule': schedule,
       if (compression != null) 'compression': compression,
       if (objectKey != null) 'object_key': objectKey,
+      if (keepLast != null) 'keep_last': keepLast,
+      if (keepDays != null) 'keep_days': keepDays,
       if (enabled != null) 'enabled': enabled,
       if (canvasX != null) 'canvas_x': canvasX,
       if (canvasY != null) 'canvas_y': canvasY,
@@ -2842,6 +2932,8 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
     Value<String>? schedule,
     Value<Compression>? compression,
     Value<String>? objectKey,
+    Value<int?>? keepLast,
+    Value<int?>? keepDays,
     Value<bool>? enabled,
     Value<double?>? canvasX,
     Value<double?>? canvasY,
@@ -2860,6 +2952,8 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
       schedule: schedule ?? this.schedule,
       compression: compression ?? this.compression,
       objectKey: objectKey ?? this.objectKey,
+      keepLast: keepLast ?? this.keepLast,
+      keepDays: keepDays ?? this.keepDays,
       enabled: enabled ?? this.enabled,
       canvasX: canvasX ?? this.canvasX,
       canvasY: canvasY ?? this.canvasY,
@@ -2902,6 +2996,12 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
     if (objectKey.present) {
       map['object_key'] = Variable<String>(objectKey.value);
     }
+    if (keepLast.present) {
+      map['keep_last'] = Variable<int>(keepLast.value);
+    }
+    if (keepDays.present) {
+      map['keep_days'] = Variable<int>(keepDays.value);
+    }
     if (enabled.present) {
       map['enabled'] = Variable<bool>(enabled.value);
     }
@@ -2938,6 +3038,8 @@ class ConfigTableCompanion extends UpdateCompanion<ConfigTableData> {
           ..write('schedule: $schedule, ')
           ..write('compression: $compression, ')
           ..write('objectKey: $objectKey, ')
+          ..write('keepLast: $keepLast, ')
+          ..write('keepDays: $keepDays, ')
           ..write('enabled: $enabled, ')
           ..write('canvasX: $canvasX, ')
           ..write('canvasY: $canvasY, ')
@@ -3102,6 +3204,50 @@ class $RunTableTable extends RunTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _destinationIdMeta = const VerificationMeta(
+    'destinationId',
+  );
+  @override
+  late final GeneratedColumn<String> destinationId = GeneratedColumn<String>(
+    'destination_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _objectKeyMeta = const VerificationMeta(
+    'objectKey',
+  );
+  @override
+  late final GeneratedColumn<String> objectKey = GeneratedColumn<String>(
+    'object_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _missingAtMeta = const VerificationMeta(
+    'missingAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> missingAt = GeneratedColumn<DateTime>(
+    'missing_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
     'sizeBytes',
   );
@@ -3193,6 +3339,10 @@ class $RunTableTable extends RunTable
     keyId,
     keyName,
     location,
+    destinationId,
+    objectKey,
+    deletedAt,
+    missingAt,
     sizeBytes,
     error,
     pendingUpload,
@@ -3284,6 +3434,33 @@ class $RunTableTable extends RunTable
       context.handle(
         _locationMeta,
         location.isAcceptableOrUnknown(data['location']!, _locationMeta),
+      );
+    }
+    if (data.containsKey('destination_id')) {
+      context.handle(
+        _destinationIdMeta,
+        destinationId.isAcceptableOrUnknown(
+          data['destination_id']!,
+          _destinationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('object_key')) {
+      context.handle(
+        _objectKeyMeta,
+        objectKey.isAcceptableOrUnknown(data['object_key']!, _objectKeyMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('missing_at')) {
+      context.handle(
+        _missingAtMeta,
+        missingAt.isAcceptableOrUnknown(data['missing_at']!, _missingAtMeta),
       );
     }
     if (data.containsKey('size_bytes')) {
@@ -3406,6 +3583,22 @@ class $RunTableTable extends RunTable
         DriftSqlType.string,
         data['${effectivePrefix}location'],
       ),
+      destinationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}destination_id'],
+      ),
+      objectKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}object_key'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      missingAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}missing_at'],
+      ),
       sizeBytes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}size_bytes'],
@@ -3481,6 +3674,20 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
   /// Where the backup goes (`backups/orders/2026/10/20.dump.gz`), once known.
   final String? location;
 
+  /// The destination it wrote to and the key of its file there (the folder
+  /// included): what deletes or downloads the backup. Null in the runs of
+  /// before 0.4.0, which are never deleted nor downloaded. No foreign key: the
+  /// destination may be deleted later.
+  final String? destinationId;
+  final String? objectKey;
+
+  /// When the retention deleted its file.
+  final DateTime? deletedAt;
+
+  /// When a download found its file gone from the destination: deleted or
+  /// moved outside Dumpling.
+  final DateTime? missingAt;
+
   /// Bytes uploaded so far, and in the end the size of the backup.
   final int sizeBytes;
 
@@ -3514,6 +3721,10 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     this.keyId,
     this.keyName,
     this.location,
+    this.destinationId,
+    this.objectKey,
+    this.deletedAt,
+    this.missingAt,
     required this.sizeBytes,
     this.error,
     this.pendingUpload,
@@ -3565,6 +3776,18 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     if (!nullToAbsent || location != null) {
       map['location'] = Variable<String>(location);
     }
+    if (!nullToAbsent || destinationId != null) {
+      map['destination_id'] = Variable<String>(destinationId);
+    }
+    if (!nullToAbsent || objectKey != null) {
+      map['object_key'] = Variable<String>(objectKey);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || missingAt != null) {
+      map['missing_at'] = Variable<DateTime>(missingAt);
+    }
     map['size_bytes'] = Variable<int>(sizeBytes);
     if (!nullToAbsent || error != null) {
       map['error'] = Variable<String>(error);
@@ -3609,6 +3832,18 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
       location: location == null && nullToAbsent
           ? const Value.absent()
           : Value(location),
+      destinationId: destinationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(destinationId),
+      objectKey: objectKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(objectKey),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      missingAt: missingAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missingAt),
       sizeBytes: Value(sizeBytes),
       error: error == null && nullToAbsent
           ? const Value.absent()
@@ -3655,6 +3890,10 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
       keyId: serializer.fromJson<String?>(json['keyId']),
       keyName: serializer.fromJson<String?>(json['keyName']),
       location: serializer.fromJson<String?>(json['location']),
+      destinationId: serializer.fromJson<String?>(json['destinationId']),
+      objectKey: serializer.fromJson<String?>(json['objectKey']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      missingAt: serializer.fromJson<DateTime?>(json['missingAt']),
       sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
       error: serializer.fromJson<String?>(json['error']),
       pendingUpload: serializer.fromJson<String?>(json['pendingUpload']),
@@ -3690,6 +3929,10 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
       'keyId': serializer.toJson<String?>(keyId),
       'keyName': serializer.toJson<String?>(keyName),
       'location': serializer.toJson<String?>(location),
+      'destinationId': serializer.toJson<String?>(destinationId),
+      'objectKey': serializer.toJson<String?>(objectKey),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'missingAt': serializer.toJson<DateTime?>(missingAt),
       'sizeBytes': serializer.toJson<int>(sizeBytes),
       'error': serializer.toJson<String?>(error),
       'pendingUpload': serializer.toJson<String?>(pendingUpload),
@@ -3715,6 +3958,10 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     Value<String?> keyId = const Value.absent(),
     Value<String?> keyName = const Value.absent(),
     Value<String?> location = const Value.absent(),
+    Value<String?> destinationId = const Value.absent(),
+    Value<String?> objectKey = const Value.absent(),
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<DateTime?> missingAt = const Value.absent(),
     int? sizeBytes,
     Value<String?> error = const Value.absent(),
     Value<String?> pendingUpload = const Value.absent(),
@@ -3737,6 +3984,12 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     keyId: keyId.present ? keyId.value : this.keyId,
     keyName: keyName.present ? keyName.value : this.keyName,
     location: location.present ? location.value : this.location,
+    destinationId: destinationId.present
+        ? destinationId.value
+        : this.destinationId,
+    objectKey: objectKey.present ? objectKey.value : this.objectKey,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    missingAt: missingAt.present ? missingAt.value : this.missingAt,
     sizeBytes: sizeBytes ?? this.sizeBytes,
     error: error.present ? error.value : this.error,
     pendingUpload: pendingUpload.present
@@ -3775,6 +4028,12 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
       keyId: data.keyId.present ? data.keyId.value : this.keyId,
       keyName: data.keyName.present ? data.keyName.value : this.keyName,
       location: data.location.present ? data.location.value : this.location,
+      destinationId: data.destinationId.present
+          ? data.destinationId.value
+          : this.destinationId,
+      objectKey: data.objectKey.present ? data.objectKey.value : this.objectKey,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      missingAt: data.missingAt.present ? data.missingAt.value : this.missingAt,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       error: data.error.present ? data.error.value : this.error,
       pendingUpload: data.pendingUpload.present
@@ -3808,6 +4067,10 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
           ..write('keyId: $keyId, ')
           ..write('keyName: $keyName, ')
           ..write('location: $location, ')
+          ..write('destinationId: $destinationId, ')
+          ..write('objectKey: $objectKey, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('missingAt: $missingAt, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('error: $error, ')
           ..write('pendingUpload: $pendingUpload, ')
@@ -3835,6 +4098,10 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
     keyId,
     keyName,
     location,
+    destinationId,
+    objectKey,
+    deletedAt,
+    missingAt,
     sizeBytes,
     error,
     pendingUpload,
@@ -3861,6 +4128,10 @@ class RunTableData extends DataClass implements Insertable<RunTableData> {
           other.keyId == this.keyId &&
           other.keyName == this.keyName &&
           other.location == this.location &&
+          other.destinationId == this.destinationId &&
+          other.objectKey == this.objectKey &&
+          other.deletedAt == this.deletedAt &&
+          other.missingAt == this.missingAt &&
           other.sizeBytes == this.sizeBytes &&
           other.error == this.error &&
           other.pendingUpload == this.pendingUpload &&
@@ -3885,6 +4156,10 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
   final Value<String?> keyId;
   final Value<String?> keyName;
   final Value<String?> location;
+  final Value<String?> destinationId;
+  final Value<String?> objectKey;
+  final Value<DateTime?> deletedAt;
+  final Value<DateTime?> missingAt;
   final Value<int> sizeBytes;
   final Value<String?> error;
   final Value<String?> pendingUpload;
@@ -3908,6 +4183,10 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     this.keyId = const Value.absent(),
     this.keyName = const Value.absent(),
     this.location = const Value.absent(),
+    this.destinationId = const Value.absent(),
+    this.objectKey = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.missingAt = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.error = const Value.absent(),
     this.pendingUpload = const Value.absent(),
@@ -3932,6 +4211,10 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     this.keyId = const Value.absent(),
     this.keyName = const Value.absent(),
     this.location = const Value.absent(),
+    this.destinationId = const Value.absent(),
+    this.objectKey = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.missingAt = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.error = const Value.absent(),
     this.pendingUpload = const Value.absent(),
@@ -3965,6 +4248,10 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     Expression<String>? keyId,
     Expression<String>? keyName,
     Expression<String>? location,
+    Expression<String>? destinationId,
+    Expression<String>? objectKey,
+    Expression<DateTime>? deletedAt,
+    Expression<DateTime>? missingAt,
     Expression<int>? sizeBytes,
     Expression<String>? error,
     Expression<String>? pendingUpload,
@@ -3989,6 +4276,10 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
       if (keyId != null) 'key_id': keyId,
       if (keyName != null) 'key_name': keyName,
       if (location != null) 'location': location,
+      if (destinationId != null) 'destination_id': destinationId,
+      if (objectKey != null) 'object_key': objectKey,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (missingAt != null) 'missing_at': missingAt,
       if (sizeBytes != null) 'size_bytes': sizeBytes,
       if (error != null) 'error': error,
       if (pendingUpload != null) 'pending_upload': pendingUpload,
@@ -4015,6 +4306,10 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     Value<String?>? keyId,
     Value<String?>? keyName,
     Value<String?>? location,
+    Value<String?>? destinationId,
+    Value<String?>? objectKey,
+    Value<DateTime?>? deletedAt,
+    Value<DateTime?>? missingAt,
     Value<int>? sizeBytes,
     Value<String?>? error,
     Value<String?>? pendingUpload,
@@ -4039,6 +4334,10 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
       keyId: keyId ?? this.keyId,
       keyName: keyName ?? this.keyName,
       location: location ?? this.location,
+      destinationId: destinationId ?? this.destinationId,
+      objectKey: objectKey ?? this.objectKey,
+      deletedAt: deletedAt ?? this.deletedAt,
+      missingAt: missingAt ?? this.missingAt,
       sizeBytes: sizeBytes ?? this.sizeBytes,
       error: error ?? this.error,
       pendingUpload: pendingUpload ?? this.pendingUpload,
@@ -4103,6 +4402,18 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
     if (location.present) {
       map['location'] = Variable<String>(location.value);
     }
+    if (destinationId.present) {
+      map['destination_id'] = Variable<String>(destinationId.value);
+    }
+    if (objectKey.present) {
+      map['object_key'] = Variable<String>(objectKey.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (missingAt.present) {
+      map['missing_at'] = Variable<DateTime>(missingAt.value);
+    }
     if (sizeBytes.present) {
       map['size_bytes'] = Variable<int>(sizeBytes.value);
     }
@@ -4147,6 +4458,10 @@ class RunTableCompanion extends UpdateCompanion<RunTableData> {
           ..write('keyId: $keyId, ')
           ..write('keyName: $keyName, ')
           ..write('location: $location, ')
+          ..write('destinationId: $destinationId, ')
+          ..write('objectKey: $objectKey, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('missingAt: $missingAt, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('error: $error, ')
           ..write('pendingUpload: $pendingUpload, ')
@@ -7897,6 +8212,8 @@ typedef $$ConfigTableTableCreateCompanionBuilder =
       required String schedule,
       required Compression compression,
       required String objectKey,
+      Value<int?> keepLast,
+      Value<int?> keepDays,
       Value<bool> enabled,
       Value<double?> canvasX,
       Value<double?> canvasY,
@@ -7916,6 +8233,8 @@ typedef $$ConfigTableTableUpdateCompanionBuilder =
       Value<String> schedule,
       Value<Compression> compression,
       Value<String> objectKey,
+      Value<int?> keepLast,
+      Value<int?> keepDays,
       Value<bool> enabled,
       Value<double?> canvasX,
       Value<double?> canvasY,
@@ -8037,6 +8356,16 @@ class $$ConfigTableTableFilterComposer
 
   ColumnFilters<String> get objectKey => $composableBuilder(
     column: $table.objectKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get keepLast => $composableBuilder(
+    column: $table.keepLast,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get keepDays => $composableBuilder(
+    column: $table.keepDays,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8204,6 +8533,16 @@ class $$ConfigTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get keepLast => $composableBuilder(
+    column: $table.keepLast,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get keepDays => $composableBuilder(
+    column: $table.keepDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get enabled => $composableBuilder(
     column: $table.enabled,
     builder: (column) => ColumnOrderings(column),
@@ -8333,6 +8672,12 @@ class $$ConfigTableTableAnnotationComposer
 
   GeneratedColumn<String> get objectKey =>
       $composableBuilder(column: $table.objectKey, builder: (column) => column);
+
+  GeneratedColumn<int> get keepLast =>
+      $composableBuilder(column: $table.keepLast, builder: (column) => column);
+
+  GeneratedColumn<int> get keepDays =>
+      $composableBuilder(column: $table.keepDays, builder: (column) => column);
 
   GeneratedColumn<bool> get enabled =>
       $composableBuilder(column: $table.enabled, builder: (column) => column);
@@ -8489,6 +8834,8 @@ class $$ConfigTableTableTableManager
                 Value<String> schedule = const Value.absent(),
                 Value<Compression> compression = const Value.absent(),
                 Value<String> objectKey = const Value.absent(),
+                Value<int?> keepLast = const Value.absent(),
+                Value<int?> keepDays = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 Value<double?> canvasX = const Value.absent(),
                 Value<double?> canvasY = const Value.absent(),
@@ -8506,6 +8853,8 @@ class $$ConfigTableTableTableManager
                 schedule: schedule,
                 compression: compression,
                 objectKey: objectKey,
+                keepLast: keepLast,
+                keepDays: keepDays,
                 enabled: enabled,
                 canvasX: canvasX,
                 canvasY: canvasY,
@@ -8525,6 +8874,8 @@ class $$ConfigTableTableTableManager
                 required String schedule,
                 required Compression compression,
                 required String objectKey,
+                Value<int?> keepLast = const Value.absent(),
+                Value<int?> keepDays = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 Value<double?> canvasX = const Value.absent(),
                 Value<double?> canvasY = const Value.absent(),
@@ -8542,6 +8893,8 @@ class $$ConfigTableTableTableManager
                 schedule: schedule,
                 compression: compression,
                 objectKey: objectKey,
+                keepLast: keepLast,
+                keepDays: keepDays,
                 enabled: enabled,
                 canvasX: canvasX,
                 canvasY: canvasY,
@@ -8684,6 +9037,10 @@ typedef $$RunTableTableCreateCompanionBuilder = RunTableCompanion Function({
   Value<String?> keyId,
   Value<String?> keyName,
   Value<String?> location,
+  Value<String?> destinationId,
+  Value<String?> objectKey,
+  Value<DateTime?> deletedAt,
+  Value<DateTime?> missingAt,
   Value<int> sizeBytes,
   Value<String?> error,
   Value<String?> pendingUpload,
@@ -8708,6 +9065,10 @@ typedef $$RunTableTableUpdateCompanionBuilder = RunTableCompanion Function({
   Value<String?> keyId,
   Value<String?> keyName,
   Value<String?> location,
+  Value<String?> destinationId,
+  Value<String?> objectKey,
+  Value<DateTime?> deletedAt,
+  Value<DateTime?> missingAt,
   Value<int> sizeBytes,
   Value<String?> error,
   Value<String?> pendingUpload,
@@ -8827,6 +9188,26 @@ class $$RunTableTableFilterComposer
 
   ColumnFilters<String> get location => $composableBuilder(
     column: $table.location,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get destinationId => $composableBuilder(
+    column: $table.destinationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get objectKey => $composableBuilder(
+    column: $table.objectKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get missingAt => $composableBuilder(
+    column: $table.missingAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8981,6 +9362,26 @@ class $$RunTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get destinationId => $composableBuilder(
+    column: $table.destinationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get objectKey => $composableBuilder(
+    column: $table.objectKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get missingAt => $composableBuilder(
+    column: $table.missingAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sizeBytes => $composableBuilder(
     column: $table.sizeBytes,
     builder: (column) => ColumnOrderings(column),
@@ -9120,6 +9521,20 @@ class $$RunTableTableAnnotationComposer
   GeneratedColumn<String> get location =>
       $composableBuilder(column: $table.location, builder: (column) => column);
 
+  GeneratedColumn<String> get destinationId => $composableBuilder(
+    column: $table.destinationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get objectKey =>
+      $composableBuilder(column: $table.objectKey, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get missingAt =>
+      $composableBuilder(column: $table.missingAt, builder: (column) => column);
+
   GeneratedColumn<int> get sizeBytes =>
       $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
 
@@ -9236,6 +9651,10 @@ class $$RunTableTableTableManager
                 Value<String?> keyId = const Value.absent(),
                 Value<String?> keyName = const Value.absent(),
                 Value<String?> location = const Value.absent(),
+                Value<String?> destinationId = const Value.absent(),
+                Value<String?> objectKey = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<DateTime?> missingAt = const Value.absent(),
                 Value<int> sizeBytes = const Value.absent(),
                 Value<String?> error = const Value.absent(),
                 Value<String?> pendingUpload = const Value.absent(),
@@ -9259,6 +9678,10 @@ class $$RunTableTableTableManager
                 keyId: keyId,
                 keyName: keyName,
                 location: location,
+                destinationId: destinationId,
+                objectKey: objectKey,
+                deletedAt: deletedAt,
+                missingAt: missingAt,
                 sizeBytes: sizeBytes,
                 error: error,
                 pendingUpload: pendingUpload,
@@ -9284,6 +9707,10 @@ class $$RunTableTableTableManager
                 Value<String?> keyId = const Value.absent(),
                 Value<String?> keyName = const Value.absent(),
                 Value<String?> location = const Value.absent(),
+                Value<String?> destinationId = const Value.absent(),
+                Value<String?> objectKey = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<DateTime?> missingAt = const Value.absent(),
                 Value<int> sizeBytes = const Value.absent(),
                 Value<String?> error = const Value.absent(),
                 Value<String?> pendingUpload = const Value.absent(),
@@ -9307,6 +9734,10 @@ class $$RunTableTableTableManager
                 keyId: keyId,
                 keyName: keyName,
                 location: location,
+                destinationId: destinationId,
+                objectKey: objectKey,
+                deletedAt: deletedAt,
+                missingAt: missingAt,
                 sizeBytes: sizeBytes,
                 error: error,
                 pendingUpload: pendingUpload,

@@ -1,6 +1,7 @@
 # Mensajes de error del servicio en español. Los tipos de los parámetros están en en.i18n.yaml.
 # Tras cualquier cambio: `fvm dart run slang` (desde service/) y commit de los messages*.g.dart.
 errors:
+  secretsUnreadable: 'Las credenciales guardadas no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escríbelas de nuevo.'
   auth:
     invalidCredentials: 'Usuario o contraseña incorrectos'
     tooManyLoginAttempts: 'Demasiados intentos de inicio de sesión fallidos'
@@ -21,6 +22,11 @@ errors:
     notFound: 'La alerta "{id}" no existe en este workspace.'
   runs:
     notFound: 'La ejecución "{id}" no existe en este workspace.'
+    backupUnavailable: 'El backup de esta ejecución ya no se puede descargar.'
+    credentialsUnreadable: 'Las credenciales del destino "{name}" no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escribe de nuevo la clave secreta en el destino.'
+    backupMissing: 'El backup ya no está en el destino: se eliminó o se movió fuera de Dumpling.'
+    downloadExpired: 'Este enlace de descarga caducó o ya se usó: pide uno nuevo.'
+    backupUnreadable: 'El destino no entregó el backup: {message}'
   transfer:
     notAnExport: 'No es un fichero exportado por Dumpling'
     version: 'Este fichero es de un Dumpling más nuevo: este lee el formato de exportación hasta la versión {version}. Actualiza Dumpling para importarlo'

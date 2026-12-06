@@ -50,6 +50,22 @@ class RunsRepo {
       .where((e) => e.event == 'hello' || e.event == 'run')
       .map((e) => RunEvent.fromJson(jsonDecode(e.data)));
 
+  Future<String> downloadLink({
+    required String workspace,
+    required String id,
+    String? token,
+  }) async {
+    try {
+      return await client.downloadLink(
+        workspace: workspace,
+        id: id,
+        token: token,
+      );
+    } catch (e) {
+      throw ExceptionConverter.parse(e);
+    }
+  }
+
   Future<RunModel> get({
     required String workspace,
     required String id,

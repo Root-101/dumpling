@@ -2,9 +2,14 @@ import 'package:service/dumpling.dart';
 
 /// Body to create a config or replace it. A missing schedule, compression or
 /// object key takes the default of the workspace; a missing `folder` is the
-/// root of the destination.
+/// root of the destination; without `keep_last` and `keep_days` it has no
+/// retention.
 class ConfigRequest implements Validatable {
   static const int maxNameLength = 64;
+
+  /// The most backups, and days, a retention can ask to keep.
+  static const int maxKeepLast = 10000;
+  static const int maxKeepDays = 36500;
 
   final String? name;
   final String? sourceId;
@@ -14,6 +19,8 @@ class ConfigRequest implements Validatable {
   final String? compression;
   final String? objectKey;
   final bool? enabled;
+  final int? keepLast;
+  final int? keepDays;
 
   ConfigRequest({
     this.name,
@@ -24,6 +31,8 @@ class ConfigRequest implements Validatable {
     this.compression,
     this.objectKey,
     this.enabled,
+    this.keepLast,
+    this.keepDays,
   });
 
   factory ConfigRequest.fromJson(Map<String, dynamic> json) => ConfigRequest(
@@ -35,6 +44,8 @@ class ConfigRequest implements Validatable {
     compression: json.field<String?>('compression'),
     objectKey: json.field<String?>('object_key'),
     enabled: json.field<bool?>('enabled'),
+    keepLast: json.field<int?>('keep_last'),
+    keepDays: json.field<int?>('keep_days'),
   );
 
   @override
@@ -44,7 +55,9 @@ class ConfigRequest implements Validatable {
     ..field('destination_id', destinationId).notNull()
     ..field('schedule', schedule).cron()
     ..field('compression', compression).isEnum(Compression.values)
-    ..field('object_key', objectKey).objectKey();
+    ..field('object_key', objectKey).objectKey()
+    ..field('keep_last', keepLast).min(1).max(maxKeepLast)
+    ..field('keep_days', keepDays).min(1).max(maxKeepDays);
 
   String get trimmedName => name!.trim();
 
@@ -66,6 +79,8 @@ class ConfigRequest implements Validatable {
         : Compression.values.byName(compression!),
     objectKey: objectKey ?? defaults.objectKey,
     enabled: enabled ?? true,
+    keepLast: keepLast,
+    keepDays: keepDays,
   );
 
   /// Why [folder] can't be where it writes in a destination with [folders]:

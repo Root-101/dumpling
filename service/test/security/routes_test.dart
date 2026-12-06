@@ -24,8 +24,9 @@ void main() {
   });
   tearDownAll(server.stop);
 
-  /// Answer without a token: the sign-in and the health check.
-  const public = {'auth.login', 'health'};
+  /// Answer without a token: the sign-in, the health check and a download
+  /// link, whose ticket is its credential.
+  const public = {'auth.login', 'health', 'run.downloadFile'};
 
   // Once the app is up: the controllers come from its DI
   List<(String, HttpMethod, String)> routes() =>
@@ -97,5 +98,6 @@ void main() {
 
   test('Should answer the public routes without a token', () async {
     expect((await server.get('/api/health')).statusCode, 200);
+    expect((await server.get('/api/downloads/unknown')).statusCode, 404);
   });
 }

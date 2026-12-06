@@ -123,6 +123,8 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
       source: backup.source,
       destination: backup.destination,
       onSave: cubit.save,
+      nextDeletes: (last, days) =>
+          cubit.nextDeletes(backup.config.id, keepLast: last, keepDays: days),
       onDelete: () => _confirmDelete(backup),
     );
   }
@@ -712,8 +714,15 @@ class _BackupsScreenState extends State<BackupsScreen> with UrlDialog {
             overflow: TextOverflow.ellipsis,
           ),
           // disabled: no cron, it doesn't run
-          if (schedule != null && c.enabled)
-            Text(schedule, style: AppText.mono.copyWith(fontSize: 11)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              if (schedule != null && c.enabled)
+                Text(schedule, style: AppText.mono.copyWith(fontSize: 11)),
+              RetentionMark(c),
+            ],
+          ),
         ],
       ),
       if (last == null)
@@ -1227,22 +1236,32 @@ class _RunLine extends StatelessWidget {
             ),
             Expanded(
               // where the file went is selectable, to copy it
-              child: SelectionArea(
-                child: Text(
-                  run.status == RunStatus.success
-                      ? location ?? '—'
-                      : run.status == RunStatus.running
-                      ? t.uploading
-                      : t.noFile,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.mono.copyWith(
-                    fontSize: 12,
-                    color: run.status == RunStatus.success
-                        ? colors.brand.accent
-                        : colors.neutral.grey4,
+              child: Row(
+                spacing: 6,
+                children: [
+                  Flexible(
+                    child: SelectionArea(
+                      child: Text(
+                        run.status == RunStatus.success
+                            ? location ?? '—'
+                            : run.status == RunStatus.running
+                            ? t.uploading
+                            : t.noFile,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.mono.copyWith(
+                          fontSize: 12,
+                          color:
+                              run.status == RunStatus.success &&
+                                  run.deletedAt == null
+                              ? colors.brand.accent
+                              : colors.neutral.grey4,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  if (run.deletedAt != null) DeletedTag(run),
+                ],
               ),
             ),
             SizedBox(

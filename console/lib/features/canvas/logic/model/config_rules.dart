@@ -5,6 +5,8 @@ abstract class ConfigRules {
   static const int maxNameLength = 64;
   static const int maxObjectKeyLength = 512;
   static const List<String> compressions = ['gzip', 'none'];
+  static const int maxKeepLast = 10000;
+  static const int maxKeepDays = 36500;
 
   /// The extensions of a backup file: the engine adds them by itself
   static const List<String> _extensions = [
@@ -16,6 +18,16 @@ abstract class ConfigRules {
 
   static String? name(String value) =>
       value.trim().isEmpty ? app.intl.common.required : null;
+
+  /// A rule of the retention as typed: empty (it doesn't count) or a whole
+  /// number from 1 to [max]
+  static String? keep(String text, int max) {
+    if (text.trim().isEmpty) return null;
+    final n = int.tryParse(text.trim());
+    return n != null && n >= 1 && n <= max
+        ? null
+        : app.intl.canvas.inspector.keepInvalid;
+  }
 
   /// 5 fields (minute hour day month weekday); the service checks the rest
   static String? cron(String? value) {

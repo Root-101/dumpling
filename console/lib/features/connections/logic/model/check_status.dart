@@ -12,3 +12,7 @@ enum CheckStatus {
   /// Could not connect or sign in
   failed,
 }
+
+/// Whether a destination may do something, as its last test or run found;
+/// [unknown]: not checked yet
+enum CheckPermission { allowed, denied, unknown }

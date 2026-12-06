@@ -12,6 +12,10 @@ class DestinationNode {
   final List<String> folders;
   final Offset pos;
 
+  /// Whether its last test says it can delete objects, which a retention
+  /// needs; null: never tested for it
+  final CheckPermission? canDelete;
+
   const DestinationNode({
     required this.id,
     required this.name,
@@ -19,6 +23,7 @@ class DestinationNode {
     required this.settings,
     this.folders = const [],
     this.pos = Offset.zero,
+    this.canDelete,
   });
 
   /// `S3 · bucket-backups`
@@ -50,5 +55,6 @@ class DestinationNode {
         settings: settings,
         folders: folders ?? this.folders,
         pos: pos ?? this.pos,
+        canDelete: canDelete,
       );
 }

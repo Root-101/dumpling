@@ -23,4 +23,5 @@ export 'view/widget/canvas_overlays.dart';
 export 'view/widget/canvas_skeleton.dart';
 export 'view/widget/config_dialog.dart';
 export 'view/widget/nodes.dart';
+export 'view/widget/retention_mark.dart';
 export 'view/widget/wires_painter.dart';

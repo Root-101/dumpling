@@ -9,5 +9,6 @@ export 'logic/model/run_step.dart';
 export 'logic/model/run_model.dart';
 export 'runs_init.dart';
 export 'view/runs_screen.dart';
+export 'view/widget/deleted_tag.dart';
 export 'view/widget/run_detail.dart';
 export 'view/widget/run_status_label.dart';

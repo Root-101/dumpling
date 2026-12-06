@@ -33,6 +33,10 @@ class FakeS3 {
   int failingPuts = 0;
   int failingCompletes = 0;
 
+  /// Whether deleting, or reading, an object gets `403 AccessDenied`.
+  bool deniedDeletes = false;
+  bool deniedReads = false;
+
   /// What the next upload gets as its id, and its parts as their ETag,
   /// instead of the usual ones.
   String? uploadIdGiven;
@@ -61,6 +65,8 @@ class FakeS3 {
     failingParts = 0;
     failingPuts = 0;
     failingCompletes = 0;
+    deniedDeletes = false;
+    deniedReads = false;
     uploadIdGiven = null;
     etagGiven = null;
   }
@@ -112,6 +118,23 @@ class FakeS3 {
         openUploads.remove(uploadId);
         _parts.remove(uploadId);
         response.statusCode = 204;
+      case 'DELETE' when deniedDeletes:
+      case 'GET' when deniedReads:
+        return _error(response, 403, 'AccessDenied');
+      // as S3: the same answer whether the object existed or not
+      case 'DELETE':
+        objects.remove(object);
+        response.statusCode = 204;
+      case 'GET' when !objects.containsKey(object):
+        return _error(response, 404, 'NoSuchKey');
+      case 'GET':
+        final bytes = objects[object]!;
+        final ranged = request.headers.value('range') == 'bytes=0-0';
+        if (ranged) response.statusCode = 206;
+        final sent = ranged ? bytes.take(1).toList() : bytes;
+        response
+          ..contentLength = sent.length
+          ..add(sent);
       case 'PUT' when failingPuts > 0:
         failingPuts--;
         return _error(response, 503, 'SlowDown');

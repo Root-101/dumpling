@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.0
+
+- Retention: `keep_last` and `keep_days` in a config (and in the canvas and the export; optional
+  on import). After a run that succeeds, its older backups out of both rules are deleted from the
+  destination (`DeleteObject`), found by their runs: no listing, and none written before this
+  version. `GET …/configs/{id}/retention?keep_last=&keep_days=` says how many the next run would
+  delete. A run has `destination_id`, `object_key` and `deleted_at`.
+- Download a backup: `POST …/runs/{id}/download` (new permission `run.download`, limitable to
+  configs) gives a link good once for a minute, `GET /api/downloads/{ticket}`, which streams the
+  file from the destination. The detail of a run has `backup` (`available`, `deleted`, `replaced`,
+  `missing`, `old`, `destination_changed`, `read_denied`). Errors `runs.backupUnavailable` (409),
+  `runs.downloadExpired` (404), `runs.backupUnreadable` (502). The link is given only once the
+  object opens: one deleted by hand in the bucket is a `runs.backupMissing` (409) there, for the
+  console to say, not in the tab of the download; the run keeps it (`missing_at`, `backup`
+  `missing`) and no retention counts that backup. Credentials that don't decrypt (another
+  `SECRETS_ENCRYPTION_KEY`) are a `runs.credentialsUnreadable` (409) instead of a 500, and a run
+  that meets them says so in its error. The test of a saved source or destination with such
+  credentials is a test that failed, with that message.
+- The test of a destination answers `permissions` (`write`, `delete`, `read`: `allowed`, `denied`
+  or `unknown`); `read` is checked with a real backup, the first run that succeeds included.
+  **Schema 3:** `keep_last` and `keep_days` in `config`, `destination_id`, `object_key` and
+  `deleted_at` in `run`, migrated when the service starts. **Schema 4:** `missing_at` in `run`.
+
 ## 0.3.0
 
 - Alerts: `GET /api/alert-types`, and under `/api/workspaces/{slug}/alerts` list, create, get,

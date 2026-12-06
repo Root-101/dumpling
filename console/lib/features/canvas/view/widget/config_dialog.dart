@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:console/app_exporter.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ConfigDialogNavigator {
@@ -9,6 +12,7 @@ class ConfigDialogNavigator {
     required SourceNode? source,
     required DestinationNode? destination,
     required Future<String?> Function(BackupConfig config) onSave,
+    Future<int?> Function(int? keepLast, int? keepDays)? nextDeletes,
     VoidCallback? onDelete,
     BuildContext? context,
   }) => StepsDialogTemplate.show(
@@ -18,14 +22,15 @@ class ConfigDialogNavigator {
       source: source,
       destination: destination,
       onSave: onSave,
+      nextDeletes: nextDeletes,
       onDelete: onDelete,
     ),
   );
 }
 
-/// A config in a dialog of three steps: its name and schedule, its output
-/// (object key and compression), and a review of everything with what the
-/// next run writes. It edits a copy; the canvas applies it to its draft (saved
+/// A config in a dialog of four steps: its name and schedule, its output
+/// (object key and compression), the advanced settings (its retention) and a
+/// review of everything with what the next run writes. It edits a copy; the canvas applies it to its draft (saved
 /// with the canvas) and Backups saves it right away
 class ConfigDialog extends StatefulWidget {
   static final ConfigDialogNavigator navigator = ConfigDialogNavigator();
@@ -34,6 +39,10 @@ class ConfigDialog extends StatefulWidget {
   final SourceNode? source;
   final DestinationNode? destination;
   final Future<String?> Function(BackupConfig config) onSave;
+
+  /// How many backups the next run would delete with a retention; null
+  /// answers nothing
+  final Future<int?> Function(int? keepLast, int? keepDays)? nextDeletes;
   final VoidCallback? onDelete;
 
   const ConfigDialog({
@@ -41,6 +50,7 @@ class ConfigDialog extends StatefulWidget {
     required this.source,
     required this.destination,
     required this.onSave,
+    this.nextDeletes,
     this.onDelete,
     super.key,
   });
@@ -50,7 +60,7 @@ class ConfigDialog extends StatefulWidget {
 }
 
 class _ConfigDialogState extends State<ConfigDialog> {
-  static const int _lastStep = 2;
+  static const int _lastStep = 3;
 
   late BackupConfig _c = widget.config;
   int _step = 0;
@@ -61,11 +71,81 @@ class _ConfigDialogState extends State<ConfigDialog> {
   String? get _cronError => ConfigRules.cron(_c.schedule);
   String? get _keyError => ConfigRules.objectKey(_c.objectKey);
 
+  // The retention as typed: what the switch brings back, and what is wrong
+  late bool _retention = _c.hasRetention;
+  late String _last = '${_c.keepLast ?? ''}';
+  late String _days = '${_c.keepDays ?? ''}';
+
+  /// What the next run would delete with the retention typed; null: unknown
+  int? _deletes;
+  Timer? _asking;
+
+  String? get _lastError =>
+      _retention ? ConfigRules.keep(_last, ConfigRules.maxKeepLast) : null;
+  String? get _daysError =>
+      _retention ? ConfigRules.keep(_days, ConfigRules.maxKeepDays) : null;
+  bool get _retentionValid => _lastError == null && _daysError == null;
+
   bool get _stepValid => switch (_step) {
     0 => _nameError == null && _cronError == null,
     1 => _keyError == null,
-    _ => _nameError == null && _cronError == null && _keyError == null,
+    2 => _retentionValid,
+    _ =>
+      _nameError == null &&
+          _cronError == null &&
+          _keyError == null &&
+          _retentionValid,
   };
+
+  @override
+  void initState() {
+    super.initState();
+    _askDeletes();
+  }
+
+  @override
+  void dispose() {
+    _asking?.cancel();
+    super.dispose();
+  }
+
+  /// The retention as typed goes to the config; with the switch off, or
+  /// both rules empty, it has none
+  void _setRetention({bool? on, String? last, String? days}) {
+    _retention = on ?? _retention;
+    _last = last ?? _last;
+    _days = days ?? _days;
+    // a first time on starts from a usual one, not from nothing
+    if (on == true && _last.trim().isEmpty && _days.trim().isEmpty) {
+      _last = '7';
+      _days = '30';
+    }
+    final valid = _retention && _retentionValid;
+    _set(
+      _c.copyWith(
+        keepLast: () => valid ? int.tryParse(_last.trim()) : null,
+        keepDays: () => valid ? int.tryParse(_days.trim()) : null,
+      ),
+    );
+    _askDeletes();
+  }
+
+  /// Asks, once the typing stops, how many backups the next run deletes
+  void _askDeletes() {
+    _asking?.cancel();
+    final ask = widget.nextDeletes;
+    if (ask == null || !_c.hasRetention) {
+      _deletes = null;
+      return;
+    }
+    final (last, days) = (_c.keepLast, _c.keepDays);
+    _asking = Timer(const Duration(milliseconds: 400), () async {
+      final deletes = await ask(last, days);
+      // the answer of a retention typed over since is dropped
+      if (!mounted || last != _c.keepLast || days != _c.keepDays) return;
+      setState(() => _deletes = deletes);
+    });
+  }
 
   void _set(BackupConfig c) => setState(() {
     _c = c;
@@ -167,7 +247,7 @@ class _ConfigDialogState extends State<ConfigDialog> {
       icon: app.assets.icons.nodes.clock,
       width: 640,
       fullHeight: true,
-      steps: [t.schedule, t.output, t.review],
+      steps: [t.schedule, t.output, t.advanced, t.review],
       current: _step,
       footerLeading: widget.onDelete == null
           ? null
@@ -209,6 +289,7 @@ class _ConfigDialogState extends State<ConfigDialog> {
           ...switch (_step) {
             0 => _schedule(),
             1 => _output(),
+            2 => _advanced(),
             _ => _review(),
           },
         ],
@@ -372,6 +453,7 @@ class _ConfigDialogState extends State<ConfigDialog> {
         mono: true,
         maxLength: ConfigRules.maxObjectKeyLength,
         error: _keyError,
+        chips: _placeholders(),
         onChanged: (v) {
           final key = v.trim();
           _set(_c.copyWith(objectKey: () => key.isEmpty ? null : key));
@@ -408,6 +490,116 @@ class _ConfigDialogState extends State<ConfigDialog> {
         const SizedBox(height: 6),
         AppFieldWarning(t.doubleCompression),
       ],
+    ];
+  }
+
+  List<Widget> _advanced() {
+    final t = app.intl.canvas.inspector;
+    final colors = app.colors;
+    final warning = colors.status.warning;
+    final dest = widget.destination;
+    final deletes = _deletes ?? 0;
+    return [
+      StepTitle(t.advanced),
+      const SizedBox(height: 14),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: warning.withValues(alpha: 0.08),
+          borderRadius: app.dimensions.radius.m,
+          border: Border.all(color: warning.withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            app.assets.icons.actions.info.build(size: 16, color: warning),
+            Expanded(
+              child: Text(
+                t.advancedHint,
+                style: app.styles.s.copyWith(color: warning),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      // the switch and its fields in one box, all at the same width
+      _Box(
+        padding: const EdgeInsets.all(4),
+        children: [
+          AppSwitchTile(
+            title: t.retention,
+            subtitle: _retention ? t.retentionOn : t.retentionOff,
+            value: _retention,
+            onChanged: () => _setRetention(on: !_retention),
+          ),
+          if (_retention)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 10,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 6,
+                          children: [
+                            _Label(t.keepLast),
+                            _Input(
+                              value: _last,
+                              suffix: t.keepLastUnit,
+                              digits: true,
+                              error: _lastError,
+                              onChanged: (v) => _setRetention(last: v),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 6,
+                          children: [
+                            _Label(t.keepDays),
+                            _Input(
+                              value: _days,
+                              suffix: t.keepDaysUnit,
+                              digits: true,
+                              error: _daysError,
+                              onChanged: (v) => _setRetention(days: v),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _Help(t.retentionRule),
+                  const SizedBox(height: 4),
+                  _Help(t.retentionApplies),
+                  if (_c.hasRetention && dest != null) ...[
+                    if (dest.canDelete == CheckPermission.denied) ...[
+                      const SizedBox(height: 10),
+                      AppFieldWarning(t.retentionDenied(name: dest.name)),
+                    ] else if (dest.canDelete != CheckPermission.allowed) ...[
+                      const SizedBox(height: 10),
+                      AppFieldWarning(t.retentionUntested(name: dest.name)),
+                    ],
+                  ],
+                  if (_c.hasRetention && deletes > 0) ...[
+                    const SizedBox(height: 10),
+                    AppFieldWarning(t.retentionCount(n: deletes)),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      ),
     ];
   }
 
@@ -464,6 +656,12 @@ class _ConfigDialogState extends State<ConfigDialog> {
           ),
           (t.compression, Text(_compression)),
         ],
+      ),
+      const SizedBox(height: 14),
+      _ReviewBlock(
+        title: '3 · ${t.advanced}',
+        onEdit: () => setState(() => _step = 2),
+        rows: [(t.retention, Text(_c.retentionLabel))],
       ),
       const SizedBox(height: 14),
       Container(
@@ -636,6 +834,16 @@ class _Input extends StatefulWidget {
   final bool mono;
   final int? maxLength;
   final bool enabled;
+
+  /// What the number is of, at the end of the field (`backups`)
+  final String? suffix;
+
+  /// Only digits can be typed
+  final bool digits;
+
+  /// Under the field, what a tap writes where the cursor is, each with what
+  /// its tooltip says
+  final List<AppPlaceholder> chips;
   final ValueChanged<String> onChanged;
 
   const _Input({
@@ -646,6 +854,9 @@ class _Input extends StatefulWidget {
     this.mono = false,
     this.maxLength,
     this.enabled = true,
+    this.suffix,
+    this.digits = false,
+    this.chips = const [],
   });
 
   @override
@@ -680,17 +891,44 @@ class _InputState extends State<_Input> {
           borderRadius: app.dimensions.radius.s,
           borderSide: BorderSide(color: color, width: width),
         );
+    final field = _field(colors, border);
+    if (widget.chips.isEmpty) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        field,
+        AppPlaceholderChips(
+          items: widget.chips,
+          controller: _controller,
+          maxLength: widget.maxLength,
+          onAdded: () => widget.onChanged(_controller.text),
+        ),
+      ],
+    );
+  }
+
+  Widget _field(
+    AppColors colors,
+    OutlineInputBorder Function(Color, [double]) border,
+  ) {
     return TextField(
       controller: _controller,
       onChanged: widget.onChanged,
       maxLength: widget.maxLength,
       enabled: widget.enabled,
+      keyboardType: widget.digits ? TextInputType.number : null,
+      inputFormatters: [
+        if (widget.digits) FilteringTextInputFormatter.digitsOnly,
+      ],
       style: (widget.mono ? AppText.mono : const TextStyle()).copyWith(
         fontSize: widget.mono ? 12 : 13,
         color: widget.enabled ? colors.text.primary : colors.text.subtle,
       ),
       decoration: InputDecoration(
         hintText: widget.hint,
+        suffixText: widget.suffix,
+        suffixStyle: app.styles.s.copyWith(color: colors.text.subtle),
         errorText: widget.error,
         errorMaxLines: 5,
         counterText: '',
@@ -726,6 +964,20 @@ class _Label extends StatelessWidget {
   );
 }
 
+/// The placeholders of an object key and what each writes
+List<AppPlaceholder> _placeholders() {
+  final h = app.intl.canvas.inspector.placeholderHelp;
+  return [
+    ('{yyyy}', h.year),
+    ('{MM}', h.month),
+    ('{dd}', h.day),
+    ('{HH}', h.hour),
+    ('{mm}', h.minute),
+    ('{db}', h.db),
+    ('{run_id}', h.runId),
+  ];
+}
+
 /// Info icon by the object key: on hover or tap, what each placeholder writes
 /// (those of the service's `ObjectKey.render`)
 class _PlaceholdersInfo extends StatelessWidget {
@@ -734,37 +986,16 @@ class _PlaceholdersInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = app.intl.canvas.inspector;
-    final h = t.placeholderHelp;
     final colors = app.colors;
-    final mono = AppText.mono.copyWith(
-      fontSize: 12,
-      color: colors.brand.accent,
-    );
     return Tooltip(
       triggerMode: TooltipTriggerMode.tap,
       showDuration: const Duration(seconds: 30),
       constraints: const BoxConstraints(maxWidth: 380),
       padding: const EdgeInsets.all(12),
-      richMessage: TextSpan(
-        children: [
-          TextSpan(text: '${t.placeholdersIntro}\n'),
-          for (final (key, text) in [
-            ('{yyyy}', h.year),
-            ('{MM}', h.month),
-            ('{dd}', h.day),
-            ('{HH}', h.hour),
-            ('{mm}', h.minute),
-            ('{db}', h.db),
-            ('{run_id}', h.runId),
-          ]) ...[
-            TextSpan(text: '\n$key', style: mono),
-            TextSpan(text: '  $text'),
-          ],
-          TextSpan(
-            text: '\n\n${t.placeholdersOther}',
-            style: TextStyle(color: colors.text.subtle),
-          ),
-        ],
+      richMessage: placeholdersInfo(
+        intro: t.placeholdersIntro,
+        items: _placeholders(),
+        footer: t.placeholdersOther,
       ),
       child: Semantics(
         button: true,
@@ -910,14 +1141,15 @@ class _Field extends StatelessWidget {
 
 class _Box extends StatelessWidget {
   final List<Widget> children;
+  final EdgeInsets padding;
 
-  const _Box({required this.children});
+  const _Box({required this.children, this.padding = const EdgeInsets.all(12)});
 
   @override
   Widget build(BuildContext context) {
     final colors = app.colors;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: padding,
       decoration: BoxDecoration(
         color: colors.surface.surface1,
         borderRadius: app.dimensions.radius.m,

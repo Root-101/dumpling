@@ -16,6 +16,9 @@ class AppFormInput extends StatefulWidget {
   /// More about the field, in the popup of an info icon after [label]
   final String? info;
 
+  /// In place of [info], a popup with more than one style
+  final InlineSpan? richInfo;
+
   /// Help text under the field; the error replaces it when there is one
   final String? helperText;
 
@@ -58,6 +61,7 @@ class AppFormInput extends StatefulWidget {
     this.optional = false,
     this.hint,
     this.info,
+    this.richInfo,
     this.helperText,
     this.warningText,
     this.errorText,
@@ -233,14 +237,17 @@ class _AppFormInputState extends State<AppFormInput> {
       children: [
         if (label != null)
           Flexible(
-            child: widget.info == null
+            child: widget.info == null && widget.richInfo == null
                 ? label
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(child: label),
                       const SizedBox(width: 4),
-                      AppInfoIcon(widget.info!),
+                      if (widget.richInfo case final rich?)
+                        AppInfoIcon.rich(rich)
+                      else
+                        AppInfoIcon(widget.info!),
                     ],
                   ),
           ),

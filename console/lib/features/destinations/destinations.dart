@@ -13,4 +13,6 @@ export 'view/destinations_screen.dart';
 export 'view/form/destination_form.dart';
 export 'view/widget/destination_detail.dart';
 export 'view/widget/destination_folders.dart';
+export 'view/widget/destination_checks_tag.dart';
+export 'view/widget/destination_permissions.dart';
 export 'view/widget/destination_type_look.dart';
