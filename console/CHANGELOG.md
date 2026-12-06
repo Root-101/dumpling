@@ -10,7 +10,8 @@
 - **Download** in the detail of a run that succeeded, through the service; off, with the reason,
   when the backup is gone or can't be read.
 - The detail of a destination shows what its access key may do (write, delete and read), and the
-  test of its form lists them as its three checks.
+  test of its form lists them as its three checks. In the list, a tag beside its status counts the
+  ones that passed (`2/3`), with which on hover.
 - An API key can have *Download* (`run.download`), marked only by *Full access*.
 - The steps of a dialog share its width by the length of their names: four fit.
 

@@ -190,6 +190,22 @@ void main() {
                   keepDays: 30,
                 ),
               ),
+              // one denied, one not checked yet: 1 of 3, and which on hover
+              DestinationChecksTag(
+                ConnectionCheckModel(
+                  status: CheckStatus.connected,
+                  checkedAt: DateTime.utc(2026, 10, 20),
+                  canDelete: CheckPermission.denied,
+                  canRead: CheckPermission.unknown,
+                ),
+              ),
+              // nothing to count for one that did not connect
+              DestinationChecksTag(
+                ConnectionCheckModel(
+                  status: CheckStatus.failed,
+                  checkedAt: DateTime.utc(2026, 10, 20),
+                ),
+              ),
               DestinationPermissions(
                 ConnectionCheckModel(
                   status: CheckStatus.connected,
@@ -213,6 +229,18 @@ void main() {
       find.byTooltip('Retention: Last 7 backups · 30 days'),
       findsOneWidget,
     );
+    expect(find.text('1/3'), findsOneWidget);
+    expect(
+      find.byTooltip(
+        [
+          'Write: Allowed',
+          "Read: It can't be checked yet: no backup has been written here",
+          'Delete: Denied',
+        ].join('\n'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('/3'), findsOneWidget);
     expect(find.text('Allowed'), findsOneWidget);
     expect(find.text('Denied'), findsOneWidget);
     expect(find.text("Retention can't delete here"), findsOneWidget);

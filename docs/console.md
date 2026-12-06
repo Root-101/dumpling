@@ -328,6 +328,11 @@ folder is a connection point on the canvas and the root of the bucket is not; wi
 is the only one. A folder a backup writes to can't be deleted. Rows and folders drag by their handle
 (⠿), as in Sources; a folder keeps its place on the canvas too.
 
+Beside the status of a destination that connected, a tag counts the checks its last test passed
+(write, read, delete): `3/3` in green, red when one is denied, grey while reading waits for a
+first backup. On hover, which passed and which didn't. *Test connection* in its menu runs the
+three.
+
 ![Destinations, grid view](design/screens/25-destinations-grid.png)
 
 ### New destination
