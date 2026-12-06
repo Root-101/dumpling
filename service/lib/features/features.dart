@@ -5,6 +5,7 @@ export 'canvas/canvas.dart';
 export 'configs/configs.dart';
 export 'runs/runs.dart';
 export 'destinations/destinations.dart';
+export 'events/events.dart';
 export 'sources/sources.dart';
 export 'transfer/transfer.dart';
 export 'workspaces/workspaces.dart';

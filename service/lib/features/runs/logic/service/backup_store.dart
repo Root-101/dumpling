@@ -66,11 +66,13 @@ abstract final class Retention {
 class BackupStore {
   final RunTableRepo runs;
   final DestinationTableRepo destinations;
+  final EventService events;
   final Secrets secrets;
 
   BackupStore()
     : runs = di.find(),
       destinations = di.find(),
+      events = di.find(),
       secrets = Secrets();
 
   /// What can be done with the file of [run]; null when it has none.
@@ -125,7 +127,7 @@ class BackupStore {
         now: utcNow(),
         current: '${run.destinationId}/${run.objectKey}',
       );
-      var deleted = 0;
+      final deleted = <RunTableData>[];
       for (final old in gone) {
         final place = await _place(old);
         // not where it was written, or another config wrote over it
@@ -153,13 +155,38 @@ class BackupStore {
           place.destination,
           canDelete: CheckPermission.allowed,
         );
-        deleted++;
+        deleted.add(old);
       }
-      if (deleted > 0) {
-        write('Retention: deleted $deleted backup${deleted == 1 ? '' : 's'}');
+      final n = deleted.length;
+      if (n > 0) {
+        write('Retention: deleted $n backup${n == 1 ? '' : 's'}');
         logger.info(
           'Retention deleted backups',
-          fields: {'config': config.id, 'backups': deleted},
+          fields: {'config': config.id, 'backups': n},
+        );
+        await events.record(
+          NewEvent(
+            workspace: config.workspaceSlug,
+            kind: EventKind.retention,
+            type: 'retention.deleted',
+            actor: Actor.run(run.id, config.name),
+            subjectType: SubjectType.config,
+            subjectId: config.id,
+            subjectName: config.name,
+            data: {
+              'keep_last': config.keepLast,
+              'keep_days': config.keepDays,
+              'backups': [
+                for (final old in deleted)
+                  {
+                    'run_id': old.id,
+                    'location': old.location,
+                    'size_bytes': old.sizeBytes,
+                    'started_at': old.startedAt.toJsonDate(),
+                  },
+              ],
+            },
+          ),
         );
       }
     } on Exception catch (e, stackTrace) {

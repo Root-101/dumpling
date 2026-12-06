@@ -9,11 +9,13 @@ class DestinationService {
   final ConfigTableRepo configs;
   final WorkspaceService workspaces;
   final RunTableRepo runs;
+  final EventService events;
   final Secrets secrets;
   final AppDatabase db;
 
   DestinationService()
     : db = di.find(),
+      events = di.find(),
       runs = di.find(),
       repo = di.find(),
       configs = di.find(),
@@ -47,8 +49,9 @@ class DestinationService {
 
   Future<DestinationModel> create(
     String workspace,
-    DestinationRequest request,
-  ) async {
+    DestinationRequest request, {
+    required Actor actor,
+  }) async {
     await workspaces.get(workspace);
     final settings = request.settings!;
     final values = Secrets.require(settings.requiredSecrets, settings.secrets);
@@ -70,7 +73,19 @@ class DestinationService {
       'Destination created',
       fields: {'workspace': workspace, 'destination': id},
     );
-    return get(workspace, id);
+    final destination = await get(workspace, id);
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.destination,
+        id: id,
+        name: destination.name,
+        after: destination.toJson(),
+        secrets: Changes.secretsBetween(const {}, values),
+      ),
+    );
+    return destination;
   }
 
   /// Replaces the destination and its folders. A secret missing in [request]
@@ -80,8 +95,9 @@ class DestinationService {
   Future<DestinationModel> update(
     String workspace,
     String id,
-    DestinationRequest request,
-  ) async {
+    DestinationRequest request, {
+    required Actor actor,
+  }) async {
     final row = await _row(workspace, id);
     final settings = request.settings!;
     final stored = _storedFor(row, request.destinationType, settings);
@@ -112,12 +128,32 @@ class DestinationService {
       'Destination updated',
       fields: {'workspace': workspace, 'destination': id},
     );
-    return get(workspace, id);
+    final destination = await get(workspace, id);
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.destination,
+        id: id,
+        name: destination.name,
+        before: DestinationModel.fromRow(row).toJson(),
+        after: destination.toJson(),
+        secrets: Changes.secretsBetween(
+          secrets.decryptOrNone(id, row.destination.secretsEncrypted),
+          values,
+        ),
+      ),
+    );
+    return destination;
   }
 
   /// A 409 while a config writes to it: delete or move those configs first.
-  Future<void> delete(String workspace, String id) async {
-    await _row(workspace, id);
+  Future<void> delete(
+    String workspace,
+    String id, {
+    required Actor actor,
+  }) async {
+    final row = await _row(workspace, id);
     final using = await configs.byDestination(id);
     if (using.isNotEmpty) {
       throw AppException(
@@ -129,6 +165,16 @@ class DestinationService {
     logger.info(
       'Destination deleted',
       fields: {'workspace': workspace, 'destination': id},
+    );
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.destination,
+        id: id,
+        name: row.destination.name,
+        before: DestinationModel.fromRow(row).toJson(),
+      ),
     );
   }
 
@@ -179,8 +225,12 @@ class DestinationService {
   }
 
   /// Tests the saved connection in its folders and keeps the result as its
-  /// last check.
-  Future<ConnectionCheck> testSaved(String workspace, String id) async {
+  /// last check, and in the Activity.
+  Future<ConnectionCheck> testSaved(
+    String workspace,
+    String id, {
+    required Actor actor,
+  }) async {
     final row = await _row(workspace, id);
     final destination = row.destination;
     final settings = DestinationSettings.fromJson(
@@ -206,6 +256,17 @@ class DestinationService {
       );
     }
     await repo.updateLastCheck(id: id, lastCheck: jsonEncode(check));
+    await events.record(
+      NewEvent.check(
+        workspace,
+        actor,
+        SubjectType.destination,
+        id: id,
+        name: destination.name,
+        check: check,
+        previous: destination.lastCheck,
+      ),
+    );
     return check;
   }
 

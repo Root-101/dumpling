@@ -6,11 +6,13 @@ class ApiKeyService {
   final ApiKeyTableRepo repo;
   final ConfigTableRepo configs;
   final WorkspaceService workspaces;
+  final EventService events;
 
   ApiKeyService()
     : repo = di.find(),
       configs = di.find(),
-      workspaces = di.find();
+      workspaces = di.find(),
+      events = di.find();
 
   /// A key used again within this time doesn't write its last use: one write
   /// a minute at most, however often a script calls.
@@ -26,7 +28,11 @@ class ApiKeyService {
   }
 
   /// The new key, with its whole text in `key`: the only time it is shown.
-  Future<ApiKeyModel> create(String workspace, ApiKeyRequest request) async {
+  Future<ApiKeyModel> create(
+    String workspace,
+    ApiKeyRequest request, {
+    required Actor actor,
+  }) async {
     await workspaces.get(workspace);
     final configIds = await _configIds(workspace, request);
     final id = Secrets.newId(ApiKeyToken.idPrefix);
@@ -40,18 +46,27 @@ class ApiKeyService {
       configIds: jsonEncode(configIds),
     );
     logger.info('API key created', fields: {'workspace': workspace, 'key': id});
-    return ApiKeyModel.fromRow(
-      (await repo.get(workspace, id))!,
-      key: ApiKeyToken.of(id, secret),
+    final row = (await repo.get(workspace, id))!;
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.apikey,
+        id: id,
+        name: row.name,
+        after: ApiKeyModel.fromRow(row).toJson(),
+      ),
     );
+    return ApiKeyModel.fromRow(row, key: ApiKeyToken.of(id, secret));
   }
 
   Future<ApiKeyModel> update(
     String workspace,
     String id,
-    ApiKeyRequest request,
-  ) async {
-    await _row(workspace, id);
+    ApiKeyRequest request, {
+    required Actor actor,
+  }) async {
+    final before = await _row(workspace, id);
     final configIds = await _configIds(workspace, request);
     await repo.update(
       id,
@@ -60,18 +75,41 @@ class ApiKeyService {
       configIds: jsonEncode(configIds),
     );
     logger.info('API key changed', fields: {'workspace': workspace, 'key': id});
-    final last = await repo.lastRuns(workspace);
-    return ApiKeyModel.fromRow(
-      (await repo.get(workspace, id))!,
-      lastRun: last[id],
+    final row = (await repo.get(workspace, id))!;
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.apikey,
+        id: id,
+        name: row.name,
+        before: ApiKeyModel.fromRow(before).toJson(),
+        after: ApiKeyModel.fromRow(row).toJson(),
+      ),
     );
+    final last = await repo.lastRuns(workspace);
+    return ApiKeyModel.fromRow(row, lastRun: last[id]);
   }
 
   /// Whatever uses it gets a 401 from the next request; its runs stay.
-  Future<void> delete(String workspace, String id) async {
-    await _row(workspace, id);
+  Future<void> delete(
+    String workspace,
+    String id, {
+    required Actor actor,
+  }) async {
+    final row = await _row(workspace, id);
     await repo.delete(id);
     logger.info('API key deleted', fields: {'workspace': workspace, 'key': id});
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.apikey,
+        id: id,
+        name: row.name,
+        before: ApiKeyModel.fromRow(row).toJson(),
+      ),
+    );
   }
 
   Future<List<ApiKeyModel>> reorder(

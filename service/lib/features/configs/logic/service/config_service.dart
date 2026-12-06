@@ -10,9 +10,11 @@ class ConfigService {
   final RunTableRepo runs;
   final BackupEngine engine;
   final BackupStore store;
+  final EventService events;
 
   ConfigService()
     : store = di.find(),
+      events = di.find(),
       repo = di.find(),
       sources = di.find(),
       destinations = di.find(),
@@ -77,7 +79,11 @@ class ConfigService {
     );
   }
 
-  Future<ConfigModel> create(String workspace, ConfigRequest request) async {
+  Future<ConfigModel> create(
+    String workspace,
+    ConfigRequest request, {
+    required Actor actor,
+  }) async {
     final values = await _values(workspace, request);
     final id = Secrets.newId(idPrefix);
     await repo.insert(id: id, workspace: workspace, values: values);
@@ -86,7 +92,18 @@ class ConfigService {
       'Config created',
       fields: {'workspace': workspace, 'config': id},
     );
-    return get(workspace, id);
+    final config = await get(workspace, id);
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.config,
+        id: id,
+        name: config.name,
+        after: config.toJson(),
+      ),
+    );
+    return config;
   }
 
   /// Replaces the config: a missing schedule, compression or object key goes
@@ -96,9 +113,10 @@ class ConfigService {
     String id,
     ConfigRequest request, {
     Set<String>? only,
+    required Actor actor,
   }) async {
     _reach(id, only);
-    await _row(workspace, id);
+    final row = await _row(workspace, id);
     await repo.update(id, await _values(workspace, request));
     // A new schedule, or none once disabled
     engine.schedule((await repo.get(workspace, id))!);
@@ -106,17 +124,44 @@ class ConfigService {
       'Config updated',
       fields: {'workspace': workspace, 'config': id},
     );
-    return get(workspace, id);
+    final config = await get(workspace, id);
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.config,
+        id: id,
+        name: config.name,
+        before: ConfigModel.fromRow(row).toJson(),
+        after: config.toJson(),
+      ),
+    );
+    return config;
   }
 
-  Future<void> delete(String workspace, String id, {Set<String>? only}) async {
+  Future<void> delete(
+    String workspace,
+    String id, {
+    Set<String>? only,
+    required Actor actor,
+  }) async {
     _reach(id, only);
-    await _row(workspace, id);
+    final row = await _row(workspace, id);
     engine.unschedule(id);
     await repo.delete(id);
     logger.info(
       'Config deleted',
       fields: {'workspace': workspace, 'config': id},
+    );
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.config,
+        id: id,
+        name: row.name,
+        before: ConfigModel.fromRow(row).toJson(),
+      ),
     );
   }
 

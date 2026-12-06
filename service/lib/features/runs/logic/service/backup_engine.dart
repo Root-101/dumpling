@@ -28,6 +28,7 @@ class BackupEngine {
   final DestinationTableRepo destinations;
   final RunTableRepo runs;
   final BackupStore store;
+  final EventService activity;
   final Secrets secrets;
 
   /// The configs with a run in progress.
@@ -56,6 +57,7 @@ class BackupEngine {
       destinations = di.find(),
       runs = di.find(),
       store = di.find(),
+      activity = di.find(),
       secrets = Secrets();
 
   /// Every change of every run, as it happens (see [RunEvent]).
@@ -357,6 +359,23 @@ class BackupEngine {
         id: source.id,
         lastCheck: jsonEncode(check),
       );
+      // in the Activity only when the result changes: not on every run
+      final previous = source.lastCheck == null
+          ? null
+          : ConnectionCheck.fromJson(jsonDecode(source.lastCheck!));
+      if (previous?.status != check.status) {
+        await activity.record(
+          NewEvent.check(
+            config.workspaceSlug,
+            Actor.run(run.id, config.name),
+            SubjectType.source,
+            id: source.id,
+            name: source.name,
+            check: check,
+            previous: source.lastCheck,
+          ),
+        );
+      }
       if (check.status != CheckStatus.connected) {
         throw RunFailure(_describe(check));
       }

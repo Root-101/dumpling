@@ -41,6 +41,7 @@ class SourceController {
     final source = await sourceService.create(
       request.pathParam<String>('workspace'),
       body,
+      actor: Actor.of(request),
     );
     return created(request, source.id, source);
   }
@@ -52,6 +53,7 @@ class SourceController {
       request.pathParam<String>('workspace'),
       request.pathParam<String>('source'),
       body,
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: source);
   }
@@ -60,6 +62,7 @@ class SourceController {
     await sourceService.delete(
       request.pathParam<String>('workspace'),
       request.pathParam<String>('source'),
+      actor: Actor.of(request),
     );
     return ResponseEntity.noContent();
   }
@@ -81,6 +84,7 @@ class SourceController {
     final check = await sourceService.testSaved(
       request.pathParam<String>('workspace'),
       request.pathParam<String>('source'),
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: check);
   }

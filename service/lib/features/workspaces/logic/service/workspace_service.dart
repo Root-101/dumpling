@@ -9,6 +9,9 @@ class WorkspaceService {
 
   WorkspaceService() : repo = di.find(), configs = di.find();
 
+  /// Found when used: the events find this service.
+  EventService get _events => di.find();
+
   Future<List<WorkspaceModel>> list() async {
     final stats = await repo.stats();
     return [
@@ -36,11 +39,27 @@ class WorkspaceService {
   }
 
   /// Replaces its data; the slug stays.
-  Future<WorkspaceModel> update(String slug, WorkspaceRequest request) async {
-    await get(slug);
+  Future<WorkspaceModel> update(
+    String slug,
+    WorkspaceRequest request, {
+    required Actor actor,
+  }) async {
+    final before = await get(slug);
     await repo.update(slug: slug, values: request.values);
     logger.info('Workspace updated', fields: {'workspace': slug});
-    return get(slug);
+    final after = await get(slug);
+    await _events.record(
+      NewEvent.change(
+        slug,
+        actor,
+        SubjectType.workspace,
+        id: slug,
+        name: after.name,
+        before: before.toJson(),
+        after: after.toJson(),
+      ),
+    );
+    return after;
   }
 
   /// Deletes the workspace with everything in it. The backup files already in
