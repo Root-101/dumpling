@@ -17,7 +17,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
   schedules and the backups, keeps its data in SQLite and serves the API and the console.
 - **`console/`**: the web console, in Flutter Web. The service serves it: one image, one port.
 
-> **Status: `0.3.0`.** It backs up and is tested end to end (a real backup
+> **Status: `0.4.0`.** It backs up and is tested end to end (a real backup
 > restored and compared), but it hasn't had long-running production use yet.
 
 ![The pipeline editor of the console](docs/design/screens/09-canvas.png)
@@ -142,7 +142,7 @@ PostgreSQL without TLS, like the one of a plain `postgres` container, needs it o
 ```bash
 docker run -p 8080:8080 -v dumpling-data:/data \
   -e DUMPLING_ADMIN_USER=… -e DUMPLING_ADMIN_PASSWORD=… \
-  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.3.0
+  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.4.0
 ```
 
 ### Building the image
@@ -151,7 +151,7 @@ From the root of the repo. `PG_VERSION` chooses another `pg_dump`; tagged with t
 compose, `docker compose up -d` runs this one:
 
 ```bash
-docker build -t ghcr.io/root-101/dumpling:0.3.0 --build-arg PG_VERSION=18 .
+docker build -t ghcr.io/root-101/dumpling:0.4.0 --build-arg PG_VERSION=18 .
 ```
 
 ### Locally

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Retention: `keep_last` and `keep_days` in a config (and in the canvas and the export; optional
   on import). After a run that succeeds, its older backups out of both rules are deleted from the

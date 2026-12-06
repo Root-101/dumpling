@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **Retention** in the dialog of a config, in a new step, *Advanced*: keep the last N backups, keep
   them N days, or both; off by default. It warns when the destination can't delete objects and says

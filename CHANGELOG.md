@@ -4,7 +4,7 @@ What changes in each version of Dumpling, from 0.1.0. The detail of each package
 changelogs of [`service/`](service/CHANGELOG.md) and [`console/`](console/CHANGELOG.md), which also
 have the release candidates before 0.1.0 one by one.
 
-## Unreleased
+## 0.4.0
 
 - **Retention:** a config can keep only its last backups, those of the last days, or both, and
   deletes the rest from the bucket after each backup that succeeds. Off by default. It only
