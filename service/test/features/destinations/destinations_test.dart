@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:service/dumpling.dart';
 import 'package:test/test.dart';
 
@@ -314,6 +315,24 @@ void main() {
       );
       expect(check['status'], 'failed');
       expect(check['message'], isNotEmpty);
+    });
+
+    test('Should fail the test of a destination whose credentials do not '
+        'decrypt, saying why', () async {
+      final destination = await created(bucket(name: 'another-key'));
+      // as with another SECRETS_ENCRYPTION_KEY: what is stored is not ours
+      final db = di.find<AppDatabase>();
+      await (db.update(db.destinationTable)
+            ..where((t) => t.id.equals(destination['id'])))
+          .write(DestinationTableCompanion(secretsEncrypted: Value('A' * 64)));
+      final tested = await server.post(
+        path('production', '/${destination['id']}/test'),
+        headers: server.auth(),
+      );
+      expect(tested.statusCode, 200);
+      final check = jsonDecode(tested.body);
+      expect(check['status'], 'failed');
+      expect(check['message'], contains('SECRETS_ENCRYPTION_KEY'));
     });
 
     test('Should keep the result of testing a saved destination', () async {

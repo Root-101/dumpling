@@ -151,8 +151,18 @@ class SourceService {
       row.type,
       jsonDecode(row.settings) as Map<String, dynamic>,
     )!;
-    final check = await _driver(row.type)
-        .testConnection(settings, _decrypt(row));
+    ConnectionCheck check;
+    try {
+      check = await _driver(row.type).testConnection(settings, _decrypt(row));
+    } on SecretsUnreadable {
+      // a test that failed, with why: not a 500
+      check = ConnectionCheck(
+        status: CheckStatus.failed,
+        message: intl.errors.secretsUnreadable,
+        durationMs: 0,
+        checkedAt: utcNow(),
+      );
+    }
     await repo.updateLastCheck(id: id, lastCheck: jsonEncode(check));
     return check;
   }

@@ -64,6 +64,11 @@ class ServiceMessages$errors$en {
   final ServiceMessages _root; // ignore: unused_field
 
   // Translations
+
+  /// en: 'The stored credentials do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type them again.'
+  String get secretsUnreadable =>
+      'The stored credentials do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type them again.';
+
   late final ServiceMessages$errors$auth$en auth =
       ServiceMessages$errors$auth$en._(_root);
   late final ServiceMessages$errors$workspaces$en workspaces =
@@ -388,6 +393,7 @@ class ServiceMessages$alerts$test$en {
 extension on ServiceMessages {
   dynamic _flatMapFunction(String path) {
     return switch (path) {
+      'errors.secretsUnreadable' => 'The stored credentials do not decrypt: this Dumpling runs with another SECRETS_ENCRYPTION_KEY than the one they were saved with. Start it with that key, or type them again.',
       'errors.auth.invalidCredentials' => 'Wrong username or password',
       'errors.auth.tooManyLoginAttempts' => 'Too many failed sign-in attempts',
       'errors.workspaces.notFound' => ({

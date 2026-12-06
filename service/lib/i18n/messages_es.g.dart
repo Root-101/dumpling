@@ -71,6 +71,9 @@ class ServiceMessages$errors$es implements ServiceMessages$errors$en {
 
   // Translations
   @override
+  String get secretsUnreadable =>
+      'Las credenciales guardadas no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escríbelas de nuevo.';
+  @override
   late final ServiceMessages$errors$auth$es auth =
       ServiceMessages$errors$auth$es._(_root);
   @override
@@ -365,6 +368,7 @@ class ServiceMessages$alerts$test$es implements ServiceMessages$alerts$test$en {
 extension on ServiceMessagesEs {
   dynamic _flatMapFunction(String path) {
     return switch (path) {
+      'errors.secretsUnreadable' => 'Las credenciales guardadas no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escríbelas de nuevo.',
       'errors.auth.invalidCredentials' => 'Usuario o contraseña incorrectos',
       'errors.auth.tooManyLoginAttempts' =>
         'Demasiados intentos de inicio de sesión fallidos',

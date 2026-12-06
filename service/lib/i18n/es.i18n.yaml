@@ -1,6 +1,7 @@
 # Mensajes de error del servicio en español. Los tipos de los parámetros están en en.i18n.yaml.
 # Tras cualquier cambio: `fvm dart run slang` (desde service/) y commit de los messages*.g.dart.
 errors:
+  secretsUnreadable: 'Las credenciales guardadas no se descifran: este Dumpling corre con otra SECRETS_ENCRYPTION_KEY que la que se usó al guardarlas. Arráncalo con esa clave, o escríbelas de nuevo.'
   auth:
     invalidCredentials: 'Usuario o contraseña incorrectos'
     tooManyLoginAttempts: 'Demasiados intentos de inicio de sesión fallidos'

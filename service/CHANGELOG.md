@@ -16,7 +16,8 @@
   console to say, not in the tab of the download; the run keeps it (`missing_at`, `backup`
   `missing`) and no retention counts that backup. Credentials that don't decrypt (another
   `SECRETS_ENCRYPTION_KEY`) are a `runs.credentialsUnreadable` (409) instead of a 500, and a run
-  that meets them says so in its error.
+  that meets them says so in its error. The test of a saved source or destination with such
+  credentials is a test that failed, with that message.
 - The test of a destination answers `permissions` (`write`, `delete`, `read`: `allowed`, `denied`
   or `unknown`); `read` is checked with a real backup, the first run that succeeds included.
   **Schema 3:** `keep_last` and `keep_days` in `config`, `destination_id`, `object_key` and

@@ -188,12 +188,23 @@ class DestinationService {
       jsonDecode(destination.settings) as Map<String, dynamic>,
     )!;
     final driver = _driver(destination.type);
-    final check = await driver.testConnection(
-      settings,
-      secrets.decrypt(destination.id, destination.secretsEncrypted),
-      [for (final folder in row.folders) folder.path],
-      readKey: await _readKey(id, driver, settings),
-    );
+    ConnectionCheck check;
+    try {
+      check = await driver.testConnection(
+        settings,
+        secrets.decrypt(destination.id, destination.secretsEncrypted),
+        [for (final folder in row.folders) folder.path],
+        readKey: await _readKey(id, driver, settings),
+      );
+    } on SecretsUnreadable {
+      // a test that failed, with why: not a 500
+      check = ConnectionCheck(
+        status: CheckStatus.failed,
+        message: intl.errors.secretsUnreadable,
+        durationMs: 0,
+        checkedAt: utcNow(),
+      );
+    }
     await repo.updateLastCheck(id: id, lastCheck: jsonEncode(check));
     return check;
   }
