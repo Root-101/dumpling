@@ -71,6 +71,18 @@ class AlertForm extends StatefulWidget {
     );
   }
 
+  /// [value] with `{name}` where its cursor is (over what is selected), or
+  /// at the end of a message that was never clicked; the cursor after it.
+  static TextEditingValue insert(TextEditingValue value, String name) {
+    final at = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    return TextEditingValue(
+      text: value.text.replaceRange(at.start, at.end, '{$name}'),
+      selection: TextSelection.collapsed(offset: at.start + name.length + 2),
+    );
+  }
+
   final AlertModel? alert;
 
   const AlertForm({this.alert, super.key});
@@ -912,9 +924,11 @@ class _AlertFormState extends State<AlertForm> {
               message: app.intl.common.add,
               child: InkWell(
                 borderRadius: BorderRadius.circular(6),
-                // at the end of the message: where the next word goes
                 onTap: () {
-                  _messageController.text = '${_messageController.text}{$name}';
+                  _messageController.value = AlertForm.insert(
+                    _messageController.value,
+                    name,
+                  );
                   _changed(AlertFormField.message);
                 },
                 child: Container(

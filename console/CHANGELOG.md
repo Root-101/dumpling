@@ -15,6 +15,7 @@
   ones that passed (`2/3`), with which on hover.
 - An API key can have *Download* (`run.download`), marked only by *Full access*.
 - The steps of a dialog share its width by the length of their names: four fit.
+- A placeholder chip of an alert's message adds it where the cursor is, not at the end.
 
 ## 0.3.0
 

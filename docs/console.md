@@ -517,7 +517,8 @@ alert without touching its connection needs no new test, and a secret left empty
 
 *Message & save*: what it says (and the subject of an email). Both are optional, with the default
 shown as the hint; what is in braces (`{config}`, `{source}`, `{destination}`, `{error}`…) is
-replaced with the data of the run, the chips add one, and a preview shows it with an example.
+replaced with the data of the run, the chips add one where the cursor is, and a preview shows it
+with an example.
 
 ![New alert, its message](design/screens/43-alert-message.png)
 

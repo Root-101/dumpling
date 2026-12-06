@@ -1,4 +1,5 @@
 import 'package:console/app_exporter.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -200,6 +201,28 @@ void main() {
         workspace: 'production',
       ),
       'production/Nightly full: {nope}',
+    );
+  });
+
+  test('A placeholder goes where the cursor is, not at the end', () {
+    const text = 'Failed:  on prod';
+    TextEditingValue at(TextSelection selection) => AlertForm.insert(
+      TextEditingValue(text: text, selection: selection),
+      'config',
+    );
+
+    final cursor = at(const TextSelection.collapsed(offset: 8));
+    expect(cursor.text, 'Failed: {config} on prod');
+    expect(cursor.selection.baseOffset, 16);
+    // over what is selected
+    expect(
+      at(const TextSelection(baseOffset: 12, extentOffset: 16)).text,
+      'Failed:  on {config}',
+    );
+    // a message never clicked has no cursor
+    expect(
+      at(const TextSelection.collapsed(offset: -1)).text,
+      'Failed:  on prod{config}',
     );
   });
 }
