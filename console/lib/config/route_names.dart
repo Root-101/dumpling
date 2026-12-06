@@ -10,6 +10,7 @@ abstract class RouteNames {
   static const String runs = 'runs';
   static const String apiKeys = 'keys';
   static const String alerts = 'alerts';
+  static const String activity = 'activity';
 
   /// The dialog of one item over its screen: `sources/{id}`,
   /// `destinations/{id}`, `runs/{id}`, `backups/runs/{id}`

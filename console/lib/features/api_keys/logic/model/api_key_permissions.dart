@@ -15,6 +15,7 @@ abstract final class ApiKeyPermissions {
       'config.get',
       'run.list',
       'run.get',
+      'event.list',
       'canvas.get',
     ],
     ApiKeyAccess.full: all,
@@ -35,7 +36,8 @@ abstract final class ApiKeyPermissions {
 
   /// What a key limited to some configs can't have: the canvas reaches every
   /// config, one it created would be out of its reach, and a source or
-  /// destination is shared with the other configs
+  /// destination is shared with the other configs, and the activity tells
+  /// of every config
   static const List<String> notLimitable = [
     'source.create',
     'source.update',
@@ -46,6 +48,7 @@ abstract final class ApiKeyPermissions {
     'destination.delete',
     'destination.test',
     'config.create',
+    'event.list',
     'canvas.get',
     'canvas.save',
   ];
@@ -80,6 +83,7 @@ abstract final class ApiKeyPermissions {
     'run.list',
     'run.get',
     'run.download',
+    'event.list',
     'canvas.get',
     'canvas.save',
   ];
@@ -140,6 +144,7 @@ abstract final class ApiKeyPermissions {
           p('run.download', a.download, d.runDownload),
         ],
       ),
+      (g.activity, [p('event.list', a.view, d.eventList)]),
       (
         g.canvas,
         [

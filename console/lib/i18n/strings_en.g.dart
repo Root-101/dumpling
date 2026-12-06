@@ -68,6 +68,7 @@ class AppTexts with BaseTranslations<AppLocale, AppTexts> {
   late final AppTexts$backups$en backups = AppTexts$backups$en._(_root);
   late final AppTexts$apiKeys$en apiKeys = AppTexts$apiKeys$en._(_root);
   late final AppTexts$alerts$en alerts = AppTexts$alerts$en._(_root);
+  late final AppTexts$activity$en activity = AppTexts$activity$en._(_root);
 }
 
 // Path: app
@@ -339,6 +340,9 @@ class AppTexts$nav$en {
 
   /// en: 'Alerts'
   String get alerts => 'Alerts';
+
+  /// en: 'Activity'
+  String get activity => 'Activity';
 
   /// en: '{count: int} failing'
   String failedRuns({required int count}) => '${count} failing';
@@ -662,6 +666,22 @@ class AppTexts$connections$en {
 
   /// en: 'Before every run and when you test'
   String get checkNote => 'Before every run and when you test';
+
+  /// en: 'Connection checks'
+  String get checksTitle => 'Connection checks';
+
+  /// en: 'Every test, and a run's check when the result changes'
+  String get checksRule =>
+      'Every test, and a run\'s check when the result changes';
+
+  /// en: 'All in Activity'
+  String get allInActivity => 'All in Activity';
+
+  /// en: 'Test · {name: String}'
+  String byTest({required String name}) => 'Test · ${name}';
+
+  /// en: 'Run · {name: String}'
+  String byRun({required String name}) => 'Run · ${name}';
 
   /// en: 'Connection'
   String get connection => 'Connection';
@@ -2064,8 +2084,8 @@ class AppTexts$alerts$en {
   /// en: 'Failed'
   String get failed => 'Failed';
 
-  /// en: 'Nothing sent since the service started'
-  String get nothingSent => 'Nothing sent since the service started';
+  /// en: 'Nothing sent yet'
+  String get nothingSent => 'Nothing sent yet';
 
   /// en: 'just now'
   String get justNow => 'just now';
@@ -2309,6 +2329,360 @@ class AppTexts$alerts$en {
 
   late final AppTexts$alerts$placeholderHelp$en placeholderHelp =
       AppTexts$alerts$placeholderHelp$en._(_root);
+}
+
+// Path: activity
+class AppTexts$activity$en {
+  AppTexts$activity$en._(this._root);
+
+  final AppTexts _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Activity'
+  String get title => 'Activity';
+
+  /// en: 'What changed in this workspace and who changed it, every connection check and every alert sent. Times in UTC, your local time below.'
+  String get description =>
+      'What changed in this workspace and who changed it, every connection check and every alert sent. Times in UTC, your local time below.';
+
+  /// en: 'Search by what, object or who'
+  String get search => 'Search by what, object or who';
+
+  /// en: 'New'
+  String get newTag => 'New';
+
+  /// en: 'View'
+  String get view => 'View';
+
+  /// en: 'Activity is kept for 90 days.'
+  String get kept => 'Activity is kept for 90 days.';
+
+  /// en: 'Only the 200 newest events are shown.'
+  String get newestOnly => 'Only the 200 newest events are shown.';
+
+  /// en: 'Nothing happened yet'
+  String get emptyTitle => 'Nothing happened yet';
+
+  /// en: 'Changes, connection checks and alerts show here as they happen.'
+  String get emptyDescription =>
+      'Changes, connection checks and alerts show here as they happen.';
+
+  /// en: 'Copy the id of this event'
+  String get copyId => 'Copy the id of this event';
+
+  /// en: '(one) {{n} change} (other) {{n} changes}'
+  String changes({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(
+        n,
+        one: '${n} change',
+        other: '${n} changes',
+      );
+
+  /// en: '(one) {{n} failure} (other) {{n} failures}'
+  String failures({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(
+        n,
+        one: '${n} failure',
+        other: '${n} failures',
+      );
+
+  /// en: 'Kind'
+  String get kind => 'Kind';
+
+  /// en: 'Who'
+  String get who => 'Who';
+
+  /// en: 'Object'
+  String get object => 'Object';
+
+  /// en: 'Change'
+  String get kindChange => 'Change';
+
+  /// en: 'Connection check'
+  String get kindCheck => 'Connection check';
+
+  /// en: 'Alert'
+  String get kindAlert => 'Alert';
+
+  /// en: 'Retention'
+  String get kindRetention => 'Retention';
+
+  /// en: 'Changes'
+  String get kindChanges => 'Changes';
+
+  /// en: 'Connection checks'
+  String get kindChecks => 'Connection checks';
+
+  /// en: 'Alerts'
+  String get kindAlerts => 'Alerts';
+
+  /// en: 'Admin'
+  String get admin => 'Admin';
+
+  /// en: 'API'
+  String get api => 'API';
+
+  /// en: 'API keys'
+  String get apiKeys => 'API keys';
+
+  /// en: 'Dumpling'
+  String get dumpling => 'Dumpling';
+
+  /// en: 'Pipeline editor'
+  String get pipelineEditor => 'Pipeline editor';
+
+  /// en: 'Before the run of {name: String}'
+  String beforeRun({required String name}) => 'Before the run of ${name}';
+
+  /// en: 'After the failed run of {name: String}'
+  String afterFailedRun({required String name}) =>
+      'After the failed run of ${name}';
+
+  /// en: 'After the run of {name: String}'
+  String afterRun({required String name}) => 'After the run of ${name}';
+
+  /// en: 'Sources'
+  String get sources => 'Sources';
+
+  /// en: 'Destinations'
+  String get destinations => 'Destinations';
+
+  /// en: 'Configs'
+  String get configs => 'Configs';
+
+  /// en: 'Alerts'
+  String get alerts => 'Alerts';
+
+  /// en: 'Workspace'
+  String get workspace => 'Workspace';
+
+  /// en: 'Source'
+  String get source => 'Source';
+
+  /// en: 'Destination'
+  String get destination => 'Destination';
+
+  /// en: 'Config'
+  String get config => 'Config';
+
+  /// en: 'Alert'
+  String get alert => 'Alert';
+
+  /// en: 'API key'
+  String get apiKey => 'API key';
+
+  /// en: 'Source created'
+  String get sourceCreated => 'Source created';
+
+  /// en: 'Source updated'
+  String get sourceUpdated => 'Source updated';
+
+  /// en: 'Source deleted'
+  String get sourceDeleted => 'Source deleted';
+
+  /// en: 'Destination created'
+  String get destinationCreated => 'Destination created';
+
+  /// en: 'Destination updated'
+  String get destinationUpdated => 'Destination updated';
+
+  /// en: 'Destination deleted'
+  String get destinationDeleted => 'Destination deleted';
+
+  /// en: 'Config created'
+  String get configCreated => 'Config created';
+
+  /// en: 'Config updated'
+  String get configUpdated => 'Config updated';
+
+  /// en: 'Config deleted'
+  String get configDeleted => 'Config deleted';
+
+  /// en: 'Alert created'
+  String get alertCreated => 'Alert created';
+
+  /// en: 'Alert updated'
+  String get alertUpdated => 'Alert updated';
+
+  /// en: 'Alert deleted'
+  String get alertDeleted => 'Alert deleted';
+
+  /// en: 'API key created'
+  String get apiKeyCreated => 'API key created';
+
+  /// en: 'API key updated'
+  String get apiKeyUpdated => 'API key updated';
+
+  /// en: 'API key deleted'
+  String get apiKeyDeleted => 'API key deleted';
+
+  /// en: 'Alert enabled'
+  String get alertEnabled => 'Alert enabled';
+
+  /// en: 'Alert disabled'
+  String get alertDisabled => 'Alert disabled';
+
+  /// en: 'Active → inactive'
+  String get activeToInactive => 'Active → inactive';
+
+  /// en: 'Inactive → active'
+  String get inactiveToActive => 'Inactive → active';
+
+  /// en: 'Workspace updated'
+  String get workspaceUpdated => 'Workspace updated';
+
+  /// en: 'Workspace imported'
+  String get workspaceImported => 'Workspace imported';
+
+  /// en: '{sources: int} sources · {destinations: int} destinations · {configs: int} configs · {runs: int} runs'
+  String imported({
+    required int sources,
+    required int destinations,
+    required int configs,
+    required int runs,
+  }) =>
+      '${sources} sources · ${destinations} destinations · ${configs} configs · ${runs} runs';
+
+  /// en: 'Its runs stay in the run log'
+  String get configDeletedSub => 'Its runs stay in the run log';
+
+  /// en: 'Connection test passed'
+  String get testPassed => 'Connection test passed';
+
+  /// en: 'Connection test failed'
+  String get testFailed => 'Connection test failed';
+
+  /// en: 'Connection check passed'
+  String get checkPassed => 'Connection check passed';
+
+  /// en: 'Connection check failed'
+  String get checkFailed => 'Connection check failed';
+
+  /// en: 'Alert sent'
+  String get alertSent => 'Alert sent';
+
+  /// en: 'Alert not sent'
+  String get alertNotSent => 'Alert not sent';
+
+  /// en: 'Test message'
+  String get alertTest => 'Test message';
+
+  /// en: 'Backups deleted by retention'
+  String get retentionDeleted => 'Backups deleted by retention';
+
+  /// en: 'keep the last {n: int}'
+  String keepLast({required int n}) => 'keep the last ${n}';
+
+  /// en: '(one) {keep {n} day} (other) {keep {n} days}'
+  String keepDays({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(
+        n,
+        one: 'keep ${n} day',
+        other: 'keep ${n} days',
+      );
+
+  /// en: '(one) {{n} backup} (other) {{n} backups}'
+  String backups({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(
+        n,
+        one: '${n} backup',
+        other: '${n} backups',
+      );
+
+  /// en: 'When'
+  String get when => 'When';
+
+  /// en: 'Duration'
+  String get duration => 'Duration';
+
+  /// en: 'Sent to'
+  String get sentTo => 'Sent to';
+
+  /// en: 'Retention'
+  String get retention => 'Retention';
+
+  /// en: 'What changed'
+  String get whatChanged => 'What changed';
+
+  /// en: 'Field'
+  String get field => 'Field';
+
+  /// en: 'Before'
+  String get before => 'Before';
+
+  /// en: 'After'
+  String get after => 'After';
+
+  /// en: 'Hidden'
+  String get hidden => 'Hidden';
+
+  /// en: 'Changed'
+  String get changed => 'Changed';
+
+  /// en: 'Deleted'
+  String get deletedValue => 'Deleted';
+
+  /// en: 'Secrets are never shown: only that they changed.'
+  String get secretsNote => 'Secrets are never shown: only that they changed.';
+
+  /// en: 'The key itself is never stored nor shown.'
+  String get keyNote => 'The key itself is never stored nor shown.';
+
+  /// en: 'Its runs stay in the run log; its backups stay in the destination.'
+  String get configDeletedNote =>
+      'Its runs stay in the run log; its backups stay in the destination.';
+
+  /// en: 'A deleted backup can't be recovered.'
+  String get retentionNote => 'A deleted backup can\'t be recovered.';
+
+  /// en: 'Saved from the pipeline editor.'
+  String get viaEditor => 'Saved from the pipeline editor.';
+
+  /// en: 'Connected'
+  String get connected => 'Connected';
+
+  /// en: 'Could not connect'
+  String get couldNotConnect => 'Could not connect';
+
+  /// en: 'Sent'
+  String get sent => 'Sent';
+
+  /// en: 'Not sent'
+  String get notSent => 'Not sent';
+
+  /// en: 'Previous check'
+  String get previousCheck => 'Previous check';
+
+  /// en: 'A run records its check only when the result changes; every test is recorded.'
+  String get checkRule =>
+      'A run records its check only when the result changes; every test is recorded.';
+
+  /// en: 'Open source'
+  String get openSource => 'Open source';
+
+  /// en: 'Open destination'
+  String get openDestination => 'Open destination';
+
+  /// en: 'Open in the pipeline editor'
+  String get openEditor => 'Open in the pipeline editor';
+
+  /// en: 'Edit alert'
+  String get openAlerts => 'Edit alert';
+
+  /// en: 'Open API keys'
+  String get openApiKeys => 'Open API keys';
+
+  /// en: 'View run'
+  String get viewRun => 'View run';
+
+  /// en: '{shown: int} of {total: int} events'
+  String shownOf({required int shown, required int total}) =>
+      '${shown} of ${total} events';
+
+  late final AppTexts$activity$fields$en fields = AppTexts$activity$fields$en._(
+    _root,
+  );
 }
 
 // Path: workspaces.transfer
@@ -3115,6 +3489,9 @@ class AppTexts$apiKeys$group$en {
 
   /// en: 'CANVAS'
   String get canvas => 'CANVAS';
+
+  /// en: 'ACTIVITY'
+  String get activity => 'ACTIVITY';
 }
 
 // Path: apiKeys.action
@@ -3245,6 +3622,10 @@ class AppTexts$apiKeys$perm$en {
   /// en: 'Save the whole canvas: it can add, change and delete sources, destinations and configs'
   String get canvasSave =>
       'Save the whole canvas: it can add, change and delete sources, destinations and configs';
+
+  /// en: 'See the activity: changes, connection checks and retentions (not the alerts nor the keys)'
+  String get eventList =>
+      'See the activity: changes, connection checks and retentions (not the alerts nor the keys)';
 }
 
 // Path: alerts.placeholderHelp
@@ -3279,6 +3660,117 @@ class AppTexts$alerts$placeholderHelp$en {
 
   /// en: 'How long the run took, in seconds (12 s)'
   String get duration => 'How long the run took, in seconds (12 s)';
+}
+
+// Path: activity.fields
+class AppTexts$activity$fields$en {
+  AppTexts$activity$fields$en._(this._root);
+
+  final AppTexts _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Name'
+  String get name => 'Name';
+
+  /// en: 'Type'
+  String get type => 'Type';
+
+  /// en: 'Description'
+  String get description => 'Description';
+
+  /// en: 'Color'
+  String get color => 'Color';
+
+  /// en: 'Enabled'
+  String get enabled => 'Enabled';
+
+  /// en: 'Host'
+  String get host => 'Host';
+
+  /// en: 'Port'
+  String get port => 'Port';
+
+  /// en: 'Database'
+  String get database => 'Database';
+
+  /// en: 'Username'
+  String get username => 'Username';
+
+  /// en: 'Password'
+  String get password => 'Password';
+
+  /// en: 'SSL'
+  String get sslMode => 'SSL';
+
+  /// en: 'Dump format'
+  String get dumpFormat => 'Dump format';
+
+  /// en: 'Endpoint'
+  String get endpoint => 'Endpoint';
+
+  /// en: 'Bucket'
+  String get bucket => 'Bucket';
+
+  /// en: 'Region'
+  String get region => 'Region';
+
+  /// en: 'Access key ID'
+  String get accessKeyId => 'Access key ID';
+
+  /// en: 'Secret access key'
+  String get secretAccessKey => 'Secret access key';
+
+  /// en: 'Path-style URLs'
+  String get pathStyle => 'Path-style URLs';
+
+  /// en: 'Folders'
+  String get folders => 'Folders';
+
+  /// en: 'Source'
+  String get source => 'Source';
+
+  /// en: 'Destination'
+  String get destination => 'Destination';
+
+  /// en: 'Folder'
+  String get folder => 'Folder';
+
+  /// en: 'Schedule'
+  String get schedule => 'Schedule';
+
+  /// en: 'Compression'
+  String get compression => 'Compression';
+
+  /// en: 'Object key'
+  String get objectKey => 'Object key';
+
+  /// en: 'Keep the last'
+  String get keepLast => 'Keep the last';
+
+  /// en: 'Keep for (days)'
+  String get keepDays => 'Keep for (days)';
+
+  /// en: 'Permissions'
+  String get permissions => 'Permissions';
+
+  /// en: 'Configs'
+  String get configs => 'Configs';
+
+  /// en: 'URL'
+  String get url => 'URL';
+
+  /// en: 'To'
+  String get to => 'To';
+
+  /// en: 'Subject'
+  String get subject => 'Subject';
+
+  /// en: 'Message'
+  String get message => 'Message';
+
+  /// en: 'From'
+  String get from => 'From';
 }
 
 // Path: canvas.inspector.placeholderHelp
@@ -3464,6 +3956,7 @@ extension on AppTexts {
           'nav.runs' => 'Run log',
           'nav.apiKeys' => 'API keys',
           'nav.alerts' => 'Alerts',
+          'nav.activity' => 'Activity',
           'nav.failedRuns' => ({required int count}) => '${count} failing',
           'nav.language' => ({required String name}) => 'Language: ${name}',
           'nav.expand' => 'Expand menu',
@@ -3695,6 +4188,12 @@ extension on AppTexts {
           'connections.lastCheck' => 'Last check',
           'connections.checkTitle' => 'Connection check',
           'connections.checkNote' => 'Before every run and when you test',
+          'connections.checksTitle' => 'Connection checks',
+          'connections.checksRule' =>
+            'Every test, and a run\'s check when the result changes',
+          'connections.allInActivity' => 'All in Activity',
+          'connections.byTest' => ({required String name}) => 'Test · ${name}',
+          'connections.byRun' => ({required String name}) => 'Run · ${name}',
           'connections.connection' => 'Connection',
           'connections.editConnection' => 'Edit connection',
           'sources.title' => 'Sources',
@@ -4113,6 +4612,9 @@ extension on AppTexts {
           'canvas.inspector.cronInfo' => 'How to read a cron expression',
           'canvas.inspector.cronInfoIntro' =>
             'Five fields separated by spaces, always in UTC.',
+          _ => null,
+        } ??
+        switch (path) {
           'canvas.inspector.cronField.minute' => 'minute (0–59)',
           'canvas.inspector.cronField.hour' => 'hour (0–23)',
           'canvas.inspector.cronField.day' => 'day of month (1–31)',
@@ -4120,9 +4622,6 @@ extension on AppTexts {
           'canvas.inspector.cronField.weekday' =>
             'day of week (0–6, Sunday = 0)',
           'canvas.inspector.cronExample.hourly' => 'Every hour, on the hour',
-          _ => null,
-        } ??
-        switch (path) {
           'canvas.inspector.cronExample.quarter' => 'Every 15 minutes',
           'canvas.inspector.cronExample.daily' => 'Every day at 02:00',
           'canvas.inspector.cronExample.sundays' => 'Sundays at 03:00',
@@ -4486,6 +4985,7 @@ extension on AppTexts {
           'apiKeys.group.configs' => 'CONFIGS',
           'apiKeys.group.runs' => 'RUNS',
           'apiKeys.group.canvas' => 'CANVAS',
+          'apiKeys.group.activity' => 'ACTIVITY',
           'apiKeys.action.list' => 'List',
           'apiKeys.action.view' => 'View',
           'apiKeys.action.create' => 'Create',
@@ -4536,6 +5036,7 @@ extension on AppTexts {
           'apiKeys.perm.canvasGet' =>
             'Read the whole canvas: nodes, configs and where they sit',
           'apiKeys.perm.canvasSave' => 'Save the whole canvas: it can add, change and delete sources, destinations and configs',
+          'apiKeys.perm.eventList' => 'See the activity: changes, connection checks and retentions (not the alerts nor the keys)',
           'alerts.title' => 'Alerts',
           'alerts.description' => 'Who hears about it when a backup fails.',
           'alerts.info' =>
@@ -4556,7 +5057,7 @@ extension on AppTexts {
           'alerts.inactive' => 'Inactive',
           'alerts.sent' => 'Sent',
           'alerts.failed' => 'Failed',
-          'alerts.nothingSent' => 'Nothing sent since the service started',
+          'alerts.nothingSent' => 'Nothing sent yet',
           'alerts.justNow' => 'just now',
           'alerts.minutesAgo' => ({required int n}) => '${n} min ago',
           'alerts.hoursAgo' => ({required int n}) => '${n} h ago',
@@ -4661,6 +5162,190 @@ extension on AppTexts {
             'When the run started, in UTC (2026-12-04T03:00:00.000Z)',
           'alerts.placeholderHelp.duration' =>
             'How long the run took, in seconds (12 s)',
+          'activity.title' => 'Activity',
+          'activity.description' => 'What changed in this workspace and who changed it, every connection check and every alert sent. Times in UTC, your local time below.',
+          'activity.search' => 'Search by what, object or who',
+          'activity.newTag' => 'New',
+          'activity.view' => 'View',
+          'activity.kept' => 'Activity is kept for 90 days.',
+          'activity.newestOnly' => 'Only the 200 newest events are shown.',
+          'activity.emptyTitle' => 'Nothing happened yet',
+          'activity.emptyDescription' =>
+            'Changes, connection checks and alerts show here as they happen.',
+          'activity.copyId' => 'Copy the id of this event',
+          'activity.changes' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('en'))(
+                  n,
+                  one: '${n} change',
+                  other: '${n} changes',
+                ),
+          'activity.failures' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('en'))(
+                  n,
+                  one: '${n} failure',
+                  other: '${n} failures',
+                ),
+          'activity.kind' => 'Kind',
+          'activity.who' => 'Who',
+          'activity.object' => 'Object',
+          'activity.kindChange' => 'Change',
+          'activity.kindCheck' => 'Connection check',
+          'activity.kindAlert' => 'Alert',
+          'activity.kindRetention' => 'Retention',
+          'activity.kindChanges' => 'Changes',
+          'activity.kindChecks' => 'Connection checks',
+          'activity.kindAlerts' => 'Alerts',
+          'activity.admin' => 'Admin',
+          'activity.api' => 'API',
+          'activity.apiKeys' => 'API keys',
+          'activity.dumpling' => 'Dumpling',
+          'activity.pipelineEditor' => 'Pipeline editor',
+          'activity.beforeRun' => ({
+            required String name,
+          }) => 'Before the run of ${name}',
+          'activity.afterFailedRun' => ({
+            required String name,
+          }) => 'After the failed run of ${name}',
+          'activity.afterRun' => ({
+            required String name,
+          }) => 'After the run of ${name}',
+          'activity.sources' => 'Sources',
+          'activity.destinations' => 'Destinations',
+          'activity.configs' => 'Configs',
+          'activity.alerts' => 'Alerts',
+          'activity.workspace' => 'Workspace',
+          'activity.source' => 'Source',
+          'activity.destination' => 'Destination',
+          'activity.config' => 'Config',
+          'activity.alert' => 'Alert',
+          'activity.apiKey' => 'API key',
+          'activity.sourceCreated' => 'Source created',
+          'activity.sourceUpdated' => 'Source updated',
+          'activity.sourceDeleted' => 'Source deleted',
+          'activity.destinationCreated' => 'Destination created',
+          'activity.destinationUpdated' => 'Destination updated',
+          'activity.destinationDeleted' => 'Destination deleted',
+          'activity.configCreated' => 'Config created',
+          'activity.configUpdated' => 'Config updated',
+          'activity.configDeleted' => 'Config deleted',
+          'activity.alertCreated' => 'Alert created',
+          'activity.alertUpdated' => 'Alert updated',
+          'activity.alertDeleted' => 'Alert deleted',
+          'activity.apiKeyCreated' => 'API key created',
+          'activity.apiKeyUpdated' => 'API key updated',
+          'activity.apiKeyDeleted' => 'API key deleted',
+          'activity.alertEnabled' => 'Alert enabled',
+          'activity.alertDisabled' => 'Alert disabled',
+          'activity.activeToInactive' => 'Active → inactive',
+          'activity.inactiveToActive' => 'Inactive → active',
+          'activity.workspaceUpdated' => 'Workspace updated',
+          'activity.workspaceImported' => 'Workspace imported',
+          'activity.imported' => ({
+            required int sources,
+            required int destinations,
+            required int configs,
+            required int runs,
+          }) => '${sources} sources · ${destinations} destinations · ${configs} configs · ${runs} runs',
+          'activity.configDeletedSub' => 'Its runs stay in the run log',
+          'activity.testPassed' => 'Connection test passed',
+          'activity.testFailed' => 'Connection test failed',
+          'activity.checkPassed' => 'Connection check passed',
+          'activity.checkFailed' => 'Connection check failed',
+          'activity.alertSent' => 'Alert sent',
+          'activity.alertNotSent' => 'Alert not sent',
+          'activity.alertTest' => 'Test message',
+          'activity.retentionDeleted' => 'Backups deleted by retention',
+          'activity.keepLast' => ({required int n}) => 'keep the last ${n}',
+          'activity.keepDays' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('en'))(
+                  n,
+                  one: 'keep ${n} day',
+                  other: 'keep ${n} days',
+                ),
+          'activity.backups' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('en'))(
+                  n,
+                  one: '${n} backup',
+                  other: '${n} backups',
+                ),
+          'activity.when' => 'When',
+          'activity.duration' => 'Duration',
+          'activity.sentTo' => 'Sent to',
+          'activity.retention' => 'Retention',
+          'activity.whatChanged' => 'What changed',
+          'activity.field' => 'Field',
+          'activity.before' => 'Before',
+          'activity.after' => 'After',
+          'activity.hidden' => 'Hidden',
+          'activity.changed' => 'Changed',
+          'activity.deletedValue' => 'Deleted',
+          'activity.secretsNote' =>
+            'Secrets are never shown: only that they changed.',
+          'activity.keyNote' => 'The key itself is never stored nor shown.',
+          'activity.configDeletedNote' => 'Its runs stay in the run log; its backups stay in the destination.',
+          'activity.retentionNote' => 'A deleted backup can\'t be recovered.',
+          'activity.viaEditor' => 'Saved from the pipeline editor.',
+          'activity.connected' => 'Connected',
+          'activity.couldNotConnect' => 'Could not connect',
+          'activity.sent' => 'Sent',
+          'activity.notSent' => 'Not sent',
+          'activity.previousCheck' => 'Previous check',
+          'activity.checkRule' => 'A run records its check only when the result changes; every test is recorded.',
+          'activity.openSource' => 'Open source',
+          'activity.openDestination' => 'Open destination',
+          'activity.openEditor' => 'Open in the pipeline editor',
+          'activity.openAlerts' => 'Edit alert',
+          'activity.openApiKeys' => 'Open API keys',
+          'activity.viewRun' => 'View run',
+          'activity.shownOf' => ({
+            required int shown,
+            required int total,
+          }) => '${shown} of ${total} events',
+          'activity.fields.name' => 'Name',
+          'activity.fields.type' => 'Type',
+          'activity.fields.description' => 'Description',
+          'activity.fields.color' => 'Color',
+          'activity.fields.enabled' => 'Enabled',
+          'activity.fields.host' => 'Host',
+          'activity.fields.port' => 'Port',
+          'activity.fields.database' => 'Database',
+          'activity.fields.username' => 'Username',
+          'activity.fields.password' => 'Password',
+          'activity.fields.sslMode' => 'SSL',
+          'activity.fields.dumpFormat' => 'Dump format',
+          'activity.fields.endpoint' => 'Endpoint',
+          'activity.fields.bucket' => 'Bucket',
+          'activity.fields.region' => 'Region',
+          'activity.fields.accessKeyId' => 'Access key ID',
+          'activity.fields.secretAccessKey' => 'Secret access key',
+          'activity.fields.pathStyle' => 'Path-style URLs',
+          'activity.fields.folders' => 'Folders',
+          'activity.fields.source' => 'Source',
+          'activity.fields.destination' => 'Destination',
+          'activity.fields.folder' => 'Folder',
+          'activity.fields.schedule' => 'Schedule',
+          'activity.fields.compression' => 'Compression',
+          'activity.fields.objectKey' => 'Object key',
+          _ => null,
+        } ??
+        switch (path) {
+          'activity.fields.keepLast' => 'Keep the last',
+          'activity.fields.keepDays' => 'Keep for (days)',
+          'activity.fields.permissions' => 'Permissions',
+          'activity.fields.configs' => 'Configs',
+          'activity.fields.url' => 'URL',
+          'activity.fields.to' => 'To',
+          'activity.fields.subject' => 'Subject',
+          'activity.fields.message' => 'Message',
+          'activity.fields.from' => 'From',
           _ => null,
         };
   }

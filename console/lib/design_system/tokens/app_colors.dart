@@ -226,4 +226,7 @@ class StatusColor {
 
   /// In progress (running, testing)
   Color get running => const Color(0xFFB4A8E6);
+
+  /// Something sent (an alert)
+  Color get info => const Color(0xFF7FB2E6);
 }

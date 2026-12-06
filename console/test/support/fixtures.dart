@@ -315,3 +315,67 @@ CanvasModel backupCanvas() {
     ],
   );
 }
+
+/// An event of the Activity: a change of a source by the admin unless said
+/// otherwise; a check connected, an alert sent
+ActivityEvent activityEvent(
+  String id, {
+  String kind = EventKinds.change,
+  String? type,
+  String subject = 'src_1',
+  String subjectType = 'source',
+  String subjectName = 'orders-db',
+  String actorKind = ActorKinds.admin,
+  String actorName = 'admin',
+  String? actorId,
+  Map<String, dynamic>? data,
+  DateTime? at,
+}) => ActivityEvent.fromJson({
+  'id': id,
+  'kind': kind,
+  'type':
+      type ??
+      switch (kind) {
+        EventKinds.check => '$subjectType.checked',
+        EventKinds.alert => 'alert.sent',
+        EventKinds.retention => 'retention.deleted',
+        _ => '$subjectType.updated',
+      },
+  'actor': {'kind': actorKind, 'id': actorId, 'name': actorName},
+  'subject': {'type': subjectType, 'id': subject, 'name': subjectName},
+  'data':
+      data ??
+      switch (kind) {
+        EventKinds.check => {
+          'check': {
+            'status': 'connected',
+            'server_version': '16.4',
+            'tool_version': 'pg_dump 18.0',
+            'duration_ms': 212,
+            'checked_at': '2026-10-20T14:16:00.000Z',
+          },
+          'previous': null,
+        },
+        EventKinds.alert => {
+          'send': {
+            'status': 'sent',
+            'test': false,
+            'duration_ms': 80,
+            'sent_at': '2026-10-20T13:00:00.000Z',
+          },
+          'to': 'hooks.slack.com',
+          'run': {'id': 'r1', 'config_id': 'c1', 'config_name': 'Hourly'},
+        },
+        _ => {
+          'changes': [
+            {
+              'field': 'settings.host',
+              'before': 'a.internal',
+              'after': 'b.internal',
+            },
+            {'field': 'settings.password', 'secret': true},
+          ],
+        },
+      },
+  'created_at': (at ?? DateTime.utc(2026, 10, 20, 14, 16)).toIso8601String(),
+});

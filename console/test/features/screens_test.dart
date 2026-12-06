@@ -36,6 +36,20 @@ class _MockRuns extends MockCubit<RunsState> implements RunsCubit {}
 /// Follows nothing: the screens get their runs from their own cubits
 class _MockLive extends MockCubit<LiveRunsState> implements LiveRunsCubit {}
 
+/// Follows nothing; a detail asks for its checks and gets none
+class _MockActivityRepo extends Mock implements ActivityRepo {}
+
+class _MockActivity extends MockCubit<ActivityState> implements ActivityCubit {}
+
+_MockActivity _activity() {
+  final activity = _MockActivity();
+  when(() => activity.state).thenReturn(const ActivityInitialState());
+  when(() => activity.loadChecks(any(), any())).thenAnswer((_) async {});
+  when(() => activity.load(any())).thenAnswer((_) async {});
+  when(activity.reload).thenAnswer((_) async {});
+  return activity;
+}
+
 /// The app as `main` runs it, at the size of a laptop screen, with the cubits
 /// the router and the rail read in DI. A layout that overflows fails the test
 void main() {
@@ -199,7 +213,7 @@ void main() {
     }
   }
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(WidgetTester tester, {ActivityCubit? activity}) async {
     tester.view
       ..physicalSize = const Size(1440, 900)
       ..devicePixelRatio = 1;
@@ -214,6 +228,7 @@ void main() {
           BlocProvider<DestinationsCubit>.value(value: destinations),
           BlocProvider<RunsCubit>.value(value: runs),
           BlocProvider<LiveRunsCubit>.value(value: _MockLive()),
+          BlocProvider<ActivityCubit>.value(value: activity ?? _activity()),
           BlocProvider<BackupsCubit>.value(value: backups),
         ],
         child: const App(),
@@ -816,6 +831,83 @@ void main() {
     ]);
   });
 
+  testWidgets('Activity: the events by day, and one opens with what changed', (
+    tester,
+  ) async {
+    when(() => auth.auth).thenReturn(session());
+    final repo = _MockActivityRepo();
+    when(
+      () => repo.list(
+        workspace: 'production',
+        kind: any(named: 'kind'),
+        subject: any(named: 'subject'),
+        limit: any(named: 'limit'),
+        token: any(named: 'token'),
+      ),
+    ).thenAnswer(
+      (_) async => [
+        activityEvent('evt_2', data: null),
+        activityEvent(
+          'evt_1',
+          kind: EventKinds.check,
+          actorKind: ActorKinds.system,
+          actorId: 'r1',
+          actorName: 'Nightly',
+          data: {
+            'check': {
+              'status': 'failed',
+              'message': 'Connection timed out',
+              'duration_ms': 60000,
+              'checked_at': '2026-10-20T02:31:00.000Z',
+            },
+            'previous': {
+              'status': 'connected',
+              'server_version': '16.4',
+              'duration_ms': 200,
+              'checked_at': '2026-10-19T02:30:00.000Z',
+            },
+          },
+        ),
+      ],
+    );
+    when(
+      () => repo.events(
+        workspace: any(named: 'workspace'),
+        token: any(named: 'token'),
+      ),
+    ).thenAnswer((_) => const Stream.empty());
+    final activity = ActivityCubit(auth: auth, repo: repo);
+    addTearDown(activity.close);
+    await pumpApp(tester, activity: activity);
+    RouteConfig.router.go('/workspaces/production/activity');
+    await settle(tester);
+
+    expect(find.text('Source updated'), findsOneWidget);
+    expect(find.text('Host, Password'), findsOneWidget);
+    expect(find.text('Connection check failed'), findsOneWidget);
+    expect(find.text('Before the run of Nightly'), findsOneWidget);
+    expect(find.text('1 change · 1 failure'), findsOneWidget);
+    expect(find.text('Activity is kept for 90 days.'), findsOneWidget);
+
+    await tester.tap(find.text('View').first);
+    await settle(tester);
+    expect(find.text('WHAT CHANGED'), findsOneWidget);
+    expect(find.text('a.internal'), findsOneWidget);
+    expect(find.text('b.internal'), findsOneWidget);
+    expect(find.text('Hidden'), findsOneWidget);
+    expect(find.text('Changed'), findsOneWidget);
+    expect(find.text('Open source'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await settle(tester);
+
+    await tester.tap(find.text('View').last);
+    await settle(tester);
+    expect(find.text('PREVIOUS CHECK'), findsOneWidget);
+    expect(find.text('View run'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await settle(tester);
+  });
+
   testWidgets('Run log: the runs by day, and a run opens in a dialog', (
     tester,
   ) async {
@@ -957,7 +1049,14 @@ void main() {
     );
     await pumpApp(tester);
     // the workspaces last: the rest need them loaded
-    for (final section in ['backups', 'sources', 'destinations', 'runs']) {
+    // the mocked activity never loads
+    for (final section in [
+      'backups',
+      'sources',
+      'destinations',
+      'runs',
+      'activity',
+    ]) {
       RouteConfig.router.go('/workspaces/production/$section');
       await settle(tester);
       expect(find.byType(AppShimmer), findsWidgets, reason: section);

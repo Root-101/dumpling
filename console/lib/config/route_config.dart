@@ -59,6 +59,7 @@ class RouteConfig {
               ...RunsScreen.navigator.routes(),
               ...ApiKeysScreen.navigator.routes(),
               ...AlertsScreen.navigator.routes(),
+              ...ActivityScreen.navigator.routes(),
             ],
           ),
         ],
