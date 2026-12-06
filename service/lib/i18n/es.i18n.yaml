@@ -22,6 +22,7 @@ errors:
   runs:
     notFound: 'La ejecución "{id}" no existe en este workspace.'
     backupUnavailable: 'El backup de esta ejecución ya no se puede descargar.'
+    backupMissing: 'El backup ya no está en el destino: se eliminó o se movió fuera de Dumpling.'
     downloadExpired: 'Este enlace de descarga caducó o ya se usó: pide uno nuevo.'
     backupUnreadable: 'El destino no entregó el backup: {message}'
   transfer:

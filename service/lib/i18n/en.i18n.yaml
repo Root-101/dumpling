@@ -24,6 +24,7 @@ errors:
   runs:
     notFound: 'The run "{id: String}" does not exist in this workspace.'
     backupUnavailable: 'The backup of this run can no longer be downloaded.'
+    backupMissing: 'The backup is no longer in the destination: it was deleted or moved outside Dumpling.'
     downloadExpired: 'This download link expired or was already used: ask for a new one.'
     backupUnreadable: 'The destination did not give the backup: {message: String}'
   transfer:

@@ -218,6 +218,10 @@ class ServiceMessages$errors$runs$en {
   String get backupUnavailable =>
       'The backup of this run can no longer be downloaded.';
 
+  /// en: 'The backup is no longer in the destination: it was deleted or moved outside Dumpling.'
+  String get backupMissing =>
+      'The backup is no longer in the destination: it was deleted or moved outside Dumpling.';
+
   /// en: 'This download link expired or was already used: ask for a new one.'
   String get downloadExpired =>
       'This download link expired or was already used: ask for a new one.';
@@ -415,6 +419,7 @@ extension on ServiceMessages {
       }) => 'The run "${id}" does not exist in this workspace.',
       'errors.runs.backupUnavailable' =>
         'The backup of this run can no longer be downloaded.',
+      'errors.runs.backupMissing' => 'The backup is no longer in the destination: it was deleted or moved outside Dumpling.',
       'errors.runs.downloadExpired' =>
         'This download link expired or was already used: ask for a new one.',
       'errors.runs.backupUnreadable' => ({

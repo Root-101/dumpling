@@ -67,7 +67,9 @@ class RunService {
 
   /// A link that downloads the backup of the run [id], once and for
   /// [linkLife]: a browser can't send a token with a download, so the ticket
-  /// in the link is the credential. A 409 when the backup can't be read.
+  /// in the link is the credential. A 409 when the backup can't be read, or
+  /// is no longer in the destination: asked for here, where the console can
+  /// say it, and not in the tab the link opens.
   Future<Map<String, Object?>> downloadLink(
     String workspace,
     String id, {
@@ -81,6 +83,8 @@ class RunService {
         intl.errors.runs.backupUnavailable,
       );
     }
+    // only to see it is there: closed before its first byte
+    await (await _open(row)).data.listen(null).cancel();
     final now = utcNow();
     _tickets.removeWhere((_, ticket) => ticket.expires.isBefore(now));
     final ticket = Secrets.newId('dl_') + Secrets.newId('');
@@ -111,6 +115,20 @@ class RunService {
         intl.errors.runs.downloadExpired,
       );
     }
+    final file = await _open(row);
+    logger.info(
+      'Backup downloaded',
+      fields: {'workspace': row.workspaceSlug, 'run': row.id},
+    );
+    return file;
+  }
+
+  /// The file of [row] from its destination: a 409 when it isn't there (its
+  /// destination changed, or the object was deleted by hand), a 502 with
+  /// what the storage said for anything else, noting a read it denies.
+  Future<({Stream<List<int>> data, int? length, String name})> _open(
+    RunTableData row,
+  ) async {
     try {
       final file = await store.open(row);
       if (file == null) {
@@ -119,12 +137,14 @@ class RunService {
           intl.errors.runs.backupUnavailable,
         );
       }
-      logger.info(
-        'Backup downloaded',
-        fields: {'workspace': row.workspaceSlug, 'run': row.id},
-      );
       return file;
     } on S3ClientException catch (e) {
+      if (e.status == 404) {
+        throw AppException(
+          ErrorCode.runsBackupMissing,
+          intl.errors.runs.backupMissing,
+        );
+      }
       if (e.status == 403) {
         final destination = (await store.destinations.get(
           row.workspaceSlug,

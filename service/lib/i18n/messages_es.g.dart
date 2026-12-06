@@ -229,6 +229,9 @@ class ServiceMessages$errors$runs$es implements ServiceMessages$errors$runs$en {
   String get backupUnavailable =>
       'El backup de esta ejecución ya no se puede descargar.';
   @override
+  String get backupMissing =>
+      'El backup ya no está en el destino: se eliminó o se movió fuera de Dumpling.';
+  @override
   String get downloadExpired =>
       'Este enlace de descarga caducó o ya se usó: pide uno nuevo.';
   @override
@@ -395,6 +398,7 @@ extension on ServiceMessagesEs {
       }) => 'La ejecución "${id}" no existe en este workspace.',
       'errors.runs.backupUnavailable' =>
         'El backup de esta ejecución ya no se puede descargar.',
+      'errors.runs.backupMissing' => 'El backup ya no está en el destino: se eliminó o se movió fuera de Dumpling.',
       'errors.runs.downloadExpired' =>
         'Este enlace de descarga caducó o ya se usó: pide uno nuevo.',
       'errors.runs.backupUnreadable' => ({

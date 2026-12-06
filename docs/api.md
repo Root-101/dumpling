@@ -72,6 +72,7 @@ Accept-Language: es
 | `apiKeys.notFound`           | 404    | No such API key in the workspace                             |
 | `runs.notFound`              | 404    | No such run in the workspace (or out of an API key's reach)  |
 | `runs.backupUnavailable`     | 409    | Downloading a backup that can't be read (see its `backup`)   |
+| `runs.backupMissing`         | 409    | The backup is no longer in the destination (deleted by hand) |
 | `runs.downloadExpired`       | 404    | A download link unknown, already used or older than a minute |
 | `runs.backupUnreadable`      | 502    | The destination refused or failed to give the backup         |
 
@@ -1070,7 +1071,9 @@ POST /api/workspaces/e2e/runs/run_nxp6zspfy62edr5k/download
 
 A link to the file of the run, for a browser: it works once, for a minute, and without a token
 (the ticket in it is the credential). Permission `run.download`, which a key limited to some configs
-has only for their runs. A `409` (`runs.backupUnavailable`) unless `backup` is `available`.
+has only for their runs. A `409` (`runs.backupUnavailable`) unless `backup` is `available`. The
+service opens the object before it answers: a `409` (`runs.backupMissing`) when it is no longer in
+the destination, a `502` (`runs.backupUnreadable`) when the storage refuses.
 
 ```http
 GET /api/downloads/dl_k3xq…

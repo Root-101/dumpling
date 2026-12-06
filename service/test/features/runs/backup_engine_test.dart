@@ -780,14 +780,22 @@ void main() {
       expect((await link(first['id'])).statusCode, 409);
     });
 
+    test('Should say a backup deleted by hand is not there', () async {
+      final run = await runToEnd(await config(name: 'Deleted by hand'));
+      s3.objects.clear();
+      final refused = await link(run['id']);
+      expect(refused.statusCode, 409);
+      expect(refused.json['code'], 'runs.backupMissing');
+      expect(refused.json['detail'], contains('no longer in the destination'));
+    });
+
     test('Should note a destination that cannot read, and refuse', () async {
       final run = await runToEnd(await config(name: 'Cannot read'));
       s3.deniedReads = true;
-      // its last check said it could: the download finds out
-      final url = (await link(run['id'])).json['url'] as String;
-      final file = await server.get(url);
-      expect(file.statusCode, 502);
-      expect(file.json['code'], 'runs.backupUnreadable');
+      // its last check said it could: asking for the link finds out
+      final refused = await link(run['id']);
+      expect(refused.statusCode, 502);
+      expect(refused.json['code'], 'runs.backupUnreadable');
       expect(
         (await getJson('$base/runs/${run['id']}'))['backup'],
         'read_denied',
