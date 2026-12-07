@@ -4,6 +4,19 @@ What changes in each version of Dumpling, from 0.1.0. The detail of each package
 changelogs of [`service/`](service/CHANGELOG.md) and [`console/`](console/CHANGELOG.md), which also
 have the release candidates before 0.1.0 one by one.
 
+## 0.5.0
+
+- **Activity:** what happened in a workspace and who did it, live: sources, destinations, configs,
+  alerts and API keys created, changed (before and after; a secret only as *changed*) and deleted,
+  every connection check, the alerts sent and the backups a retention deleted. One screen with the
+  run log, a switch at its top (the run log first); the detail of a source or destination lists its
+  last checks. Events and the run log are kept 90 days, or what `KEEP_ACTIVITY_FOR` says (a run
+  whose backup is still in the bucket stays). An API key can read it (`event.list`), without the
+  alerts and keys. **The database is migrated** when the service starts (schema 5).
+- Console: the rail has no count of failing backups (the workspace cards and Backups have it), and
+  the run log moved to the Activity: old links to it still open it.
+- Backups open sorted by hand (*Manual*), now the first option of the sort.
+
 ## 0.4.0
 
 - **Retention:** a config can keep only its last backups, those of the last days, or both, and

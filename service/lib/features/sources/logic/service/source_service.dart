@@ -8,12 +8,14 @@ class SourceService {
   final SourceTableRepo repo;
   final ConfigTableRepo configs;
   final WorkspaceService workspaces;
+  final EventService events;
   final Secrets secrets;
 
   SourceService()
     : repo = di.find(),
       configs = di.find(),
       workspaces = di.find(),
+      events = di.find(),
       secrets = Secrets();
 
   Future<List<SourceModel>> list(String workspace) async {
@@ -37,7 +39,11 @@ class SourceService {
   Future<SourceModel> get(String workspace, String id) async =>
       SourceModel.fromRow(await _row(workspace, id));
 
-  Future<SourceModel> create(String workspace, SourceRequest request) async {
+  Future<SourceModel> create(
+    String workspace,
+    SourceRequest request, {
+    required Actor actor,
+  }) async {
     await workspaces.get(workspace);
     final settings = request.settings!;
     final values = Secrets.require(settings.requiredSecrets, settings.secrets);
@@ -55,7 +61,19 @@ class SourceService {
       'Source created',
       fields: {'workspace': workspace, 'source': id},
     );
-    return get(workspace, id);
+    final source = await get(workspace, id);
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.source,
+        id: id,
+        name: source.name,
+        after: source.toJson(),
+        secrets: Changes.secretsBetween(const {}, values),
+      ),
+    );
+    return source;
   }
 
   /// Replaces the source. A secret missing in [request] keeps the stored one,
@@ -63,8 +81,9 @@ class SourceService {
   Future<SourceModel> update(
     String workspace,
     String id,
-    SourceRequest request,
-  ) async {
+    SourceRequest request, {
+    required Actor actor,
+  }) async {
     final row = await _row(workspace, id);
     final settings = request.settings!;
     final stored = row.type == request.sourceType
@@ -95,12 +114,32 @@ class SourceService {
       'Source updated',
       fields: {'workspace': workspace, 'source': id},
     );
-    return get(workspace, id);
+    final source = await get(workspace, id);
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.source,
+        id: id,
+        name: source.name,
+        before: SourceModel.fromRow(row).toJson(),
+        after: source.toJson(),
+        secrets: Changes.secretsBetween(
+          secrets.decryptOrNone(id, row.secretsEncrypted),
+          values,
+        ),
+      ),
+    );
+    return source;
   }
 
   /// A 409 while a config dumps it: delete or move those configs first.
-  Future<void> delete(String workspace, String id) async {
-    await _row(workspace, id);
+  Future<void> delete(
+    String workspace,
+    String id, {
+    required Actor actor,
+  }) async {
+    final row = await _row(workspace, id);
     final using = await configs.bySource(id);
     if (using.isNotEmpty) {
       throw AppException(
@@ -112,6 +151,16 @@ class SourceService {
     logger.info(
       'Source deleted',
       fields: {'workspace': workspace, 'source': id},
+    );
+    await events.record(
+      NewEvent.change(
+        workspace,
+        actor,
+        SubjectType.source,
+        id: id,
+        name: row.name,
+        before: SourceModel.fromRow(row).toJson(),
+      ),
     );
   }
 
@@ -144,8 +193,13 @@ class SourceService {
     return _driver(request.sourceType!).testConnection(settings, values);
   }
 
-  /// Tests the saved connection and keeps the result as its last check.
-  Future<ConnectionCheck> testSaved(String workspace, String id) async {
+  /// Tests the saved connection and keeps the result as its last check, and
+  /// in the Activity.
+  Future<ConnectionCheck> testSaved(
+    String workspace,
+    String id, {
+    required Actor actor,
+  }) async {
     final row = await _row(workspace, id);
     final settings = SourceSettings.fromJson(
       row.type,
@@ -164,6 +218,17 @@ class SourceService {
       );
     }
     await repo.updateLastCheck(id: id, lastCheck: jsonEncode(check));
+    await events.record(
+      NewEvent.check(
+        workspace,
+        actor,
+        SubjectType.source,
+        id: id,
+        name: row.name,
+        check: check,
+        previous: row.lastCheck,
+      ),
+    );
     return check;
   }
 

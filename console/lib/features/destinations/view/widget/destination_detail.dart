@@ -82,6 +82,8 @@ class DestinationDialog extends StatelessWidget {
         ConnectionCheckPanel(
           check: check,
           testing: testing,
+          workspace: data.workspace!,
+          subjectId: d.id,
           idleSub: t.testIdle,
           connectedSub: (_) => t.connectedSub(bucket: s3?.bucket ?? d.name),
         ),

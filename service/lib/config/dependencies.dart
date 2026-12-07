@@ -14,7 +14,9 @@ void registerDependencies() {
     ..putLazy<ApiKeyTableRepo>(() => ApiKeyTableRepo(di.find()))
     ..putLazy<AlertTableRepo>(() => AlertTableRepo(di.find()))
     ..putLazy<CanvasRepo>(() => CanvasRepo(di.find()))
+    ..putLazy<EventTableRepo>(() => EventTableRepo(di.find()))
     //--------------- Services ---------------\
+    ..putLazy<EventService>(EventService.new)
     ..putLazy<BackupStore>(BackupStore.new)
     ..putLazy<AuthService>(AuthService.new)
     ..putLazy<WorkspaceService>(WorkspaceService.new)
@@ -36,5 +38,6 @@ void registerDependencies() {
     ..putLazy<ApiKeyController>(ApiKeyController.new)
     ..putLazy<AlertController>(AlertController.new)
     ..putLazy<CanvasController>(CanvasController.new)
-    ..putLazy<TransferController>(TransferController.new);
+    ..putLazy<TransferController>(TransferController.new)
+    ..putLazy<EventController>(EventController.new);
 }

@@ -14,6 +14,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -181,4 +182,65 @@ void main() {
       },
     );
   });
+
+  test(
+    'v4 → v5: the workspaces and runs keep their data, and events can be saved',
+    () async {
+      const created = 1764000000;
+      await verifier.testWithDataIntegrity(
+        oldVersion: 4,
+        newVersion: 5,
+        createOld: v4.DatabaseAtV4.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) => batch
+          ..insert(
+            oldDb.workspace,
+            v4.WorkspaceCompanion.insert(
+              slug: 'production',
+              name: 'Production',
+              defaultSchedule: '0 3 * * *',
+              defaultCompression: 'gzip',
+              defaultObjectKey: '{db}/{yyyy}-{MM}-{dd}',
+            ),
+          )
+          ..insert(
+            oldDb.run,
+            v4.RunCompanion.insert(
+              id: 'run_1',
+              workspaceSlug: 'production',
+              configName: 'Orders nightly',
+              sourceName: 'orders-db',
+              sourceType: 'postgres',
+              destinationName: 'bucket',
+              destinationType: 's3',
+              trigger: 'schedule',
+              status: 'success',
+              startedAt: created,
+            ),
+          ),
+        validateItems: (newDb) async {
+          expect((await newDb.select(newDb.run).getSingle()).id, 'run_1');
+          await newDb
+              .into(newDb.event)
+              .insert(
+                v5.EventCompanion.insert(
+                  id: 'evt_1',
+                  workspaceSlug: 'production',
+                  kind: 'change',
+                  type: 'workspace.updated',
+                  actorKind: 'admin',
+                  actorName: 'admin',
+                  subjectType: 'workspace',
+                  subjectId: 'production',
+                  subjectName: 'Production',
+                  createdAt: created,
+                ),
+              );
+          final event = await newDb.select(newDb.event).getSingle();
+          expect(event.data, '{}');
+        },
+      );
+    },
+  );
 }

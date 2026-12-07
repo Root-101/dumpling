@@ -41,6 +41,7 @@ class AlertController {
     final alert = await alertService.create(
       request.pathParam<String>('workspace'),
       body,
+      actor: Actor.of(request),
     );
     return created(request, alert.id, alert);
   }
@@ -52,6 +53,7 @@ class AlertController {
       request.pathParam<String>('workspace'),
       request.pathParam<String>('alert'),
       body,
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: alert);
   }
@@ -63,6 +65,7 @@ class AlertController {
       request.pathParam<String>('workspace'),
       request.pathParam<String>('alert'),
       body.enabled!,
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: alert);
   }
@@ -71,6 +74,7 @@ class AlertController {
     await alertService.delete(
       request.pathParam<String>('workspace'),
       request.pathParam<String>('alert'),
+      actor: Actor.of(request),
     );
     return ResponseEntity.noContent();
   }
@@ -92,6 +96,7 @@ class AlertController {
     final send = await alertService.testSaved(
       request.pathParam<String>('workspace'),
       request.pathParam<String>('alert'),
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: send);
   }

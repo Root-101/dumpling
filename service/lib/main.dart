@@ -108,6 +108,8 @@ class Dumpling {
     await engine.start();
     // A run that ends failed goes to the alerts of its workspace
     di.find<AlertService>().listenTo(engine.events);
+    // Events and runs are kept 90 days: deleted now and every day
+    await di.find<EventService>().startPruning(scheduler);
 
     //--------------- Auth ---------------\\
     di.put(JwtService());

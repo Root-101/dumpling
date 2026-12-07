@@ -41,6 +41,7 @@ class DestinationController {
     final destination = await destinationService.create(
       request.pathParam<String>('workspace'),
       body,
+      actor: Actor.of(request),
     );
     return created(request, destination.id, destination);
   }
@@ -52,6 +53,7 @@ class DestinationController {
       request.pathParam<String>('workspace'),
       request.pathParam<String>('destination'),
       body,
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: destination);
   }
@@ -60,6 +62,7 @@ class DestinationController {
     await destinationService.delete(
       request.pathParam<String>('workspace'),
       request.pathParam<String>('destination'),
+      actor: Actor.of(request),
     );
     return ResponseEntity.noContent();
   }
@@ -81,6 +84,7 @@ class DestinationController {
     final check = await destinationService.testSaved(
       request.pathParam<String>('workspace'),
       request.pathParam<String>('destination'),
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: check);
   }

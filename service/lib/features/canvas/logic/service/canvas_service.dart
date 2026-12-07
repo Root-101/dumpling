@@ -11,10 +11,12 @@ class CanvasService {
   final RunTableRepo runs;
   final WorkspaceService workspaces;
   final BackupEngine engine;
+  final EventService events;
   final Secrets secrets;
 
   CanvasService()
     : db = di.find(),
+      events = di.find(),
       repo = di.find(),
       sources = di.find(),
       destinations = di.find(),
@@ -49,15 +51,27 @@ class CanvasService {
   /// Makes the workspace what [request] says, all or nothing: a 422 naming
   /// the field when a node is unknown, a config points at a node that isn't
   /// there or a secret is missing. Then the schedules follow the configs.
-  Future<CanvasModel> save(String workspace, CanvasRequest request) async {
+  ///
+  /// Each source, destination and config that really changed (not its place
+  /// or order) is an event done by [actor]; an import, without one, records
+  /// itself.
+  Future<CanvasModel> save(
+    String workspace,
+    CanvasRequest request, {
+    Actor? actor,
+  }) async {
     final defaults = (await workspaces.get(workspace)).defaults;
     // The configs before the save, to drop the schedules of those it deletes
     late final Set<String> before;
+    final recorded = <EventTableData>[];
 
     // The reads and the writes in one transaction: another save can't change
     // the workspace in between
     final ids = await db.transaction(() async {
-      before = {for (final c in await configs.getAll(workspace)) c.id};
+      final savedConfigs = {
+        for (final c in await configs.getAll(workspace)) c.id: c,
+      };
+      before = savedConfigs.keys.toSet();
       final savedSources = {
         for (final row in await sources.getAll(workspace)) row.id: row,
       };
@@ -146,6 +160,9 @@ class CanvasService {
         await destinations.delete(id);
       }
 
+      // The secrets that changed, by node, for the events
+      final secretChanges = <String, List<String>>{};
+
       // shortcut: every node saved gets a new updated_at, even unchanged
       // ones; compare with the stored row if the console ever shows it
       for (final (i, node) in request.sources.indexed) {
@@ -165,6 +182,12 @@ class CanvasService {
           ...stored,
           ...settings.secrets,
         }, field: 'sources[$i].settings');
+        secretChanges[id] = Changes.secretsBetween(
+          saved == null
+              ? const {}
+              : secrets.decryptOrNone(id, saved.secretsEncrypted),
+          values,
+        );
         if (saved == null) {
           await sources.insert(
             id: id,
@@ -208,6 +231,12 @@ class CanvasService {
           ...stored,
           ...settings.secrets,
         }, field: 'destinations[$i].settings');
+        secretChanges[id] = Changes.secretsBetween(
+          saved == null
+              ? const {}
+              : secrets.decryptOrNone(id, saved.secretsEncrypted),
+          values,
+        );
         if (saved == null) {
           await destinations.insert(
             id: id,
@@ -268,8 +297,62 @@ class CanvasService {
         ])
           if (node.position != null) ids[node.id]!: node.position!,
       });
+
+      if (actor != null) {
+        Future<void> changes<T>(
+          SubjectType type,
+          Map<String, T> saved,
+          Map<String, T> now,
+          Map<String, Object?> Function(T) json,
+          String Function(T) name,
+        ) async {
+          for (final id in {...saved.keys, ...now.keys}) {
+            final old = saved[id], current = now[id];
+            final event = NewEvent.change(
+              workspace,
+              actor,
+              type,
+              id: id,
+              name: name((current ?? old) as T),
+              before: old == null ? null : json(old),
+              after: current == null ? null : json(current),
+              secrets: current == null
+                  ? const []
+                  : secretChanges[id] ?? const [],
+              data: const {'via': 'canvas'},
+            );
+            if (event != null) recorded.add(await events.save(event));
+          }
+        }
+
+        await changes(
+          SubjectType.source,
+          savedSources,
+          {for (final r in await sources.getAll(workspace)) r.id: r},
+          (r) => SourceModel.fromRow(r).toJson(),
+          (r) => r.name,
+        );
+        await changes(
+          SubjectType.destination,
+          savedDestinations,
+          {
+            for (final r in await destinations.getAll(workspace))
+              r.destination.id: r,
+          },
+          (r) => DestinationModel.fromRow(r).toJson(),
+          (r) => r.destination.name,
+        );
+        await changes(
+          SubjectType.config,
+          savedConfigs,
+          {for (final r in await configs.getAll(workspace)) r.id: r},
+          (r) => ConfigModel.fromRow(r).toJson(),
+          (r) => r.name,
+        );
+      }
       return ids;
     });
+    events.publish(recorded);
 
     // Once committed: the schedules follow the configs
     final after = await configs.getAll(workspace);

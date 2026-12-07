@@ -7,7 +7,7 @@ otherwise, and the one chosen with the flag after that.
 
 The service serves the console on its own port (`http://localhost:8080` by default), on the same
 origin as the API. The console uses hash URLs, so the screen and its state go after `#`:
-`http://localhost:8080/#/workspaces/production/runs?status=failed`. Every screen has its own URL, so
+`http://localhost:8080/#/workspaces/production/activity?status=failed`. Every screen has its own URL, so
 it can be bookmarked, shared, reloaded and reached with back and forward; a detail's URL opens its
 dialog over its screen, and leaving the URL closes it.
 
@@ -36,26 +36,23 @@ hours. In a window narrower than 900 px the brand goes above the form.
 When the token expires, the screen you were on stays (an unsaved canvas too) under a dialog that
 signs in again, or goes to this page:
 
-![Session expired](design/screens/47-session-expired.png)
+![Session expired](design/screens/51-session-expired.png)
 
 **Behind it:** [`POST /api/auth/login`](api.md#log-in) with `{"username", "password"}`, which
 answers the token every other call sends as `Authorization: Bearer …`. Signing out only forgets it.
 
 ## Navigation
 
-![The rail, expanded](design/screens/48-rail-expanded.png)
+![The rail, expanded](design/screens/52-rail-expanded.png)
 
 The rail on the left: at the top the **current workspace**, which opens the list of workspaces;
-then **Backups**, the **Pipeline editor** and the **Run log**, with the number of failing backups,
+then **Backups**, the **Pipeline editor**, the **Activity** (the run log and the events),
 **Sources** and **Destinations**, the **API keys** and the **Alerts**. At its foot the **language** and **Sign out**. The notch in the
 middle of its edge expands it to show the names, and folds it again.
 
-A list longer than the screen (Backups, Sources, Destinations, the Run log, the API keys, the Alerts) scrolls
+A list longer than the screen (Backups, Sources, Destinations, the Activity, the API keys, the Alerts) scrolls
 only its rows: the summary, the search and filters, the column titles and the line under the table
 stay in place.
-
-**Behind it:** the failing count comes from the statistics of the workspace
-([`GET /api/workspaces`](api.md#list-workspaces)).
 
 ## Workspaces
 
@@ -225,9 +222,9 @@ cron, as on the canvas.
 |                                                     |                                                 |
 |-----------------------------------------------------|-------------------------------------------------|
 | ![Filters](design/screens/15-backups-filters.png)   | ![Sort](design/screens/16-backups-sort.png)     |
-| **Filters** by status, source and destination, and a search | **Sort** by the last backup (newest or oldest first), the next one, the source name or by hand |
+| **Filters** by status, source and destination, and a search | **Sort** by hand (the default), by the last backup (newest or oldest first), the next one or the source name |
 
-**Manual**, the last option of the sort, is the order set by hand: each row gets a handle (⠿) to
+**Manual**, the first option of the sort and the one the list opens in, is the order set by hand: each row gets a handle (⠿) to
 drag it, and the order is saved as it drops. With a search or a filter on, the handles are dimmed
 (*Clear the search and filters to reorder*): a part of the list has no clear place in the whole.
 
@@ -300,8 +297,9 @@ only when no backup uses it (the menu says how many do):
 
 ![Delete a source](design/screens/23-source-delete.png)
 
-The detail shows the backups that dump it (with their schedule, last and next run), the last check
-(a test, or the one each run makes before dumping) and the connection:
+The detail shows the backups that dump it (with their schedule, last and next run), its last 5
+connection checks from the [Activity](#activity) (each test, and a run's check when its result
+changed: *by Test · admin* or *by Run · Nightly*), with *All in Activity*, and the connection:
 
 ![Source detail](design/screens/24-source-detail.png)
 
@@ -369,7 +367,8 @@ when no backup writes to it.
 
 ![Delete a destination](design/screens/29-destination-delete.png)
 
-The detail shows the backups that write to each folder, the last check and the connection:
+The detail shows the backups that write to each folder, its last 5 connection checks (as a
+source's) and the connection:
 
 ![Destination detail](design/screens/30-destination-detail.png)
 
@@ -392,13 +391,21 @@ until a backup was written there: the first one checks it.
 | Delete                              | [`DELETE /api/workspaces/{slug}/destinations/{id}`](api.md#delete-a-destination)                              |
 | The backups of the detail           | [`GET /api/workspaces/{slug}/configs`](api.md#list-configs)                                                   |
 
-## Run log
+## Activity
+
+What a workspace did, in two views, switched at the top right after the refresh: its **Runs**
+(the run log, the default) and its **Events**. The title names the one shown (*Workspace ›
+Activity › Run log* or *› Events*). The view is in the URL (`?view=events`; none, or an
+unknown one, is the run log), and each keeps its own filters there: switching drops those of the
+other one. The URLs of the run log before it was here (`runs`, `runs/{id}`) open the same place.
+
+### Runs
 
 ![Run log](design/screens/31-run-log.png)
 
-**URL:** `/#/workspaces/{slug}/runs` (`?by=` `schedule`, `manual` or `api`, `?status=` `queued`,
+**URL:** `/#/workspaces/{slug}/activity` (`?by=` `schedule`, `manual` or `api`, `?status=` `queued`,
 `running`, `success` or `failed`, `?source=` and `?destination=` a type, like `postgres` or `s3`); a
-run: `/#/workspaces/{slug}/runs/{id}`
+run: `/#/workspaces/{slug}/activity/{id}`
 
 Every run of the workspace, newest first and grouped by day: the backup, its source and
 destination, who started it (its schedule, Run now, or *API · the key's name*, with the label the
@@ -442,6 +449,40 @@ without their log lines), [`GET /api/workspaces/{slug}/runs/{id}`](api.md#a-run-
 its log, and [`GET /api/workspaces/{slug}/runs/events`](api.md#follow-every-run-of-a-workspace) for
 the runs in progress.
 
+### Events
+
+![Activity](design/screens/45-activity.png)
+
+**URL:** `/#/workspaces/{slug}/activity?view=events` (`?kind=` `change`, `check`, `alert` or
+`retention`, `?by=` `admin`, `key` or `system`, `?object=` `source`, `destination`, `config`,
+`alert`, `apikey` or `workspace`). *All in Activity* in the detail of a source or destination opens
+it too.
+
+What happened in the workspace, newest first and grouped by day (with its changes and failures):
+sources, destinations, configs, alerts and API keys created, changed and deleted, the workspace
+changed or imported, every connection check, the alerts sent and the backups a retention deleted.
+Each row says what happened and to what, a line about it (the fields changed, the error), who did
+it (*Admin*, *API · the key*, or *Dumpling* before or after a run) and when. New events come on
+their own, on top, with a *New* tag. A search (by what, object or who) and filters by kind, who
+and object:
+
+![Activity, filters](design/screens/46-activity-filters.png)
+
+*View* opens an event: its id, when, who, and what it is about. A change lists each field before
+(struck through) and after; a secret only says *Hidden → Changed*. A check shows its result and
+the one before it; an alert, whether it was sent and where; a retention, the backups it deleted.
+Under it, links to the source, destination, pipeline editor, alerts or API keys, and to its run.
+
+|                                                       |                                                         |
+|-------------------------------------------------------|---------------------------------------------------------|
+| ![A change](design/screens/47-event-change.png)        | ![A connection check](design/screens/48-event-check.png) |
+| **A change**: each field before and after              | **A check**: the error, and the check before it         |
+
+It is kept 90 days, as the run log, unless [`KEEP_ACTIVITY_FOR`](../README.md#how-long-the-activity-is-kept) says otherwise. The list has the 200 newest.
+
+**Behind it:** [`GET /api/workspaces/{slug}/events`](api.md#list-the-activity) and
+[`GET /api/workspaces/{slug}/events/stream`](api.md#follow-the-activity) for the new ones.
+
 ## API keys
 
 ![API keys](design/screens/36-api-keys.png)
@@ -465,7 +506,7 @@ log.
 **New API key** opens its form: a name (the run log shows it), a template that marks its
 permissions, and the permissions themselves by resource, each with a tooltip of what it allows
 (changing one makes it *Custom*). *Download*, among those of the runs, lets the key download the
-file of a backup, which holds all the data of its database: only *Full access* marks it. **Only some configs** limits it to the ones chosen, in two columns
+file of a backup, which holds all the data of its database: only *Full access* marks it. *Activity* lets it read the activity, without the alerts and keys; a key limited to some configs can't have it. **Only some configs** limits it to the ones chosen, in two columns
 with the id of each (and a button to copy it) and its source → destination: it runs only those and
 sees only their runs. It is off and dimmed, with the reason under it, while the key has no
 permission on configs or runs (the limit wouldn't change anything); on, *Create* configs, the
@@ -538,18 +579,18 @@ one of the menu, `PUT …/alerts/{id}/enabled`, `PUT …/alerts/order` when a ro
 While it starts, the console shows its mark, its name and a bar, in its language (the one chosen
 with the flag, else the browser's):
 
-![Starting](design/screens/50-splash.png)
+![Starting](design/screens/54-splash.png)
 
 If something it needs before the first screen fails (what it keeps in the browser, for example),
 it says so in place of the splash, with **Try again**, which starts it over:
 
-![Could not start](design/screens/51-init-error.png)
+![Could not start](design/screens/55-init-error.png)
 
 Each screen loads as a skeleton of itself:
 
-![Loading](design/screens/49-loading.png)
+![Loading](design/screens/53-loading.png)
 
 |                                                      |                                                          |
 |------------------------------------------------------|----------------------------------------------------------|
-| ![Not found](design/screens/45-not-found.png)        | ![Connection lost](design/screens/46-connection-lost.png) |
+| ![Not found](design/screens/49-not-found.png)        | ![Connection lost](design/screens/50-connection-lost.png) |
 | **Not found**: an unknown URL or workspace: *404*, the path asked for, and *Go to Backups* of the open workspace and *Switch workspace*; an unknown id shows a notice over its screen instead | **Connection lost**: the service doesn't answer; it names the service's address and tries again. When Backups had already loaded, what it showed stays, under an amber banner that tries again every 10 s or with *Retry now* |

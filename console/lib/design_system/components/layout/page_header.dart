@@ -3,10 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 /// Top of a screen: its title, what it is for and its main [actions] (spaced
 /// apart here, not by the screens). Inside
-/// a workspace the title reads `Workspace › Screen`
+/// a workspace the title reads `Workspace › Screen`, or
+/// `Workspace › Section › Screen`
 class PageHeader extends StatelessWidget {
   final String title;
   final String? workspace;
+
+  /// Between [workspace] and [title], when the title is a part of it
+  /// (`Workspace › Activity › Events`)
+  final String? section;
   final String? description;
 
   /// A link after [description] (*How to use a key*)
@@ -20,6 +25,7 @@ class PageHeader extends StatelessWidget {
   const PageHeader({
     required this.title,
     this.workspace,
+    this.section,
     this.description,
     this.link,
     this.info,
@@ -65,8 +71,8 @@ class PageHeader extends StatelessWidget {
                 Text.rich(
                   TextSpan(
                     children: [
-                      if (workspace != null) ...[
-                        TextSpan(text: workspace, style: muted),
+                      for (final parent in [?workspace, ?section]) ...[
+                        TextSpan(text: parent, style: muted),
                         TextSpan(
                           text: ' › ',
                           style: muted.copyWith(

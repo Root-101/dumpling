@@ -26,6 +26,7 @@ part 'database.g.dart';
     ConfigTable,
     DestinationFolderTable,
     DestinationTable,
+    EventTable,
     SourceTable,
     WorkspaceTable,
   ],
@@ -35,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// 1 is the schema of 0.1.6 to 0.2.0.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   /// One step per version, run in order from the version of the file. Each
   /// step only sees the schema of its own version.
@@ -61,6 +62,11 @@ class AppDatabase extends _$AppDatabase {
       // 0.4.0 → a backup that is no longer in its destination
       from3To4: (m, schema) async {
         await m.addColumn(schema.run, schema.run.missingAt);
+      },
+      // 0.5.0 → the activity of each workspace
+      from4To5: (m, schema) async {
+        await m.createTable(schema.event);
+        await m.createIndex(schema.eventWorkspaceCreated);
       },
     ),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

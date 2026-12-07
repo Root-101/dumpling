@@ -51,6 +51,7 @@ class ConfigController {
     final config = await configService.create(
       request.pathParam<String>('workspace'),
       body,
+      actor: Actor.of(request),
     );
     return created(request, config.id, config);
   }
@@ -61,6 +62,7 @@ class ConfigController {
       request.pathParam<String>('config'),
       await request.body<ConfigRequest>(),
       only: ApiKeyPrincipal.configsOf(request),
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: config);
   }
@@ -70,6 +72,7 @@ class ConfigController {
       request.pathParam<String>('workspace'),
       request.pathParam<String>('config'),
       only: ApiKeyPrincipal.configsOf(request),
+      actor: Actor.of(request),
     );
     return ResponseEntity.noContent();
   }

@@ -113,6 +113,21 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 
 ## Releasing a version
 
+Before the version commit, on the branch, check the whole version, not only the last change:
+
+- **Changelogs:** the three say everything the version brings, and whether the database is
+  migrated (the schema it ends in).
+- **Canvas and design:** the canvas has every visual change of the version, and `docs/design/`
+  (screens and PDF) is exported from it; `README.md` and `docs/console.md` name the screens by
+  their current numbers.
+- **Docs:** `docs/api.md`, `docs/console.md`, `SECURITY.md` and `DECISIONS.md` say what the
+  version changed.
+- **Tests:** analyze and test of `service/` and `console/`, `fvm flutter build web`, and
+  `service/tool/e2e/run.sh` (Docker).
+- **The console, built, in a browser:** what the version adds looks like the canvas and works.
+
+Then, asking before the merges and the push:
+
 1. A `Version X.Y.Z` commit: `service/pubspec.yaml`, `service/lib/config/version.dart`,
    `console/pubspec.yaml`,
    `console/lib/main.dart` (`version`), the status line of `README.md`, the supported version in
@@ -125,4 +140,13 @@ Prefix everything with `fvm` (versions pinned in `.fvmrc`; the `dart` on the PAT
 4. `.github/workflows/release.yml` runs the CI and publishes `ghcr.io/root-101/dumpling:X.Y.Z`
    (amd64 and arm64); `latest` moves only for versions without `-rc`. A `-rc` tag tries the
    workflow without touching `latest`. Then pull the image logged out and run the compose from an
-   empty folder to check it.
+   empty folder to check it, and run the e2e on it:
+   `DUMPLING_IMAGE=ghcr.io/root-101/dumpling:X.Y.Z SKIP_BUILD=1 service/tool/e2e/run.sh`.
+5. Create the GitHub Release on that tag, always (the workflow doesn't): `gh release create X.Y.Z
+   --verify-tag --title "Dumpling X.Y.Z" --notes-file <file>`, once the image is published. Its
+   notes, as in the earlier ones: one line of what the version brings, a quote with what the
+   upgrade needs (the database is migrated, or what to do first), `## Since <previous release>`
+   with the root changelog of each version since (`### X.Y.Z`, one line per item, links made
+   absolute to the tag) and the `## Run it` block with the tag. A `-rc` is `--prerelease`.
+6. Once released, on `develop`: the items done leave `ROADMAP.md` (numbered again), and the
+   merged branch is deleted.

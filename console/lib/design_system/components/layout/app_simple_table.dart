@@ -294,13 +294,15 @@ class AppSimpleTable extends StatelessWidget {
 class AppTablePlaceholder extends StatelessWidget {
   final String title;
   final String? description;
-  final String action;
-  final VoidCallback onPressed;
+
+  /// The button under it; none without both
+  final String? action;
+  final VoidCallback? onPressed;
 
   const AppTablePlaceholder({
     required this.title,
-    required this.action,
-    required this.onPressed,
+    this.action,
+    this.onPressed,
     this.description,
     super.key,
   });
@@ -320,14 +322,16 @@ class AppTablePlaceholder extends StatelessWidget {
               style: app.styles.m.copyWith(color: app.colors.neutral.grey4),
             ),
           ],
-          app.dimensions.padding.m.gap(),
-          PrimaryButton.secondary(
-            onPressed: onPressed,
-            title: action,
-            color: app.colors.surface.control,
-            h: 38,
-            horizontalPadding: 14,
-          ),
+          if (action != null && onPressed != null) ...[
+            app.dimensions.padding.m.gap(),
+            PrimaryButton.secondary(
+              onPressed: onPressed,
+              title: action!,
+              color: app.colors.surface.control,
+              h: 38,
+              horizontalPadding: 14,
+            ),
+          ],
         ],
       ),
     );
