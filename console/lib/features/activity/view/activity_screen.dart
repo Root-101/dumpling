@@ -73,8 +73,8 @@ abstract final class ActivityScreen {
   }
 }
 
-/// The top of both views: the title, what the [view] shows, the switch
-/// between them and the refresh
+/// The top of both views: `Workspace › Activity › the view`, what it
+/// shows, the refresh and the switch between them
 class ActivityHeader extends StatelessWidget {
   final String workspace;
   final ActivityView view;
@@ -98,13 +98,19 @@ class ActivityHeader extends StatelessWidget {
       (c) => c.state.data.current?.name ?? workspace,
     );
     return PageHeader(
-      title: t.title,
+      title: switch (view) {
+        ActivityView.runs => app.intl.runs.title,
+        ActivityView.events => t.viewEvents,
+      },
       workspace: workspaceName,
+      section: t.title,
       description: description,
       actions: [
+        AppRefreshButton(onPressed: onRefresh, loading: refreshing),
         SizedBox(
-          width: 240,
+          width: 280,
           child: AppSegmented<ActivityView>(
+            large: true,
             values: ActivityView.values,
             labelOf: (v) => switch (v) {
               ActivityView.runs => t.viewRuns,
@@ -120,7 +126,6 @@ class ActivityHeader extends StatelessWidget {
                   ),
           ),
         ),
-        AppRefreshButton(onPressed: onRefresh, loading: refreshing),
       ],
     );
   }

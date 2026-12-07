@@ -736,7 +736,10 @@ void main() {
     // an unknown view: the run log
     RouteConfig.router.go('/workspaces/production/activity?view=nope');
     await settle(tester);
-    expect(find.text('Run log'), findsNothing);
+    expect(
+      find.text('Production › Activity › Run log', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.text('Hourly users'), findsOneWidget);
   });
 
@@ -913,6 +916,10 @@ void main() {
     expect(
       RouteConfig.router.routerDelegate.currentConfiguration.uri.query,
       'view=events',
+    );
+    expect(
+      find.text('Production › Activity › Events', findRichText: true),
+      findsOneWidget,
     );
 
     expect(find.text('Source updated'), findsOneWidget);

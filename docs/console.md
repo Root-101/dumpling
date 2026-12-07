@@ -393,8 +393,9 @@ until a backup was written there: the first one checks it.
 
 ## Activity
 
-What a workspace did, in two views, switched at the top right next to the refresh: its **Runs**
-(the run log, the default) and its **Events**. The view is in the URL (`?view=events`; none, or an
+What a workspace did, in two views, switched at the top right after the refresh: its **Runs**
+(the run log, the default) and its **Events**. The title names the one shown (*Workspace ›
+Activity › Run log* or *› Events*). The view is in the URL (`?view=events`; none, or an
 unknown one, is the run log), and each keeps its own filters there: switching drops those of the
 other one. The URLs of the run log before it was here (`runs`, `runs/{id}`) open the same place.
 
