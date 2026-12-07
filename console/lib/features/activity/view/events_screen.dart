@@ -586,6 +586,8 @@ class _EventRow extends StatelessWidget {
                   ),
                   textStyle: WidgetStateProperty.resolveWith(
                     (states) => app.styles.m.copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: colors.primary.primaryFaded,
                       fontWeight:
                           states.contains(WidgetState.hovered) ||
                               states.contains(WidgetState.focused)
