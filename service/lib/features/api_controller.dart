@@ -15,6 +15,7 @@ class ApiController {
   final TransferController transferController;
   final ApiKeyController apiKeyController;
   final AlertController alertController;
+  final EventController eventController;
 
   ApiController()
     : authController = di.find(),
@@ -26,7 +27,8 @@ class ApiController {
       canvasController = di.find(),
       transferController = di.find(),
       apiKeyController = di.find(),
-      alertController = di.find();
+      alertController = di.find(),
+      eventController = di.find();
 
   Route get routing => Route.parent(
     path: '/api',
@@ -290,6 +292,18 @@ class ApiController {
         path: '/workspaces/{workspace}/runs/{run}/events',
         handler: runController.events,
         filterConfig: _permission(Permissions.runGet),
+      ),
+      Route.get(
+        key: 'event.list',
+        path: '/workspaces/{workspace}/events',
+        handler: eventController.list,
+        filterConfig: _permission(Permissions.eventList),
+      ),
+      Route.get(
+        key: 'event.stream',
+        path: '/workspaces/{workspace}/events/stream',
+        handler: eventController.stream,
+        filterConfig: _permission(Permissions.eventList),
       ),
       Route.get(
         key: 'canvas.get',

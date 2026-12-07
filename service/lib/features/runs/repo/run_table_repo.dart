@@ -227,6 +227,21 @@ class RunTableRepo {
           ))
           .write(RunTableCompanion(deletedAt: Value(at)));
 
+  /// Deletes the runs that started before [cutoff] and ended, but those with
+  /// their backup still in the destination: the retention and the downloads
+  /// find it through its run. Returns how many.
+  Future<int> deleteBefore(DateTime cutoff) =>
+      (_db.delete(_db.runTable)..where(
+            (tbl) =>
+                tbl.startedAt.isSmallerThanValue(cutoff) &
+                tbl.status.isInValues([
+                  RunStatus.queued,
+                  RunStatus.running,
+                ]).not() &
+                _isBackup(tbl).not(),
+          ))
+          .go();
+
   /// A download found the file of the run [id] gone from its destination.
   Future<void> markMissing(String id, DateTime at) =>
       _write(id, RunTableCompanion(missingAt: Value(at)));

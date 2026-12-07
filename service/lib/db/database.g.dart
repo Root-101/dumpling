@@ -6024,6 +6024,745 @@ class DestinationFolderTableCompanion
   }
 }
 
+class $EventTableTable extends EventTable
+    with TableInfo<$EventTableTable, EventTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workspaceSlugMeta = const VerificationMeta(
+    'workspaceSlug',
+  );
+  @override
+  late final GeneratedColumn<String> workspaceSlug = GeneratedColumn<String>(
+    'workspace_slug',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES workspace (slug) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<EventKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<EventKind>($EventTableTable.$converterkind);
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ActorKind, String> actorKind =
+      GeneratedColumn<String>(
+        'actor_kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ActorKind>($EventTableTable.$converteractorKind);
+  static const VerificationMeta _actorIdMeta = const VerificationMeta(
+    'actorId',
+  );
+  @override
+  late final GeneratedColumn<String> actorId = GeneratedColumn<String>(
+    'actor_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actorNameMeta = const VerificationMeta(
+    'actorName',
+  );
+  @override
+  late final GeneratedColumn<String> actorName = GeneratedColumn<String>(
+    'actor_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SubjectType, String> subjectType =
+      GeneratedColumn<String>(
+        'subject_type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<SubjectType>($EventTableTable.$convertersubjectType);
+  static const VerificationMeta _subjectIdMeta = const VerificationMeta(
+    'subjectId',
+  );
+  @override
+  late final GeneratedColumn<String> subjectId = GeneratedColumn<String>(
+    'subject_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subjectNameMeta = const VerificationMeta(
+    'subjectName',
+  );
+  @override
+  late final GeneratedColumn<String> subjectName = GeneratedColumn<String>(
+    'subject_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    workspaceSlug,
+    kind,
+    type,
+    actorKind,
+    actorId,
+    actorName,
+    subjectType,
+    subjectId,
+    subjectName,
+    data,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'event';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EventTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_slug')) {
+      context.handle(
+        _workspaceSlugMeta,
+        workspaceSlug.isAcceptableOrUnknown(
+          data['workspace_slug']!,
+          _workspaceSlugMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_workspaceSlugMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('actor_id')) {
+      context.handle(
+        _actorIdMeta,
+        actorId.isAcceptableOrUnknown(data['actor_id']!, _actorIdMeta),
+      );
+    }
+    if (data.containsKey('actor_name')) {
+      context.handle(
+        _actorNameMeta,
+        actorName.isAcceptableOrUnknown(data['actor_name']!, _actorNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actorNameMeta);
+    }
+    if (data.containsKey('subject_id')) {
+      context.handle(
+        _subjectIdMeta,
+        subjectId.isAcceptableOrUnknown(data['subject_id']!, _subjectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subjectIdMeta);
+    }
+    if (data.containsKey('subject_name')) {
+      context.handle(
+        _subjectNameMeta,
+        subjectName.isAcceptableOrUnknown(
+          data['subject_name']!,
+          _subjectNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_subjectNameMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EventTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EventTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      workspaceSlug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workspace_slug'],
+      )!,
+      kind: $EventTableTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      actorKind: $EventTableTable.$converteractorKind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}actor_kind'],
+        )!,
+      ),
+      actorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}actor_id'],
+      ),
+      actorName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}actor_name'],
+      )!,
+      subjectType: $EventTableTable.$convertersubjectType.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}subject_type'],
+        )!,
+      ),
+      subjectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject_id'],
+      )!,
+      subjectName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject_name'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $EventTableTable createAlias(String alias) {
+    return $EventTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<EventKind, String, String> $converterkind =
+      const EnumNameConverter<EventKind>(EventKind.values);
+  static JsonTypeConverter2<ActorKind, String, String> $converteractorKind =
+      const EnumNameConverter<ActorKind>(ActorKind.values);
+  static JsonTypeConverter2<SubjectType, String, String> $convertersubjectType =
+      const EnumNameConverter<SubjectType>(SubjectType.values);
+}
+
+class EventTableData extends DataClass implements Insertable<EventTableData> {
+  /// `evt_` and 16 random characters.
+  final String id;
+
+  /// Deleting the workspace deletes its events.
+  final String workspaceSlug;
+  final EventKind kind;
+
+  /// What happened: `source.updated`, `source.checked`, `alert.sent`…
+  final String type;
+  final ActorKind actorKind;
+
+  /// The API key, or the run for [ActorKind.system]; null for the admin.
+  final String? actorId;
+
+  /// The admin's user, the key's name, or the config of the run.
+  final String actorName;
+  final SubjectType subjectType;
+  final String subjectId;
+  final String subjectName;
+
+  /// JSON: the fields that changed, the check, the send… (see [EventModel]).
+  /// Never a secret.
+  final String data;
+  final DateTime createdAt;
+  const EventTableData({
+    required this.id,
+    required this.workspaceSlug,
+    required this.kind,
+    required this.type,
+    required this.actorKind,
+    this.actorId,
+    required this.actorName,
+    required this.subjectType,
+    required this.subjectId,
+    required this.subjectName,
+    required this.data,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_slug'] = Variable<String>(workspaceSlug);
+    {
+      map['kind'] = Variable<String>(
+        $EventTableTable.$converterkind.toSql(kind),
+      );
+    }
+    map['type'] = Variable<String>(type);
+    {
+      map['actor_kind'] = Variable<String>(
+        $EventTableTable.$converteractorKind.toSql(actorKind),
+      );
+    }
+    if (!nullToAbsent || actorId != null) {
+      map['actor_id'] = Variable<String>(actorId);
+    }
+    map['actor_name'] = Variable<String>(actorName);
+    {
+      map['subject_type'] = Variable<String>(
+        $EventTableTable.$convertersubjectType.toSql(subjectType),
+      );
+    }
+    map['subject_id'] = Variable<String>(subjectId);
+    map['subject_name'] = Variable<String>(subjectName);
+    map['data'] = Variable<String>(data);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  EventTableCompanion toCompanion(bool nullToAbsent) {
+    return EventTableCompanion(
+      id: Value(id),
+      workspaceSlug: Value(workspaceSlug),
+      kind: Value(kind),
+      type: Value(type),
+      actorKind: Value(actorKind),
+      actorId: actorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actorId),
+      actorName: Value(actorName),
+      subjectType: Value(subjectType),
+      subjectId: Value(subjectId),
+      subjectName: Value(subjectName),
+      data: Value(data),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory EventTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EventTableData(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceSlug: serializer.fromJson<String>(json['workspaceSlug']),
+      kind: $EventTableTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      type: serializer.fromJson<String>(json['type']),
+      actorKind: $EventTableTable.$converteractorKind.fromJson(
+        serializer.fromJson<String>(json['actorKind']),
+      ),
+      actorId: serializer.fromJson<String?>(json['actorId']),
+      actorName: serializer.fromJson<String>(json['actorName']),
+      subjectType: $EventTableTable.$convertersubjectType.fromJson(
+        serializer.fromJson<String>(json['subjectType']),
+      ),
+      subjectId: serializer.fromJson<String>(json['subjectId']),
+      subjectName: serializer.fromJson<String>(json['subjectName']),
+      data: serializer.fromJson<String>(json['data']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceSlug': serializer.toJson<String>(workspaceSlug),
+      'kind': serializer.toJson<String>(
+        $EventTableTable.$converterkind.toJson(kind),
+      ),
+      'type': serializer.toJson<String>(type),
+      'actorKind': serializer.toJson<String>(
+        $EventTableTable.$converteractorKind.toJson(actorKind),
+      ),
+      'actorId': serializer.toJson<String?>(actorId),
+      'actorName': serializer.toJson<String>(actorName),
+      'subjectType': serializer.toJson<String>(
+        $EventTableTable.$convertersubjectType.toJson(subjectType),
+      ),
+      'subjectId': serializer.toJson<String>(subjectId),
+      'subjectName': serializer.toJson<String>(subjectName),
+      'data': serializer.toJson<String>(data),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  EventTableData copyWith({
+    String? id,
+    String? workspaceSlug,
+    EventKind? kind,
+    String? type,
+    ActorKind? actorKind,
+    Value<String?> actorId = const Value.absent(),
+    String? actorName,
+    SubjectType? subjectType,
+    String? subjectId,
+    String? subjectName,
+    String? data,
+    DateTime? createdAt,
+  }) => EventTableData(
+    id: id ?? this.id,
+    workspaceSlug: workspaceSlug ?? this.workspaceSlug,
+    kind: kind ?? this.kind,
+    type: type ?? this.type,
+    actorKind: actorKind ?? this.actorKind,
+    actorId: actorId.present ? actorId.value : this.actorId,
+    actorName: actorName ?? this.actorName,
+    subjectType: subjectType ?? this.subjectType,
+    subjectId: subjectId ?? this.subjectId,
+    subjectName: subjectName ?? this.subjectName,
+    data: data ?? this.data,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  EventTableData copyWithCompanion(EventTableCompanion data) {
+    return EventTableData(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceSlug: data.workspaceSlug.present
+          ? data.workspaceSlug.value
+          : this.workspaceSlug,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      type: data.type.present ? data.type.value : this.type,
+      actorKind: data.actorKind.present ? data.actorKind.value : this.actorKind,
+      actorId: data.actorId.present ? data.actorId.value : this.actorId,
+      actorName: data.actorName.present ? data.actorName.value : this.actorName,
+      subjectType: data.subjectType.present
+          ? data.subjectType.value
+          : this.subjectType,
+      subjectId: data.subjectId.present ? data.subjectId.value : this.subjectId,
+      subjectName: data.subjectName.present
+          ? data.subjectName.value
+          : this.subjectName,
+      data: data.data.present ? data.data.value : this.data,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventTableData(')
+          ..write('id: $id, ')
+          ..write('workspaceSlug: $workspaceSlug, ')
+          ..write('kind: $kind, ')
+          ..write('type: $type, ')
+          ..write('actorKind: $actorKind, ')
+          ..write('actorId: $actorId, ')
+          ..write('actorName: $actorName, ')
+          ..write('subjectType: $subjectType, ')
+          ..write('subjectId: $subjectId, ')
+          ..write('subjectName: $subjectName, ')
+          ..write('data: $data, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    workspaceSlug,
+    kind,
+    type,
+    actorKind,
+    actorId,
+    actorName,
+    subjectType,
+    subjectId,
+    subjectName,
+    data,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EventTableData &&
+          other.id == this.id &&
+          other.workspaceSlug == this.workspaceSlug &&
+          other.kind == this.kind &&
+          other.type == this.type &&
+          other.actorKind == this.actorKind &&
+          other.actorId == this.actorId &&
+          other.actorName == this.actorName &&
+          other.subjectType == this.subjectType &&
+          other.subjectId == this.subjectId &&
+          other.subjectName == this.subjectName &&
+          other.data == this.data &&
+          other.createdAt == this.createdAt);
+}
+
+class EventTableCompanion extends UpdateCompanion<EventTableData> {
+  final Value<String> id;
+  final Value<String> workspaceSlug;
+  final Value<EventKind> kind;
+  final Value<String> type;
+  final Value<ActorKind> actorKind;
+  final Value<String?> actorId;
+  final Value<String> actorName;
+  final Value<SubjectType> subjectType;
+  final Value<String> subjectId;
+  final Value<String> subjectName;
+  final Value<String> data;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const EventTableCompanion({
+    this.id = const Value.absent(),
+    this.workspaceSlug = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.type = const Value.absent(),
+    this.actorKind = const Value.absent(),
+    this.actorId = const Value.absent(),
+    this.actorName = const Value.absent(),
+    this.subjectType = const Value.absent(),
+    this.subjectId = const Value.absent(),
+    this.subjectName = const Value.absent(),
+    this.data = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EventTableCompanion.insert({
+    required String id,
+    required String workspaceSlug,
+    required EventKind kind,
+    required String type,
+    required ActorKind actorKind,
+    this.actorId = const Value.absent(),
+    required String actorName,
+    required SubjectType subjectType,
+    required String subjectId,
+    required String subjectName,
+    this.data = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       workspaceSlug = Value(workspaceSlug),
+       kind = Value(kind),
+       type = Value(type),
+       actorKind = Value(actorKind),
+       actorName = Value(actorName),
+       subjectType = Value(subjectType),
+       subjectId = Value(subjectId),
+       subjectName = Value(subjectName),
+       createdAt = Value(createdAt);
+  static Insertable<EventTableData> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceSlug,
+    Expression<String>? kind,
+    Expression<String>? type,
+    Expression<String>? actorKind,
+    Expression<String>? actorId,
+    Expression<String>? actorName,
+    Expression<String>? subjectType,
+    Expression<String>? subjectId,
+    Expression<String>? subjectName,
+    Expression<String>? data,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceSlug != null) 'workspace_slug': workspaceSlug,
+      if (kind != null) 'kind': kind,
+      if (type != null) 'type': type,
+      if (actorKind != null) 'actor_kind': actorKind,
+      if (actorId != null) 'actor_id': actorId,
+      if (actorName != null) 'actor_name': actorName,
+      if (subjectType != null) 'subject_type': subjectType,
+      if (subjectId != null) 'subject_id': subjectId,
+      if (subjectName != null) 'subject_name': subjectName,
+      if (data != null) 'data': data,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EventTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? workspaceSlug,
+    Value<EventKind>? kind,
+    Value<String>? type,
+    Value<ActorKind>? actorKind,
+    Value<String?>? actorId,
+    Value<String>? actorName,
+    Value<SubjectType>? subjectType,
+    Value<String>? subjectId,
+    Value<String>? subjectName,
+    Value<String>? data,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return EventTableCompanion(
+      id: id ?? this.id,
+      workspaceSlug: workspaceSlug ?? this.workspaceSlug,
+      kind: kind ?? this.kind,
+      type: type ?? this.type,
+      actorKind: actorKind ?? this.actorKind,
+      actorId: actorId ?? this.actorId,
+      actorName: actorName ?? this.actorName,
+      subjectType: subjectType ?? this.subjectType,
+      subjectId: subjectId ?? this.subjectId,
+      subjectName: subjectName ?? this.subjectName,
+      data: data ?? this.data,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceSlug.present) {
+      map['workspace_slug'] = Variable<String>(workspaceSlug.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $EventTableTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (actorKind.present) {
+      map['actor_kind'] = Variable<String>(
+        $EventTableTable.$converteractorKind.toSql(actorKind.value),
+      );
+    }
+    if (actorId.present) {
+      map['actor_id'] = Variable<String>(actorId.value);
+    }
+    if (actorName.present) {
+      map['actor_name'] = Variable<String>(actorName.value);
+    }
+    if (subjectType.present) {
+      map['subject_type'] = Variable<String>(
+        $EventTableTable.$convertersubjectType.toSql(subjectType.value),
+      );
+    }
+    if (subjectId.present) {
+      map['subject_id'] = Variable<String>(subjectId.value);
+    }
+    if (subjectName.present) {
+      map['subject_name'] = Variable<String>(subjectName.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventTableCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceSlug: $workspaceSlug, ')
+          ..write('kind: $kind, ')
+          ..write('type: $type, ')
+          ..write('actorKind: $actorKind, ')
+          ..write('actorId: $actorId, ')
+          ..write('actorName: $actorName, ')
+          ..write('subjectType: $subjectType, ')
+          ..write('subjectId: $subjectId, ')
+          ..write('subjectName: $subjectName, ')
+          ..write('data: $data, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6038,6 +6777,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ApiKeyTableTable apiKeyTable = $ApiKeyTableTable(this);
   late final $DestinationFolderTableTable destinationFolderTable =
       $DestinationFolderTableTable(this);
+  late final $EventTableTable eventTable = $EventTableTable(this);
   late final Index runConfigStarted = Index(
     'run_config_started',
     'CREATE INDEX run_config_started ON run (config_id, started_at)',
@@ -6045,6 +6785,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index runWorkspaceStarted = Index(
     'run_workspace_started',
     'CREATE INDEX run_workspace_started ON run (workspace_slug, started_at)',
+  );
+  late final Index eventWorkspaceCreated = Index(
+    'event_workspace_created',
+    'CREATE INDEX event_workspace_created ON event (workspace_slug, created_at)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -6059,8 +6803,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     alertTable,
     apiKeyTable,
     destinationFolderTable,
+    eventTable,
     runConfigStarted,
     runWorkspaceStarted,
+    eventWorkspaceCreated,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6119,6 +6865,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('destination_folder', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'workspace',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('event', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -6266,6 +7019,23 @@ final class $$WorkspaceTableTableReferences
         );
 
     final cache = $_typedResult.readTableOrNull(_apiKeyTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$EventTableTable, List<EventTableData>>
+  _eventTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.eventTable,
+    aliasName: 'workspace__slug__event__workspace_slug',
+  );
+
+  $$EventTableTableProcessedTableManager get eventTableRefs {
+    final manager = $$EventTableTableTableManager($_db, $_db.eventTable).filter(
+      (f) => f.workspaceSlug.slug.sqlEquals($_itemColumn<String>('slug')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_eventTableRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6468,6 +7238,31 @@ class $$WorkspaceTableTableFilterComposer
           }) => $$ApiKeyTableTableFilterComposer(
             $db: $db,
             $table: $db.apiKeyTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> eventTableRefs(
+    Expression<bool> Function($$EventTableTableFilterComposer f) f,
+  ) {
+    final $$EventTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.slug,
+      referencedTable: $db.eventTable,
+      getReferencedColumn: (t) => t.workspaceSlug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventTableTableFilterComposer(
+            $db: $db,
+            $table: $db.eventTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6727,6 +7522,31 @@ class $$WorkspaceTableTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> eventTableRefs<T extends Object>(
+    Expression<T> Function($$EventTableTableAnnotationComposer a) f,
+  ) {
+    final $$EventTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.slug,
+      referencedTable: $db.eventTable,
+      getReferencedColumn: (t) => t.workspaceSlug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.eventTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$WorkspaceTableTableTableManager
@@ -6749,6 +7569,7 @@ class $$WorkspaceTableTableTableManager
             bool runTableRefs,
             bool alertTableRefs,
             bool apiKeyTableRefs,
+            bool eventTableRefs,
           })
         > {
   $$WorkspaceTableTableTableManager(
@@ -6828,6 +7649,7 @@ class $$WorkspaceTableTableTableManager
                 runTableRefs = false,
                 alertTableRefs = false,
                 apiKeyTableRefs = false,
+                eventTableRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -6838,6 +7660,7 @@ class $$WorkspaceTableTableTableManager
                     if (runTableRefs) db.runTable,
                     if (alertTableRefs) db.alertTable,
                     if (apiKeyTableRefs) db.apiKeyTable,
+                    if (eventTableRefs) db.eventTable,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -6962,6 +7785,26 @@ class $$WorkspaceTableTableTableManager
                           referencedColumn: 'workspace_slug',
                           typedResults: items,
                         ),
+                      if (eventTableRefs)
+                        await $_getPrefetchedDataByColumns<
+                          WorkspaceTableData,
+                          $WorkspaceTableTable,
+                          EventTableData,
+                          $EventTableTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WorkspaceTableTableReferences
+                              ._eventTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WorkspaceTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).eventTableRefs,
+                          currentColumn: 'slug',
+                          referencedColumn: 'workspace_slug',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6989,6 +7832,7 @@ typedef $$WorkspaceTableTableProcessedTableManager =
         bool runTableRefs,
         bool alertTableRefs,
         bool apiKeyTableRefs,
+        bool eventTableRefs,
       })
     >;
 typedef $$SourceTableTableCreateCompanionBuilder =
@@ -10952,6 +11796,460 @@ typedef $$DestinationFolderTableTableProcessedTableManager =
       DestinationFolderTableData,
       PrefetchHooks Function({bool destinationId})
     >;
+typedef $$EventTableTableCreateCompanionBuilder = EventTableCompanion Function({
+  required String id,
+  required String workspaceSlug,
+  required EventKind kind,
+  required String type,
+  required ActorKind actorKind,
+  Value<String?> actorId,
+  required String actorName,
+  required SubjectType subjectType,
+  required String subjectId,
+  required String subjectName,
+  Value<String> data,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$EventTableTableUpdateCompanionBuilder = EventTableCompanion Function({
+  Value<String> id,
+  Value<String> workspaceSlug,
+  Value<EventKind> kind,
+  Value<String> type,
+  Value<ActorKind> actorKind,
+  Value<String?> actorId,
+  Value<String> actorName,
+  Value<SubjectType> subjectType,
+  Value<String> subjectId,
+  Value<String> subjectName,
+  Value<String> data,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+final class $$EventTableTableReferences
+    extends BaseReferences<_$AppDatabase, $EventTableTable, EventTableData> {
+  $$EventTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $WorkspaceTableTable _workspaceSlugTable(_$AppDatabase db) =>
+      db.workspaceTable.createAlias('event__workspace_slug__workspace__slug');
+
+  $$WorkspaceTableTableProcessedTableManager get workspaceSlug {
+    final $_column = $_itemColumn<String>('workspace_slug')!;
+
+    final manager = $$WorkspaceTableTableTableManager(
+      $_db,
+      $_db.workspaceTable,
+    ).filter((f) => f.slug.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_workspaceSlugTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$EventTableTableFilterComposer
+    extends Composer<_$AppDatabase, $EventTableTable> {
+  $$EventTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<EventKind, EventKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ActorKind, ActorKind, String> get actorKind =>
+      $composableBuilder(
+        column: $table.actorKind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get actorId => $composableBuilder(
+    column: $table.actorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actorName => $composableBuilder(
+    column: $table.actorName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SubjectType, SubjectType, String>
+  get subjectType => $composableBuilder(
+    column: $table.subjectType,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get subjectId => $composableBuilder(
+    column: $table.subjectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subjectName => $composableBuilder(
+    column: $table.subjectName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$WorkspaceTableTableFilterComposer get workspaceSlug {
+    final $$WorkspaceTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workspaceSlug,
+      referencedTable: $db.workspaceTable,
+      getReferencedColumn: (t) => t.slug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkspaceTableTableFilterComposer(
+            $db: $db,
+            $table: $db.workspaceTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EventTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $EventTableTable> {
+  $$EventTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actorKind => $composableBuilder(
+    column: $table.actorKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actorId => $composableBuilder(
+    column: $table.actorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actorName => $composableBuilder(
+    column: $table.actorName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subjectType => $composableBuilder(
+    column: $table.subjectType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subjectId => $composableBuilder(
+    column: $table.subjectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subjectName => $composableBuilder(
+    column: $table.subjectName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$WorkspaceTableTableOrderingComposer get workspaceSlug {
+    final $$WorkspaceTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workspaceSlug,
+      referencedTable: $db.workspaceTable,
+      getReferencedColumn: (t) => t.slug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkspaceTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.workspaceTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EventTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EventTableTable> {
+  $$EventTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<EventKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ActorKind, String> get actorKind =>
+      $composableBuilder(column: $table.actorKind, builder: (column) => column);
+
+  GeneratedColumn<String> get actorId =>
+      $composableBuilder(column: $table.actorId, builder: (column) => column);
+
+  GeneratedColumn<String> get actorName =>
+      $composableBuilder(column: $table.actorName, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SubjectType, String> get subjectType =>
+      $composableBuilder(
+        column: $table.subjectType,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get subjectId =>
+      $composableBuilder(column: $table.subjectId, builder: (column) => column);
+
+  GeneratedColumn<String> get subjectName => $composableBuilder(
+    column: $table.subjectName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$WorkspaceTableTableAnnotationComposer get workspaceSlug {
+    final $$WorkspaceTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workspaceSlug,
+      referencedTable: $db.workspaceTable,
+      getReferencedColumn: (t) => t.slug,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkspaceTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.workspaceTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EventTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EventTableTable,
+          EventTableData,
+          $$EventTableTableFilterComposer,
+          $$EventTableTableOrderingComposer,
+          $$EventTableTableAnnotationComposer,
+          $$EventTableTableCreateCompanionBuilder,
+          $$EventTableTableUpdateCompanionBuilder,
+          (EventTableData, $$EventTableTableReferences),
+          EventTableData,
+          PrefetchHooks Function({bool workspaceSlug})
+        > {
+  $$EventTableTableTableManager(_$AppDatabase db, $EventTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> workspaceSlug = const Value.absent(),
+                Value<EventKind> kind = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<ActorKind> actorKind = const Value.absent(),
+                Value<String?> actorId = const Value.absent(),
+                Value<String> actorName = const Value.absent(),
+                Value<SubjectType> subjectType = const Value.absent(),
+                Value<String> subjectId = const Value.absent(),
+                Value<String> subjectName = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EventTableCompanion(
+                id: id,
+                workspaceSlug: workspaceSlug,
+                kind: kind,
+                type: type,
+                actorKind: actorKind,
+                actorId: actorId,
+                actorName: actorName,
+                subjectType: subjectType,
+                subjectId: subjectId,
+                subjectName: subjectName,
+                data: data,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String workspaceSlug,
+                required EventKind kind,
+                required String type,
+                required ActorKind actorKind,
+                Value<String?> actorId = const Value.absent(),
+                required String actorName,
+                required SubjectType subjectType,
+                required String subjectId,
+                required String subjectName,
+                Value<String> data = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => EventTableCompanion.insert(
+                id: id,
+                workspaceSlug: workspaceSlug,
+                kind: kind,
+                type: type,
+                actorKind: actorKind,
+                actorId: actorId,
+                actorName: actorName,
+                subjectType: subjectType,
+                subjectId: subjectId,
+                subjectName: subjectName,
+                data: data,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EventTableTable, EventTableData>(table),
+                  $$EventTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({workspaceSlug = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (workspaceSlug) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.workspaceSlug,
+                        referencedTable: $$EventTableTableReferences
+                            ._workspaceSlugTable(db),
+                        referencedColumn: $$EventTableTableReferences
+                            ._workspaceSlugTable(db)
+                            .slug,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EventTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EventTableTable,
+      EventTableData,
+      $$EventTableTableFilterComposer,
+      $$EventTableTableOrderingComposer,
+      $$EventTableTableAnnotationComposer,
+      $$EventTableTableCreateCompanionBuilder,
+      $$EventTableTableUpdateCompanionBuilder,
+      (EventTableData, $$EventTableTableReferences),
+      EventTableData,
+      PrefetchHooks Function({bool workspaceSlug})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10975,4 +12273,6 @@ class $AppDatabaseManager {
         _db,
         _db.destinationFolderTable,
       );
+  $$EventTableTableTableManager get eventTable =>
+      $$EventTableTableTableManager(_db, _db.eventTable);
 }

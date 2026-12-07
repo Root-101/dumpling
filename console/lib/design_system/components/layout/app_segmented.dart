@@ -12,18 +12,24 @@ class AppSegmented<T> extends StatelessWidget {
   /// Beside form fields: as tall as this and with their corners
   final double? height;
 
+  /// In a page header: as tall as its buttons (40), with a larger text
+  final bool large;
+
   const AppSegmented({
     required this.values,
     required this.labelOf,
     required this.value,
     required this.onChanged,
     this.height,
+    this.large = false,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = app.colors;
+    final height = large ? 40.0 : this.height;
+    final field = height != null && !large;
     return Opacity(
       opacity: onChanged == null ? 0.5 : 1,
       child: Container(
@@ -31,7 +37,7 @@ class AppSegmented<T> extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: colors.surface.control,
-          borderRadius: height == null
+          borderRadius: !field
               ? app.dimensions.radius.m
               : app.dimensions.border.borderRadius.s,
         ),
@@ -61,16 +67,15 @@ class AppSegmented<T> extends StatelessWidget {
                         foregroundColor: f == value
                             ? colors.text.primary
                             : colors.text.muted,
-                        textStyle: app.styles.s.copyWith(
-                          fontFamily: AppText.sans,
-                          fontWeight: f == value
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                        ),
+                        textStyle: (large ? app.styles.m : app.styles.s)
+                            .copyWith(
+                              fontFamily: AppText.sans,
+                              fontWeight: f == value
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            height == null ? 7 : 6,
-                          ),
+                          borderRadius: BorderRadius.circular(field ? 6 : 7),
                         ),
                       ),
                       child: Text(labelOf(f)),

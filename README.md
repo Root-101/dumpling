@@ -17,7 +17,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
   schedules and the backups, keeps its data in SQLite and serves the API and the console.
 - **`console/`**: the web console, in Flutter Web. The service serves it: one image, one port.
 
-> **Status: `0.4.0`.** It backs up and is tested end to end (a real backup
+> **Status: `0.5.0`.** It backs up and is tested end to end (a real backup
 > restored and compared), but it hasn't had long-running production use yet.
 
 ![The pipeline editor of the console](docs/design/screens/09-canvas.png)
@@ -142,7 +142,7 @@ PostgreSQL without TLS, like the one of a plain `postgres` container, needs it o
 ```bash
 docker run -p 8080:8080 -v dumpling-data:/data \
   -e DUMPLING_ADMIN_USER=… -e DUMPLING_ADMIN_PASSWORD=… \
-  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.4.0
+  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.5.0
 ```
 
 ### Building the image
@@ -151,7 +151,7 @@ From the root of the repo. `PG_VERSION` chooses another `pg_dump`; tagged with t
 compose, `docker compose up -d` runs this one:
 
 ```bash
-docker build -t ghcr.io/root-101/dumpling:0.4.0 --build-arg PG_VERSION=18 .
+docker build -t ghcr.io/root-101/dumpling:0.5.0 --build-arg PG_VERSION=18 .
 ```
 
 ### Locally
@@ -188,6 +188,25 @@ fvm flutter run -d chrome --web-port=8081
 | `RATE_LIMIT_REQUESTS`, `RATE_LIMIT_WINDOW_SECONDS`                   | `600`, `60`                                | Requests per IP and window; `0` disables it                                  |
 | `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_SECONDS`, `LOGIN_FAILURE_DELAY_MS` | `10`, `900`, `1000`                        | Failed logins that lock an IP, for how long, and the wait after each failure |
 | `LOG_LEVEL`, `LOG_FORMAT`                                            | `info`, readable                           | `LOG_FORMAT=json` writes one JSON object per line                            |
+| `KEEP_ACTIVITY_FOR`                                                  | `90d`                                      | How long the Activity and the run log are kept: [below](#how-long-the-activity-is-kept) |
+
+### How long the Activity is kept
+
+`KEEP_ACTIVITY_FOR` is how long the events of the Activity and the runs of the run log are kept:
+one value for both. It is a whole number and one unit, `d` (days), `h` (hours), `m` (minutes), `s`
+or `ms`, in either case and with or without a space: `90d` (the default), `30d`, `365d`, `36h`,
+`12 H`.
+
+| Value                                  | What happens                                                        |
+|----------------------------------------|---------------------------------------------------------------------|
+| Not set or empty                       | `90d`                                                               |
+| `0d`, or any value of zero             | The service doesn't start: it would delete everything               |
+| Without a unit (`90`), with decimals (`1.5d`), two units (`1d12h`), weeks or months (`2w`) | The service doesn't start: the error names the variable, not its value |
+
+What is older is deleted when the service starts and every day at 04:30 UTC, so something can stay
+up to a day longer than the value. A run whose backup is still in its destination is never
+deleted: the retention of its config and the downloads need it. A shorter value deletes the rest
+at the next start; a longer one doesn't bring back what was already deleted.
 
 ## Upgrading
 

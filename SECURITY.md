@@ -11,7 +11,7 @@ unless you'd rather not.
 
 ## Supported versions
 
-Only the latest release gets security fixes (today `0.4.0`).
+Only the latest release gets security fixes (today `0.5.0`).
 
 ## Security model
 
@@ -99,6 +99,10 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
 - Errors never include internal details; unexpected ones are logged with a request id and
   answered generically. A failed run keeps the error of `pg_dump` or of the storage, which name
   hosts and databases but not passwords.
+- The activity of a workspace (`event.list`) keeps who changed what, with the values before and
+  after, for 90 days, as the run log ([`KEEP_ACTIVITY_FOR`](README.md#how-long-the-activity-is-kept)). A secret only appears as *changed*, never its value, and an
+  alert's webhook only by its host. An API key with `event.list` sees neither the alerts nor the
+  keys. Events are not exported.
 - Logs hold method, path, status and time of each request, ids and client IPs. Never bodies,
   passwords, tokens nor secrets; a failed login logs the IP, not what was typed.
 - Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and

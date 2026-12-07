@@ -89,6 +89,8 @@ class AppTextsEs
   late final AppTexts$apiKeys$es apiKeys = AppTexts$apiKeys$es._(_root);
   @override
   late final AppTexts$alerts$es alerts = AppTexts$alerts$es._(_root);
+  @override
+  late final AppTexts$activity$es activity = AppTexts$activity$es._(_root);
 }
 
 // Path: app
@@ -286,13 +288,11 @@ class AppTexts$nav$es implements AppTexts$nav$en {
   @override
   String get destinations => 'Destinos';
   @override
-  String get runs => 'Registro de ejecuciones';
-  @override
   String get apiKeys => 'API keys';
   @override
   String get alerts => 'Alertas';
   @override
-  String failedRuns({required Object count}) => '${count} con fallos';
+  String get activity => 'Actividad';
   @override
   String language({required Object name}) => 'Idioma: ${name}';
   @override
@@ -528,6 +528,17 @@ class AppTexts$connections$es implements AppTexts$connections$en {
   String get checkTitle => 'Prueba de conexión';
   @override
   String get checkNote => 'Antes de cada ejecución y al probarla';
+  @override
+  String get checksTitle => 'Pruebas de conexión';
+  @override
+  String get checksRule =>
+      'Cada prueba, y la de una ejecución cuando cambia el resultado';
+  @override
+  String get allInActivity => 'Todas en Actividad';
+  @override
+  String byTest({required Object name}) => 'Prueba · ${name}';
+  @override
+  String byRun({required Object name}) => 'Ejecución · ${name}';
   @override
   String get connection => 'Conexión';
   @override
@@ -1555,7 +1566,7 @@ class AppTexts$alerts$es implements AppTexts$alerts$en {
   @override
   String get failed => 'Falló';
   @override
-  String get nothingSent => 'Nada enviado desde que arrancó el servicio';
+  String get nothingSent => 'Nada enviado todavía';
   @override
   String get justNow => 'ahora mismo';
   @override
@@ -1723,6 +1734,261 @@ class AppTexts$alerts$es implements AppTexts$alerts$en {
   @override
   late final AppTexts$alerts$placeholderHelp$es placeholderHelp =
       AppTexts$alerts$placeholderHelp$es._(_root);
+}
+
+// Path: activity
+class AppTexts$activity$es implements AppTexts$activity$en {
+  AppTexts$activity$es._(this._root);
+
+  final AppTextsEs _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => 'Actividad';
+  @override
+  String get description =>
+      'Qué cambió en este workspace y quién lo cambió, cada prueba de conexión y cada alerta enviada. Horas en UTC, tu hora local debajo.';
+  @override
+  String get viewRuns => 'Ejecuciones';
+  @override
+  String get viewEvents => 'Eventos';
+  @override
+  String get search => 'Buscar por qué, objeto o quién';
+  @override
+  String get newTag => 'Nuevo';
+  @override
+  String get view => 'Ver';
+  @override
+  String get newestOnly => 'Solo se muestran los 200 eventos más recientes.';
+  @override
+  String get emptyTitle => 'Todavía no pasó nada';
+  @override
+  String get emptyDescription =>
+      'Los cambios, las pruebas de conexión y las alertas aparecen aquí a medida que pasan.';
+  @override
+  String get copyId => 'Copiar el id de este evento';
+  @override
+  String changes({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(
+        n,
+        one: '${n} cambio',
+        other: '${n} cambios',
+      );
+  @override
+  String failures({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(
+        n,
+        one: '${n} fallo',
+        other: '${n} fallos',
+      );
+  @override
+  String get kind => 'Tipo';
+  @override
+  String get who => 'Quién';
+  @override
+  String get object => 'Objeto';
+  @override
+  String get kindChange => 'Cambio';
+  @override
+  String get kindCheck => 'Prueba de conexión';
+  @override
+  String get kindAlert => 'Alerta';
+  @override
+  String get kindRetention => 'Retención';
+  @override
+  String get kindChanges => 'Cambios';
+  @override
+  String get kindChecks => 'Pruebas de conexión';
+  @override
+  String get kindAlerts => 'Alertas';
+  @override
+  String get admin => 'Admin';
+  @override
+  String get api => 'API';
+  @override
+  String get apiKeys => 'API keys';
+  @override
+  String get dumpling => 'Dumpling';
+  @override
+  String get pipelineEditor => 'Editor del pipeline';
+  @override
+  String beforeRun({required Object name}) =>
+      'Antes de la ejecución de ${name}';
+  @override
+  String afterFailedRun({required Object name}) =>
+      'Tras la ejecución fallida de ${name}';
+  @override
+  String afterRun({required Object name}) => 'Tras la ejecución de ${name}';
+  @override
+  String get sources => 'Orígenes';
+  @override
+  String get destinations => 'Destinos';
+  @override
+  String get configs => 'Configs';
+  @override
+  String get alerts => 'Alertas';
+  @override
+  String get workspace => 'Workspace';
+  @override
+  String get source => 'Origen';
+  @override
+  String get destination => 'Destino';
+  @override
+  String get config => 'Config';
+  @override
+  String get alert => 'Alerta';
+  @override
+  String get apiKey => 'API key';
+  @override
+  String get sourceCreated => 'Origen creado';
+  @override
+  String get sourceUpdated => 'Origen actualizado';
+  @override
+  String get sourceDeleted => 'Origen eliminado';
+  @override
+  String get destinationCreated => 'Destino creado';
+  @override
+  String get destinationUpdated => 'Destino actualizado';
+  @override
+  String get destinationDeleted => 'Destino eliminado';
+  @override
+  String get configCreated => 'Config creada';
+  @override
+  String get configUpdated => 'Config actualizada';
+  @override
+  String get configDeleted => 'Config eliminada';
+  @override
+  String get alertCreated => 'Alerta creada';
+  @override
+  String get alertUpdated => 'Alerta actualizada';
+  @override
+  String get alertDeleted => 'Alerta eliminada';
+  @override
+  String get apiKeyCreated => 'API key creada';
+  @override
+  String get apiKeyUpdated => 'API key actualizada';
+  @override
+  String get apiKeyDeleted => 'API key eliminada';
+  @override
+  String get alertEnabled => 'Alerta activada';
+  @override
+  String get alertDisabled => 'Alerta desactivada';
+  @override
+  String get activeToInactive => 'Activa → inactiva';
+  @override
+  String get inactiveToActive => 'Inactiva → activa';
+  @override
+  String get workspaceUpdated => 'Workspace actualizado';
+  @override
+  String get workspaceImported => 'Workspace importado';
+  @override
+  String imported({
+    required Object sources,
+    required Object destinations,
+    required Object configs,
+    required Object runs,
+  }) =>
+      '${sources} orígenes · ${destinations} destinos · ${configs} configs · ${runs} ejecuciones';
+  @override
+  String get configDeletedSub => 'Sus ejecuciones quedan en el registro';
+  @override
+  String get testPassed => 'Prueba de conexión correcta';
+  @override
+  String get testFailed => 'Prueba de conexión fallida';
+  @override
+  String get checkPassed => 'Prueba de conexión correcta';
+  @override
+  String get checkFailed => 'Prueba de conexión fallida';
+  @override
+  String get alertSent => 'Alerta enviada';
+  @override
+  String get alertNotSent => 'Alerta no enviada';
+  @override
+  String get alertTest => 'Mensaje de prueba';
+  @override
+  String get retentionDeleted => 'Backups eliminados por la retención';
+  @override
+  String keepLast({required Object n}) => 'conservar los últimos ${n}';
+  @override
+  String keepDays({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(
+        n,
+        one: 'conservar ${n} día',
+        other: 'conservar ${n} días',
+      );
+  @override
+  String backups({required num n}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(
+        n,
+        one: '${n} backup',
+        other: '${n} backups',
+      );
+  @override
+  String get when => 'Cuándo';
+  @override
+  String get duration => 'Duración';
+  @override
+  String get sentTo => 'Enviada a';
+  @override
+  String get retention => 'Retención';
+  @override
+  String get whatChanged => 'Qué cambió';
+  @override
+  String get field => 'Campo';
+  @override
+  String get before => 'Antes';
+  @override
+  String get after => 'Después';
+  @override
+  String get hidden => 'Oculto';
+  @override
+  String get changed => 'Cambiado';
+  @override
+  String get deletedValue => 'Eliminado';
+  @override
+  String get secretsNote =>
+      'Los secretos nunca se muestran: solo que cambiaron.';
+  @override
+  String get keyNote => 'La key en sí nunca se guarda ni se muestra.';
+  @override
+  String get configDeletedNote =>
+      'Sus ejecuciones quedan en el registro; sus backups, en el destino.';
+  @override
+  String get retentionNote => 'Un backup eliminado no se puede recuperar.';
+  @override
+  String get viaEditor => 'Guardado desde el editor del pipeline.';
+  @override
+  String get connected => 'Conectado';
+  @override
+  String get couldNotConnect => 'No se pudo conectar';
+  @override
+  String get sent => 'Enviada';
+  @override
+  String get notSent => 'No enviada';
+  @override
+  String get previousCheck => 'Prueba anterior';
+  @override
+  String get checkRule =>
+      'Una ejecución registra su prueba solo cuando cambia el resultado; cada prueba manual se registra.';
+  @override
+  String get openSource => 'Abrir origen';
+  @override
+  String get openDestination => 'Abrir destino';
+  @override
+  String get openEditor => 'Abrir en el editor del pipeline';
+  @override
+  String get openAlerts => 'Editar alerta';
+  @override
+  String get openApiKeys => 'Abrir API keys';
+  @override
+  String get viewRun => 'Ver ejecución';
+  @override
+  String shownOf({required Object shown, required Object total}) =>
+      '${shown} de ${total} eventos';
+  @override
+  late final AppTexts$activity$fields$es fields = AppTexts$activity$fields$es._(
+    _root,
+  );
 }
 
 // Path: workspaces.transfer
@@ -2340,6 +2606,8 @@ class AppTexts$apiKeys$group$es implements AppTexts$apiKeys$group$en {
   String get runs => 'EJECUCIONES';
   @override
   String get canvas => 'LIENZO';
+  @override
+  String get activity => 'ACTIVIDAD';
 }
 
 // Path: apiKeys.action
@@ -2439,6 +2707,9 @@ class AppTexts$apiKeys$perm$es implements AppTexts$apiKeys$perm$en {
   @override
   String get canvasSave =>
       'Guardar el lienzo completo: puede agregar, cambiar y borrar orígenes, destinos y configs';
+  @override
+  String get eventList =>
+      'Ver la actividad: los cambios, las pruebas de conexión y las retenciones (no las alertas ni las keys)';
 }
 
 // Path: alerts.placeholderHelp
@@ -2466,6 +2737,83 @@ class AppTexts$alerts$placeholderHelp$es
       'Cuándo empezó la ejecución, en UTC (2026-12-04T03:00:00.000Z)';
   @override
   String get duration => 'Cuánto duró la ejecución, en segundos (12 s)';
+}
+
+// Path: activity.fields
+class AppTexts$activity$fields$es implements AppTexts$activity$fields$en {
+  AppTexts$activity$fields$es._(this._root);
+
+  final AppTextsEs _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get name => 'Nombre';
+  @override
+  String get type => 'Tipo';
+  @override
+  String get description => 'Descripción';
+  @override
+  String get color => 'Color';
+  @override
+  String get enabled => 'Activa';
+  @override
+  String get host => 'Host';
+  @override
+  String get port => 'Puerto';
+  @override
+  String get database => 'Base de datos';
+  @override
+  String get username => 'Usuario';
+  @override
+  String get password => 'Contraseña';
+  @override
+  String get sslMode => 'SSL';
+  @override
+  String get dumpFormat => 'Formato del dump';
+  @override
+  String get endpoint => 'Endpoint';
+  @override
+  String get bucket => 'Bucket';
+  @override
+  String get region => 'Región';
+  @override
+  String get accessKeyId => 'Access key ID';
+  @override
+  String get secretAccessKey => 'Secret access key';
+  @override
+  String get pathStyle => 'URLs path-style';
+  @override
+  String get folders => 'Carpetas';
+  @override
+  String get source => 'Origen';
+  @override
+  String get destination => 'Destino';
+  @override
+  String get folder => 'Carpeta';
+  @override
+  String get schedule => 'Programación';
+  @override
+  String get compression => 'Compresión';
+  @override
+  String get objectKey => 'Object key';
+  @override
+  String get keepLast => 'Conservar los últimos';
+  @override
+  String get keepDays => 'Conservar durante (días)';
+  @override
+  String get permissions => 'Permisos';
+  @override
+  String get configs => 'Configs';
+  @override
+  String get url => 'URL';
+  @override
+  String get to => 'Para';
+  @override
+  String get subject => 'Asunto';
+  @override
+  String get message => 'Mensaje';
+  @override
+  String get from => 'De';
 }
 
 // Path: canvas.inspector.placeholderHelp
@@ -2636,12 +2984,9 @@ extension on AppTextsEs {
           'nav.canvas' => 'Editor del pipeline',
           'nav.sources' => 'Orígenes',
           'nav.destinations' => 'Destinos',
-          'nav.runs' => 'Registro de ejecuciones',
           'nav.apiKeys' => 'API keys',
           'nav.alerts' => 'Alertas',
-          'nav.failedRuns' => ({
-            required Object count,
-          }) => '${count} con fallos',
+          'nav.activity' => 'Actividad',
           'nav.language' => ({required Object name}) => 'Idioma: ${name}',
           'nav.expand' => 'Expandir menú',
           'nav.collapse' => 'Contraer menú',
@@ -2874,6 +3219,16 @@ extension on AppTextsEs {
           'connections.lastCheck' => 'Última prueba',
           'connections.checkTitle' => 'Prueba de conexión',
           'connections.checkNote' => 'Antes de cada ejecución y al probarla',
+          'connections.checksTitle' => 'Pruebas de conexión',
+          'connections.checksRule' =>
+            'Cada prueba, y la de una ejecución cuando cambia el resultado',
+          'connections.allInActivity' => 'Todas en Actividad',
+          'connections.byTest' => ({
+            required Object name,
+          }) => 'Prueba · ${name}',
+          'connections.byRun' => ({
+            required Object name,
+          }) => 'Ejecución · ${name}',
           'connections.connection' => 'Conexión',
           'connections.editConnection' => 'Editar conexión',
           'sources.title' => 'Orígenes',
@@ -3302,14 +3657,14 @@ extension on AppTextsEs {
             'Cinco campos separados por espacios, siempre en UTC.',
           'canvas.inspector.cronField.minute' => 'minuto (0–59)',
           'canvas.inspector.cronField.hour' => 'hora (0–23)',
+          _ => null,
+        } ??
+        switch (path) {
           'canvas.inspector.cronField.day' => 'día del mes (1–31)',
           'canvas.inspector.cronField.month' => 'mes (1–12)',
           'canvas.inspector.cronField.weekday' =>
             'día de la semana (0–6, domingo = 0)',
           'canvas.inspector.cronExample.hourly' => 'Cada hora, en punto',
-          _ => null,
-        } ??
-        switch (path) {
           'canvas.inspector.cronExample.quarter' => 'Cada 15 minutos',
           'canvas.inspector.cronExample.daily' => 'Todos los días a las 02:00',
           'canvas.inspector.cronExample.sundays' => 'Los domingos a las 03:00',
@@ -3685,6 +4040,7 @@ extension on AppTextsEs {
           'apiKeys.group.configs' => 'CONFIGS',
           'apiKeys.group.runs' => 'EJECUCIONES',
           'apiKeys.group.canvas' => 'LIENZO',
+          'apiKeys.group.activity' => 'ACTIVIDAD',
           'apiKeys.action.list' => 'Listar',
           'apiKeys.action.view' => 'Ver',
           'apiKeys.action.create' => 'Crear',
@@ -3731,6 +4087,7 @@ extension on AppTextsEs {
           'apiKeys.perm.canvasGet' =>
             'Leer el lienzo completo: nodos, configs y dónde están',
           'apiKeys.perm.canvasSave' => 'Guardar el lienzo completo: puede agregar, cambiar y borrar orígenes, destinos y configs',
+          'apiKeys.perm.eventList' => 'Ver la actividad: los cambios, las pruebas de conexión y las retenciones (no las alertas ni las keys)',
           'alerts.title' => 'Alertas',
           'alerts.description' => 'Quién se entera cuando un backup falla.',
           'alerts.info' => 'Cada ejecución fallida de este workspace se envía a todas las alertas activas.',
@@ -3750,7 +4107,7 @@ extension on AppTextsEs {
           'alerts.inactive' => 'Inactiva',
           'alerts.sent' => 'Enviada',
           'alerts.failed' => 'Falló',
-          'alerts.nothingSent' => 'Nada enviado desde que arrancó el servicio',
+          'alerts.nothingSent' => 'Nada enviado todavía',
           'alerts.justNow' => 'ahora mismo',
           'alerts.minutesAgo' => ({required Object n}) => 'hace ${n} min',
           'alerts.hoursAgo' => ({required Object n}) => 'hace ${n} h',
@@ -3859,6 +4216,195 @@ extension on AppTextsEs {
             'Cuándo empezó la ejecución, en UTC (2026-12-04T03:00:00.000Z)',
           'alerts.placeholderHelp.duration' =>
             'Cuánto duró la ejecución, en segundos (12 s)',
+          'activity.title' => 'Actividad',
+          'activity.description' => 'Qué cambió en este workspace y quién lo cambió, cada prueba de conexión y cada alerta enviada. Horas en UTC, tu hora local debajo.',
+          'activity.viewRuns' => 'Ejecuciones',
+          'activity.viewEvents' => 'Eventos',
+          'activity.search' => 'Buscar por qué, objeto o quién',
+          'activity.newTag' => 'Nuevo',
+          'activity.view' => 'Ver',
+          'activity.newestOnly' =>
+            'Solo se muestran los 200 eventos más recientes.',
+          'activity.emptyTitle' => 'Todavía no pasó nada',
+          'activity.emptyDescription' => 'Los cambios, las pruebas de conexión y las alertas aparecen aquí a medida que pasan.',
+          'activity.copyId' => 'Copiar el id de este evento',
+          'activity.changes' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('es'))(
+                  n,
+                  one: '${n} cambio',
+                  other: '${n} cambios',
+                ),
+          'activity.failures' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('es'))(
+                  n,
+                  one: '${n} fallo',
+                  other: '${n} fallos',
+                ),
+          'activity.kind' => 'Tipo',
+          'activity.who' => 'Quién',
+          'activity.object' => 'Objeto',
+          'activity.kindChange' => 'Cambio',
+          'activity.kindCheck' => 'Prueba de conexión',
+          'activity.kindAlert' => 'Alerta',
+          'activity.kindRetention' => 'Retención',
+          'activity.kindChanges' => 'Cambios',
+          'activity.kindChecks' => 'Pruebas de conexión',
+          'activity.kindAlerts' => 'Alertas',
+          'activity.admin' => 'Admin',
+          'activity.api' => 'API',
+          'activity.apiKeys' => 'API keys',
+          'activity.dumpling' => 'Dumpling',
+          'activity.pipelineEditor' => 'Editor del pipeline',
+          'activity.beforeRun' => ({
+            required Object name,
+          }) => 'Antes de la ejecución de ${name}',
+          'activity.afterFailedRun' => ({
+            required Object name,
+          }) => 'Tras la ejecución fallida de ${name}',
+          'activity.afterRun' => ({
+            required Object name,
+          }) => 'Tras la ejecución de ${name}',
+          'activity.sources' => 'Orígenes',
+          'activity.destinations' => 'Destinos',
+          'activity.configs' => 'Configs',
+          'activity.alerts' => 'Alertas',
+          'activity.workspace' => 'Workspace',
+          'activity.source' => 'Origen',
+          'activity.destination' => 'Destino',
+          'activity.config' => 'Config',
+          'activity.alert' => 'Alerta',
+          'activity.apiKey' => 'API key',
+          'activity.sourceCreated' => 'Origen creado',
+          'activity.sourceUpdated' => 'Origen actualizado',
+          'activity.sourceDeleted' => 'Origen eliminado',
+          'activity.destinationCreated' => 'Destino creado',
+          'activity.destinationUpdated' => 'Destino actualizado',
+          'activity.destinationDeleted' => 'Destino eliminado',
+          'activity.configCreated' => 'Config creada',
+          'activity.configUpdated' => 'Config actualizada',
+          'activity.configDeleted' => 'Config eliminada',
+          'activity.alertCreated' => 'Alerta creada',
+          'activity.alertUpdated' => 'Alerta actualizada',
+          'activity.alertDeleted' => 'Alerta eliminada',
+          'activity.apiKeyCreated' => 'API key creada',
+          'activity.apiKeyUpdated' => 'API key actualizada',
+          'activity.apiKeyDeleted' => 'API key eliminada',
+          'activity.alertEnabled' => 'Alerta activada',
+          'activity.alertDisabled' => 'Alerta desactivada',
+          'activity.activeToInactive' => 'Activa → inactiva',
+          'activity.inactiveToActive' => 'Inactiva → activa',
+          'activity.workspaceUpdated' => 'Workspace actualizado',
+          'activity.workspaceImported' => 'Workspace importado',
+          'activity.imported' => ({
+            required Object sources,
+            required Object destinations,
+            required Object configs,
+            required Object runs,
+          }) => '${sources} orígenes · ${destinations} destinos · ${configs} configs · ${runs} ejecuciones',
+          'activity.configDeletedSub' =>
+            'Sus ejecuciones quedan en el registro',
+          'activity.testPassed' => 'Prueba de conexión correcta',
+          'activity.testFailed' => 'Prueba de conexión fallida',
+          'activity.checkPassed' => 'Prueba de conexión correcta',
+          'activity.checkFailed' => 'Prueba de conexión fallida',
+          'activity.alertSent' => 'Alerta enviada',
+          'activity.alertNotSent' => 'Alerta no enviada',
+          'activity.alertTest' => 'Mensaje de prueba',
+          'activity.retentionDeleted' => 'Backups eliminados por la retención',
+          'activity.keepLast' => ({
+            required Object n,
+          }) => 'conservar los últimos ${n}',
+          'activity.keepDays' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('es'))(
+                  n,
+                  one: 'conservar ${n} día',
+                  other: 'conservar ${n} días',
+                ),
+          'activity.backups' =>
+            ({required num n}) =>
+                (_root.$meta.cardinalResolver ??
+                PluralResolvers.cardinal('es'))(
+                  n,
+                  one: '${n} backup',
+                  other: '${n} backups',
+                ),
+          'activity.when' => 'Cuándo',
+          'activity.duration' => 'Duración',
+          'activity.sentTo' => 'Enviada a',
+          'activity.retention' => 'Retención',
+          'activity.whatChanged' => 'Qué cambió',
+          'activity.field' => 'Campo',
+          'activity.before' => 'Antes',
+          'activity.after' => 'Después',
+          'activity.hidden' => 'Oculto',
+          'activity.changed' => 'Cambiado',
+          'activity.deletedValue' => 'Eliminado',
+          'activity.secretsNote' =>
+            'Los secretos nunca se muestran: solo que cambiaron.',
+          'activity.keyNote' => 'La key en sí nunca se guarda ni se muestra.',
+          'activity.configDeletedNote' => 'Sus ejecuciones quedan en el registro; sus backups, en el destino.',
+          'activity.retentionNote' =>
+            'Un backup eliminado no se puede recuperar.',
+          'activity.viaEditor' => 'Guardado desde el editor del pipeline.',
+          'activity.connected' => 'Conectado',
+          'activity.couldNotConnect' => 'No se pudo conectar',
+          'activity.sent' => 'Enviada',
+          'activity.notSent' => 'No enviada',
+          'activity.previousCheck' => 'Prueba anterior',
+          'activity.checkRule' => 'Una ejecución registra su prueba solo cuando cambia el resultado; cada prueba manual se registra.',
+          'activity.openSource' => 'Abrir origen',
+          'activity.openDestination' => 'Abrir destino',
+          'activity.openEditor' => 'Abrir en el editor del pipeline',
+          'activity.openAlerts' => 'Editar alerta',
+          'activity.openApiKeys' => 'Abrir API keys',
+          'activity.viewRun' => 'Ver ejecución',
+          'activity.shownOf' => ({
+            required Object shown,
+            required Object total,
+          }) => '${shown} de ${total} eventos',
+          'activity.fields.name' => 'Nombre',
+          'activity.fields.type' => 'Tipo',
+          'activity.fields.description' => 'Descripción',
+          'activity.fields.color' => 'Color',
+          'activity.fields.enabled' => 'Activa',
+          'activity.fields.host' => 'Host',
+          'activity.fields.port' => 'Puerto',
+          'activity.fields.database' => 'Base de datos',
+          'activity.fields.username' => 'Usuario',
+          'activity.fields.password' => 'Contraseña',
+          'activity.fields.sslMode' => 'SSL',
+          'activity.fields.dumpFormat' => 'Formato del dump',
+          'activity.fields.endpoint' => 'Endpoint',
+          'activity.fields.bucket' => 'Bucket',
+          'activity.fields.region' => 'Región',
+          'activity.fields.accessKeyId' => 'Access key ID',
+          'activity.fields.secretAccessKey' => 'Secret access key',
+          'activity.fields.pathStyle' => 'URLs path-style',
+          'activity.fields.folders' => 'Carpetas',
+          'activity.fields.source' => 'Origen',
+          'activity.fields.destination' => 'Destino',
+          'activity.fields.folder' => 'Carpeta',
+          'activity.fields.schedule' => 'Programación',
+          'activity.fields.compression' => 'Compresión',
+          'activity.fields.objectKey' => 'Object key',
+          'activity.fields.keepLast' => 'Conservar los últimos',
+          _ => null,
+        } ??
+        switch (path) {
+          'activity.fields.keepDays' => 'Conservar durante (días)',
+          'activity.fields.permissions' => 'Permisos',
+          'activity.fields.configs' => 'Configs',
+          'activity.fields.url' => 'URL',
+          'activity.fields.to' => 'Para',
+          'activity.fields.subject' => 'Asunto',
+          'activity.fields.message' => 'Mensaje',
+          'activity.fields.from' => 'De',
           _ => null,
         };
   }

@@ -29,6 +29,7 @@ class WorkspaceController {
     final workspace = await workspaceService.update(
       request.pathParam<String>('workspace'),
       body,
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: workspace);
   }

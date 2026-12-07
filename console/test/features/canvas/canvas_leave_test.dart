@@ -21,6 +21,18 @@ class _MockBackups extends MockCubit<BackupsState> implements BackupsCubit {}
 /// Follows nothing: the screens get their runs from their own cubits
 class _MockLive extends MockCubit<LiveRunsState> implements LiveRunsCubit {}
 
+/// Follows nothing; a detail asks for its checks and gets none
+class _MockActivity extends MockCubit<ActivityState> implements ActivityCubit {}
+
+_MockActivity _activity() {
+  final activity = _MockActivity();
+  when(() => activity.state).thenReturn(const ActivityInitialState());
+  when(() => activity.loadChecks(any(), any())).thenAnswer((_) async {});
+  when(() => activity.load(any())).thenAnswer((_) async {});
+  when(activity.reload).thenAnswer((_) async {});
+  return activity;
+}
+
 /// Leaving the canvas with edits not saved, by the rail or by signing out:
 /// it asks first, and Discard drops the edits
 void main() {
@@ -113,6 +125,7 @@ void main() {
           BlocProvider<CanvasCubit>.value(value: canvas),
           BlocProvider<BackupsCubit>.value(value: backups),
           BlocProvider<LiveRunsCubit>.value(value: _MockLive()),
+          BlocProvider<ActivityCubit>.value(value: _activity()),
         ],
         child: const App(),
       ),

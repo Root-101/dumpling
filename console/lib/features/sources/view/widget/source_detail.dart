@@ -87,6 +87,8 @@ class SourceDialog extends StatelessWidget {
         ConnectionCheckPanel(
           check: check,
           testing: testing,
+          workspace: data.workspace!,
+          subjectId: s.id,
           idleSub: s.type == SourceTypes.dumpling
               ? t.dumplingTestIdle
               : t.testIdle,

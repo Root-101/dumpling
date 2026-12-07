@@ -18,6 +18,7 @@ class CanvasController {
     final canvas = await canvasService.save(
       request.pathParam<String>('workspace'),
       body,
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: canvas);
   }

@@ -18,6 +18,7 @@ class ApiKeyController {
     final key = await apiKeyService.create(
       request.pathParam<String>('workspace'),
       body,
+      actor: Actor.of(request),
     );
     return created(request, key.id, key);
   }
@@ -28,6 +29,7 @@ class ApiKeyController {
       request.pathParam<String>('workspace'),
       request.pathParam<String>('key'),
       body,
+      actor: Actor.of(request),
     );
     return ResponseEntity.ok(body: key);
   }
@@ -36,6 +38,7 @@ class ApiKeyController {
     await apiKeyService.delete(
       request.pathParam<String>('workspace'),
       request.pathParam<String>('key'),
+      actor: Actor.of(request),
     );
     return ResponseEntity.noContent();
   }

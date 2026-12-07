@@ -19,6 +19,7 @@ class BaseScreen extends StatefulWidget {
 class _BaseScreenState extends State<BaseScreen> {
   late final WorkspacesCubit _workspaces;
   late final LiveRunsCubit _live;
+  late final ActivityCubit _activity;
 
   /// `/workspaces/{slug}/{section}`: the slug and the section, when inside a
   /// workspace
@@ -34,6 +35,7 @@ class _BaseScreenState extends State<BaseScreen> {
     super.initState();
     _workspaces = context.read<WorkspacesCubit>();
     _live = context.read<LiveRunsCubit>();
+    _activity = context.read<ActivityCubit>();
     if (!_workspaces.state.data.loaded) _workspaces.load();
     _follow();
   }
@@ -44,12 +46,17 @@ class _BaseScreenState extends State<BaseScreen> {
     _follow();
   }
 
-  /// The workspace of the URL is the current one, and its runs are followed
-  /// live. After the frame: the rail that listens to it may be building
+  /// The workspace of the URL is the current one, and its runs and activity
+  /// are followed live. After the frame: the rail that listens to it may be
+  /// building
   void _follow() {
     final slug = _slug;
-    if (slug == null) return _live.stop();
+    if (slug == null) {
+      _activity.stop();
+      return _live.stop();
+    }
     _live.follow(slug);
+    _activity.follow(slug);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _workspaces.select(slug);
     });
@@ -104,23 +111,16 @@ class _RailState extends State<_Rail> {
     final icons = app.assets.icons;
     final workspace = widget.current;
     final expanded = _expanded;
-    // [label]: the name when it isn't the whole tooltip (its badge says the rest)
-    Widget item(
-      SectionNavigator section,
-      String tooltip,
-      SvgAsset icon, {
-      Widget? badge,
-      String? label,
-    }) => RailButton(
-      tooltip: tooltip,
-      label: expanded ? label ?? tooltip : null,
-      selected: widget.section == section.name,
-      badge: badge,
-      onPressed: workspace == null
-          ? null
-          : (_) => section.go(workspace: workspace.slug),
-      icon: (color) => icon.build(size: 20, color: color),
-    );
+    Widget item(SectionNavigator section, String tooltip, SvgAsset icon) =>
+        RailButton(
+          tooltip: tooltip,
+          label: expanded ? tooltip : null,
+          selected: widget.section == section.name,
+          onPressed: workspace == null
+              ? null
+              : (_) => section.go(workspace: workspace.slug),
+          icon: (color) => icon.build(size: 20, color: color),
+        );
     final divider = Padding(
       padding: EdgeInsets.symmetric(horizontal: expanded ? 0 : 8),
       child: Container(
@@ -128,7 +128,6 @@ class _RailState extends State<_Rail> {
         color: app.colors.neutral.grey5.withValues(alpha: 0.6),
       ),
     );
-    final failing = workspace?.stats?.failing ?? 0;
     return Stack(
       children: [
         Container(
@@ -156,13 +155,9 @@ class _RailState extends State<_Rail> {
                   icons.navigation.pipeline,
                 ),
                 item(
-                  RunsScreen.navigator,
-                  failing > 0
-                      ? '${app.intl.nav.runs} · ${app.intl.nav.failedRuns(count: failing)}'
-                      : app.intl.nav.runs,
-                  icons.navigation.events,
-                  badge: failing > 0 ? RailBadge(count: failing) : null,
-                  label: app.intl.nav.runs,
+                  ActivityScreen.navigator,
+                  app.intl.nav.activity,
+                  icons.navigation.activity,
                 ),
                 divider,
                 item(

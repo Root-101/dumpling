@@ -1,7 +1,7 @@
 import 'package:service/dumpling.dart';
 
-/// How the last thing an alert sent went: a test or a failed run. Kept in
-/// memory by [AlertService], so a restart forgets it.
+/// How something an alert sent went: a test or a failed run. Each send is an
+/// event of the Activity, where the last one comes from.
 class AlertSend {
   final bool sent;
 
@@ -20,6 +20,14 @@ class AlertSend {
     required this.durationMs,
     required this.sentAt,
   }) : message = message == null ? null : clipText(message);
+
+  factory AlertSend.fromJson(Map<String, dynamic> json) => AlertSend(
+    sent: json['status'] == 'sent',
+    message: json['message'] as String?,
+    test: json['test'] as bool,
+    durationMs: json['duration_ms'] as int,
+    sentAt: DateTime.parse(json['sent_at'] as String),
+  );
 
   Map<String, Object?> toJson() => {
     'status': sent ? 'sent' : 'failed',

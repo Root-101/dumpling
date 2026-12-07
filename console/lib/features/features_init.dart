@@ -51,6 +51,7 @@ class FeaturesInit {
       BackupsInit.init(),
       ApiKeysInit.init(),
       AlertsInit.init(),
+      ActivityInit.init(),
     ]);
 
     // Listen for logout to reset other cubits
@@ -74,6 +75,7 @@ class FeaturesInit {
     app.di.find<BackupsCubit>().reset();
     app.di.find<ApiKeysCubit>().reset();
     app.di.find<AlertsCubit>().reset();
+    app.di.find<ActivityCubit>().reset();
     app.di.find<AuthCubit>().reset();
   }
 
@@ -114,5 +116,9 @@ class FeaturesInit {
     ),
     // ALERTS: of the open workspace
     BlocProvider<AlertsCubit>(create: (context) => app.di.find<AlertsCubit>()),
+    // ACTIVITY: of the open workspace, followed live
+    BlocProvider<ActivityCubit>(
+      create: (context) => app.di.find<ActivityCubit>(),
+    ),
   ];
 }

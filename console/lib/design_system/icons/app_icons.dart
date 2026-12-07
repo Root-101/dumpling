@@ -62,7 +62,7 @@ class NavigationIcons {
 
   SvgAsset get pipeline => const SvgAsset('$_navigation/pipeline.svg');
 
-  SvgAsset get events => const SvgAsset('$_navigation/events.svg');
+  SvgAsset get activity => const SvgAsset('$_navigation/activity.svg');
 
   SvgAsset get settings => const SvgAsset('$_navigation/settings.svg');
 

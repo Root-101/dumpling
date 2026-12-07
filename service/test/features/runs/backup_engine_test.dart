@@ -86,6 +86,9 @@ void main() {
   Future<Map<String, dynamic>> getJson(String path) async =>
       jsonDecode((await server.get(path, headers: server.auth())).body);
 
+  Future<List<dynamic>> getList(String path) async =>
+      jsonDecode((await server.get(path, headers: server.auth())).body);
+
   Future<String> config({
     String name = 'Orders nightly',
     String compression = 'gzip',
@@ -507,6 +510,37 @@ void main() {
         lessThanOrEqualTo(stats['failing']),
       );
     });
+
+    test(
+      'Should record the check of a run only when its result changes',
+      () async {
+        Future<List<dynamic>> checks() =>
+            getList('$base/events?kind=check&subject=$sourceId');
+        final before = (await checks()).length;
+        final id = await config(name: 'Checked');
+        fake.status = CheckStatus.failed;
+        await runToEnd(id);
+        await runToEnd(id);
+        fake.status = CheckStatus.connected;
+        final run = await runToEnd(id);
+        await runToEnd(id);
+
+        final list = await checks();
+        // whatever the source had before, then: failed (if it changed) and
+        // connected again; never the runs that found the same
+        expect(list.length - before, inInclusiveRange(1, 2));
+        final last = list.first as Map<String, dynamic>;
+        expect(last['data']['check']['status'], 'connected');
+        expect(last['data']['previous']['status'], 'failed');
+        expect(last['actor'], {
+          'kind': 'system',
+          'id': run['id'],
+          'name': 'Checked',
+        });
+        // its runs, failed in the same second as the last, leave the stats
+        await server.delete('$base/configs/$id', headers: server.auth());
+      },
+    );
   });
 
   group('Retention', () {
@@ -632,6 +666,15 @@ void main() {
         'available',
       );
       expect(run['backup'], 'available');
+
+      final event = (await getList('$base/events?kind=retention&subject=$id'))
+          .single;
+      expect(event['type'], 'retention.deleted');
+      expect(event['actor']['id'], run['id']);
+      expect(event['data']['keep_last'], 2);
+      expect([
+        for (final b in event['data']['backups']) b['location'],
+      ], unorderedEquals([old[0]['location'], old[1]['location']]));
     });
 
     test(

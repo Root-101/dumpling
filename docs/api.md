@@ -1364,3 +1364,67 @@ DELETE /api/workspaces/e2e/alerts/alr_c5m2xkq7hd3wfz4a
 ```
 
 `204`.
+
+## Activity
+
+What happened in a workspace and who did it, kept 90 days unless [`KEEP_ACTIVITY_FOR`](../README.md#how-long-the-activity-is-kept) says
+otherwise (permission `event.list`): sources,
+destinations, configs, alerts and API keys created, changed and deleted (from their routes, the
+canvas or an import), the workspace changed or imported, every connection check, the alerts sent
+and the backups a retention deleted. An API key never sees the events of the alerts nor of the
+keys. Events are not exported.
+
+### List the activity
+
+```http
+GET /api/workspaces/e2e/events?kind=check&subject=src_4f7k2m9q1x8c3v6b&limit=5
+```
+
+Newest first. All filters are optional: `kind` (`change`, `check`, `alert`, `retention`), `actor`
+(`admin`, `key`, `system`), `subject_type` (`source`, `destination`, `config`, `alert`, `apikey`,
+`workspace`), `subject` (its id), `limit` (1 to 200, the default) and `before` (the id of the last
+event of the page before: only older ones).
+
+```json
+[{
+  "id": "evt_q2w7e9r4t1y6u3i8",
+  "workspace": "e2e",
+  "kind": "change",
+  "type": "source.updated",
+  "actor": {"kind": "key", "id": "key_n4b8v2c6x1z9m3l7", "name": "deploy"},
+  "subject": {"type": "source", "id": "src_4f7k2m9q1x8c3v6b", "name": "orders-db"},
+  "data": {"changes": [
+    {"field": "settings.host", "before": "pg.internal", "after": "pg2.internal"},
+    {"field": "settings.password", "secret": true}
+  ]},
+  "created_at": "2026-12-06T14:16:02.000Z"
+}]
+```
+
+| Field     | What it is                                                                                     |
+|-----------|------------------------------------------------------------------------------------------------|
+| `type`    | `<subject>.created`, `.updated`, `.deleted`; `alert.enabled`, `alert.disabled`, `alert.sent`; `source.checked`, `destination.checked`; `workspace.updated`, `workspace.imported`; `retention.deleted` |
+| `actor`   | The admin (`id` `null`), an API key, or Dumpling itself (`system`): a run, with its id and config |
+| `subject` | What it is about, with its name at that moment                                                 |
+| `data`    | A change: `changes`, each field with `before` and `after`; a secret only says `"secret": true`, never its value. A change from the canvas has `"via": "canvas"`. A check: `check` and the `previous` one. An alert: `send`, `to` (the host or the addresses) and the `run`. A retention: `keep_last`, `keep_days` and the `backups` deleted |
+
+Every test of a saved source or destination is recorded; a run records its source's check only
+when its result differs from the one before. The test of a form not saved is not.
+
+### Follow the activity
+
+```http
+GET /api/workspaces/e2e/events/stream
+```
+
+Server-Sent Events (permission `event.list`) while the client listens: `hello` with `now` first,
+then an `event` with each one as it is recorded, as in the list. A connection that drops misses
+what happened meanwhile: list again.
+
+```text
+event: hello
+data: {"now":"2026-12-06T14:16:00.000Z"}
+
+event: event
+data: {"id":"evt_q2w7e9r4t1y6u3i8","kind":"change","type":"workspace.updated",…}
+```

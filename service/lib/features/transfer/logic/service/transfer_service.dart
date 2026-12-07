@@ -11,6 +11,7 @@ class TransferService {
   final RunTableRepo runs;
   final AlertTableRepo alertRepo;
   final AlertService alerts;
+  final EventService events;
   final Secrets secrets;
 
   TransferService()
@@ -22,6 +23,7 @@ class TransferService {
       runs = di.find(),
       alertRepo = di.find(),
       alerts = di.find(),
+      events = di.find(),
       secrets = Secrets();
 
   /// [slug], or every workspace when null.
@@ -57,14 +59,19 @@ class TransferService {
   /// Adds the workspaces of [request], all or none: everything is checked
   /// before the first one is written, and a failure deletes the ones already
   /// added. A name already taken gets the first free `Name (2)`. Every node
-  /// and run gets a new id, so the same file can be imported twice.
-  Future<List<WorkspaceModel>> import(ImportRequest request) async {
+  /// and run gets a new id, so the same file can be imported twice. Each
+  /// workspace records one event, by [actor]: the import, not what it holds.
+  Future<List<WorkspaceModel>> import(
+    ImportRequest request, {
+    required Actor actor,
+  }) async {
     final prepared = [
       for (final (i, w) in request.workspaces.indexed) _prepare(i, w),
     ];
 
     final taken = {for (final w in await workspaceRepo.getAll()) w.name};
     final created = <String>[];
+    final counts = <String, Map<String, int>>{};
     try {
       for (final (w, canvasRequest, alertRequests) in prepared) {
         final name = _freeName(w.workspace.trimmedName, taken);
@@ -111,6 +118,13 @@ class TransferService {
         for (final (alert, enabled) in alertRequests) {
           await alerts.create(workspace.slug, alert, enabled: enabled);
         }
+        counts[workspace.slug] = {
+          'sources': canvasRequest.sources.length,
+          'destinations': canvasRequest.destinations.length,
+          'configs': canvasRequest.configs.length,
+          'alerts': alertRequests.length,
+          'runs': w.runs.length,
+        };
       }
     } catch (_) {
       for (final slug in created) {
@@ -119,7 +133,22 @@ class TransferService {
       rethrow;
     }
     logger.info('Workspaces imported', fields: {'workspaces': created});
-    return [for (final slug in created) await workspaces.get(slug)];
+    final imported = [for (final slug in created) await workspaces.get(slug)];
+    for (final workspace in imported) {
+      await events.record(
+        NewEvent(
+          workspace: workspace.slug,
+          kind: EventKind.change,
+          type: 'workspace.imported',
+          actor: actor,
+          subjectType: SubjectType.workspace,
+          subjectId: workspace.slug,
+          subjectName: workspace.name,
+          data: counts[workspace.slug]!,
+        ),
+      );
+    }
+    return imported;
   }
 
   /// The alerts of [w] as requests, and the canvas of [w] as a save of new nodes (`new_` and the id in the file),

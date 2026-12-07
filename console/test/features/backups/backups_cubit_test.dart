@@ -87,7 +87,9 @@ void main() {
 
   test('the filter, the search and the sort', () async {
     final cubit = await loaded();
+    expect(cubit.state.data.sort, BackupSort.manual);
     // the last backup first; one that never ran goes last
+    cubit.sort(BackupSort.lastRun);
     expect(visible(cubit), ['j2', 'j1', 'j3']);
     cubit.sort(BackupSort.lastRunOldest);
     expect(visible(cubit), ['j1', 'j2', 'j3']);

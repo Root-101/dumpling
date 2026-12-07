@@ -38,6 +38,9 @@ abstract final class Permissions {
   /// The file of a backup: all the data of its database.
   static const String runDownload = 'run.download';
 
+  /// The Activity of a workspace (without its alerts and keys for an API key).
+  static const String eventList = 'event.list';
+
   static const String canvasGet = 'canvas.get';
   static const String canvasSave = 'canvas.save';
 
@@ -86,6 +89,7 @@ abstract final class Permissions {
     runList,
     runGet,
     runDownload,
+    eventList,
     canvasGet,
     canvasSave,
     apiKeyList,
@@ -127,6 +131,7 @@ abstract final class Permissions {
     runList,
     runGet,
     runDownload,
+    eventList,
     canvasGet,
     canvasSave,
   ];
@@ -147,7 +152,8 @@ abstract final class Permissions {
   /// What a key limited to some configs can't have: the canvas reads and
   /// saves every config, a config it creates would be out of its reach, and
   /// a source or destination is shared with the configs it doesn't reach (a
-  /// new one, or a test, makes the service connect where the key says).
+  /// new one, or a test, makes the service connect where the key says), and
+  /// the activity tells of every config.
   static const List<String> notLimitable = [
     sourceCreate,
     sourceUpdate,
@@ -158,6 +164,7 @@ abstract final class Permissions {
     destinationDelete,
     destinationTest,
     configCreate,
+    eventList,
     canvasGet,
     canvasSave,
   ];
