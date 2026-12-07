@@ -4,7 +4,7 @@ import 'package:service/dumpling.dart';
 /// What happened in a workspace, for its Activity: a change, a connection
 /// check, an alert sent, the backups a retention deleted. It keeps the names
 /// of who did it and what it was about: the feed stays readable after they
-/// change or go. Kept [EventService.keepFor].
+/// change or go. Kept `KEEP_ACTIVITY_FOR` ([EventService.keepFor]).
 ///
 /// Listed by workspace, newest first (by rowid: two events of one second keep
 /// their order).

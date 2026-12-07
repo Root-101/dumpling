@@ -8,10 +8,6 @@ import 'package:service/dumpling.dart';
 class EventService {
   static const String idPrefix = 'evt_';
 
-  /// How long events and runs are kept (a run with its backup still alive
-  /// stays: see [RunTableRepo.deleteBefore]).
-  static const Duration keepFor = Duration(days: 90);
-
   /// The most events a list answers.
   static const int maxEvents = 200;
 
@@ -29,7 +25,16 @@ class EventService {
   final WorkspaceService workspaces;
   final _events = StreamController<EventTableData>.broadcast();
 
-  EventService() : repo = di.find(), runs = di.find(), workspaces = di.find();
+  /// How long events and runs are kept (`KEEP_ACTIVITY_FOR`, 90 days by
+  /// default; a run with its backup still alive stays: see
+  /// [RunTableRepo.deleteBefore]).
+  final Duration keepFor;
+
+  EventService()
+    : repo = di.find(),
+      runs = di.find(),
+      workspaces = di.find(),
+      keepFor = env.keepActivityFor;
 
   /// Records [event] and tells who listens. Never throws: an event that
   /// can't be recorded is logged and changes nothing of what it records.

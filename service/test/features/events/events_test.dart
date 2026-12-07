@@ -335,4 +335,14 @@ void main() {
     expect(runs.map((r) => r.id), ['run_alive']);
     expect(runs.single.objectKey, 'b.gz');
   });
+
+  test('Should keep the activity as long as KEEP_ACTIVITY_FOR says', () {
+    addTearDown(() => env.put('KEEP_ACTIVITY_FOR', ''));
+    expect(EventService().keepFor, const Duration(days: 90));
+    env.put('KEEP_ACTIVITY_FOR', '30d');
+    expect(EventService().keepFor, const Duration(days: 30));
+    // zero would delete everything: the service doesn't start
+    env.put('KEEP_ACTIVITY_FOR', '0d');
+    expect(EventService.new, throwsStateError);
+  });
 }

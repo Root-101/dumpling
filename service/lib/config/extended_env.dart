@@ -16,6 +16,7 @@ const String _loginLockSeconds = 'LOGIN_LOCK_SECONDS';
 const String _loginFailureDelayMs = 'LOGIN_FAILURE_DELAY_MS';
 const String _logLevel = 'LOG_LEVEL';
 const String _logFormat = 'LOG_FORMAT';
+const String _keepActivityFor = 'KEEP_ACTIVITY_FOR';
 
 /// The variables the service can't start without.
 const List<String> requiredEnvVariables = [
@@ -84,6 +85,18 @@ extension ExtendedEnv on Env {
 
   /// Milliseconds to wait before answering a failed login.
   int get loginFailureDelayMs => tryFind<int>(_loginFailureDelayMs) ?? 1000;
+
+  /// How long the Activity and the run log are kept: `90d` unless another
+  /// (`30d`, `12h`) is given. A run whose backup is still in its destination
+  /// stays. Zero would delete everything: it doesn't start.
+  Duration get keepActivityFor {
+    final keep =
+        tryFind<Duration>(_keepActivityFor) ?? const Duration(days: 90);
+    if (keep <= Duration.zero) {
+      throw StateError('The env variable $_keepActivityFor must be over zero');
+    }
+    return keep;
+  }
 
   /// The logger of the service: `LOG_FORMAT=json` writes one JSON object per
   /// line (for a log collector), anything else readable lines; `LOG_LEVEL`
