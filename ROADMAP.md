@@ -12,14 +12,13 @@ Nothing defined yet: the next one comes from *Later*.
 
 By priority, highest first. 🔴 changes the database schema: it comes with its migration.
 
-1. [x] 🔴 **Events feed** (changes, connection checks): *Activity*.
-2. [ ] 🔴 **Restore a backup** into a database, losing nothing: back up the target database first,
+1. [ ] 🔴 **Restore a backup** into a database, losing nothing: back up the target database first,
    rename it, create a new database and restore into that one.
-3. [ ] **More sources** (MySQL, MariaDB, MongoDB) **and destinations** (Google Drive, SFTP, local
+2. [ ] **More sources** (MySQL, MariaDB, MongoDB) **and destinations** (Google Drive, SFTP, local
    download).
-4. [ ] 🔴 **Encrypt the dump** before uploading it to the bucket. `To talk through how before
+3. [ ] 🔴 **Encrypt the dump** before uploading it to the bucket. `To talk through how before
    implementing it.`
-5. [ ] **Hardening left by the security audits:** a new admin password ends the sessions already
+4. [ ] **Hardening left by the security audits:** a new admin password ends the sessions already
     open; refuse to start with short secrets (today only a warning); pin the JWT algorithm (HS256)
     and an audience; no redirects followed by the S3 client; a
     `Content-Security-Policy` for the console. From the audit of 0.1.8:
@@ -37,14 +36,14 @@ By priority, highest first. 🔴 changes the database schema: it comes with its 
     - CI and image: actions pinned by commit, base images by digest, a `permissions:` block in
       `ci.yml`; the compose file publishes 8080 on every interface (only on `127.0.0.1` by
       default, behind a proxy).
-6. [ ] **`verify-full` with a CA** for PostgreSQL sources (`require` and `disable` exist).
-7. [ ] **Destination detail** with what is in the bucket (ListObjects): used space, objects, and
+5. [ ] **`verify-full` with a CA** for PostgreSQL sources (`require` and `disable` exist).
+6. [ ] **Destination detail** with what is in the bucket (ListObjects): used space, objects, and
     the files, size and last write of each folder.
-8. [ ] **Source detail** with the size of the database, the copies stored and the success rate of
+7. [ ] **Source detail** with the size of the database, the copies stored and the success rate of
     its runs.
-9. [ ] **Copying connections between workspaces.**
-10. [ ] **zstd compression.**
-11. [ ] **Benchmarks**, with a script that repeats them and its results in the repo (like
+8. [ ] **Copying connections between workspaces.**
+9. [ ] **zstd compression.**
+10. [ ] **Benchmarks**, with a script that repeats them and its results in the repo (like
     feather-io's): the memory of the service at rest, during a backup and after it, and how long a
     backup takes, by size of the database. Measured by hand on 0.1.0-rc.8 (the image, PostgreSQL 18
     and feather-io, a 200 MB database): ~15 MiB at rest, ~100 MiB at the peak of a backup (the
@@ -53,7 +52,7 @@ By priority, highest first. 🔴 changes the database schema: it comes with its 
 
 ## After 1.0
 
-12. [ ] **Source metadata:** the detail of a source shows what is in its database without reading
+11. [ ] **Source metadata:** the detail of a source shows what is in its database without reading
     any row: schemas, tables with their column count, estimated rows and size, and the types
     (enums, composites, domains). One more `SourceDriver` method each driver implements from its
     catalog (`pg_catalog` in PostgreSQL, `information_schema` in MySQL/MariaDB, `stats()` and a
@@ -62,7 +61,7 @@ By priority, highest first. 🔴 changes the database schema: it comes with its 
     read shows as not available; the last result is kept with its time instead of querying on
     every visit.
 
-13. [ ] 🔴 **More run alerts:** when a config works again, when it has had no successful backup
+12. [ ] 🔴 **More run alerts:** when a config works again, when it has had no successful backup
     for longer than it should, a run cut by a stop of the service. And which configs each alert
     covers.
 
@@ -70,13 +69,13 @@ By priority, highest first. 🔴 changes the database schema: it comes with its 
 
 Loose ideas, not planned or weighed yet.
 
-14. [ ] **Backup preview:** a "Preview" on a backup shows what it holds without restoring it. The
+13. [ ] **Backup preview:** a "Preview" on a backup shows what it holds without restoring it. The
     service downloads the file from the bucket, `pg_restore --list` gives the tree of schemas and
     tables, and picking a table shows its first rows, parsed from its `COPY` block
     (`pg_restore -a -t <table> -n <schema> -f -`). A plain SQL backup is already text. To check
     first: that the image carries `pg_restore` next to `pg_dump`, and the cost of downloading a
     big backup whole just to preview it.
-15. [ ] **Fixes left by the code audit of 0.1.8:**
+14. [ ] **Fixes left by the code audit of 0.1.8:**
     - **A slow upload line:** each 16 MiB part has 5 minutes, so under ~0.45 Mbit/s a backup over
       16 MiB never ends. Say it in DECISIONS §6, or grow the timeout with the part.
     - **The login lock on the wall clock:** `LoginRateLimiter` measures its 15 minutes with
