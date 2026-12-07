@@ -196,10 +196,6 @@ class _EventsScreenState extends State<EventsScreen> {
             ],
           ),
         ),
-        if (data.events.isNotEmpty) ...[
-          app.dimensions.padding.m.gap(),
-          Text(t.kept, textAlign: TextAlign.center, style: note),
-        ],
       ],
     );
   }

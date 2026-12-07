@@ -2355,10 +2355,6 @@ class AppTexts$activity$en {
   /// en: 'View'
   String get view => 'View';
 
-  /// en: 'Activity is kept 90 days, unless KEEP_ACTIVITY_FOR says otherwise.'
-  String get kept =>
-      'Activity is kept 90 days, unless KEEP_ACTIVITY_FOR says otherwise.';
-
   /// en: 'Only the 200 newest events are shown.'
   String get newestOnly => 'Only the 200 newest events are shown.';
 
@@ -5168,7 +5164,6 @@ extension on AppTexts {
           'activity.search' => 'Search by what, object or who',
           'activity.newTag' => 'New',
           'activity.view' => 'View',
-          'activity.kept' => 'Activity is kept 90 days, unless KEEP_ACTIVITY_FOR says otherwise.',
           'activity.newestOnly' => 'Only the 200 newest events are shown.',
           'activity.emptyTitle' => 'Nothing happened yet',
           'activity.emptyDescription' =>
@@ -5335,10 +5330,10 @@ extension on AppTexts {
           'activity.fields.schedule' => 'Schedule',
           'activity.fields.compression' => 'Compression',
           'activity.fields.objectKey' => 'Object key',
+          'activity.fields.keepLast' => 'Keep the last',
           _ => null,
         } ??
         switch (path) {
-          'activity.fields.keepLast' => 'Keep the last',
           'activity.fields.keepDays' => 'Keep for (days)',
           'activity.fields.permissions' => 'Permissions',
           'activity.fields.configs' => 'Configs',

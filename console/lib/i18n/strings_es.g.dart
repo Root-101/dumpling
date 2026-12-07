@@ -1759,9 +1759,6 @@ class AppTexts$activity$es implements AppTexts$activity$en {
   @override
   String get view => 'Ver';
   @override
-  String get kept =>
-      'La actividad se conserva 90 días, salvo que KEEP_ACTIVITY_FOR diga otra cosa.';
-  @override
   String get newestOnly => 'Solo se muestran los 200 eventos más recientes.';
   @override
   String get emptyTitle => 'Todavía no pasó nada';
@@ -4226,7 +4223,6 @@ extension on AppTextsEs {
           'activity.search' => 'Buscar por qué, objeto o quién',
           'activity.newTag' => 'Nuevo',
           'activity.view' => 'Ver',
-          'activity.kept' => 'La actividad se conserva 90 días, salvo que KEEP_ACTIVITY_FOR diga otra cosa.',
           'activity.newestOnly' =>
             'Solo se muestran los 200 eventos más recientes.',
           'activity.emptyTitle' => 'Todavía no pasó nada',
@@ -4397,10 +4393,10 @@ extension on AppTextsEs {
           'activity.fields.schedule' => 'Programación',
           'activity.fields.compression' => 'Compresión',
           'activity.fields.objectKey' => 'Object key',
+          'activity.fields.keepLast' => 'Conservar los últimos',
           _ => null,
         } ??
         switch (path) {
-          'activity.fields.keepLast' => 'Conservar los últimos',
           'activity.fields.keepDays' => 'Conservar durante (días)',
           'activity.fields.permissions' => 'Permisos',
           'activity.fields.configs' => 'Configs',

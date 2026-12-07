@@ -927,7 +927,6 @@ void main() {
     expect(find.text('Connection check failed'), findsOneWidget);
     expect(find.text('Before the run of Nightly'), findsOneWidget);
     expect(find.text('1 change · 1 failure'), findsOneWidget);
-    expect(find.text('Activity is kept 90 days, unless KEEP_ACTIVITY_FOR says otherwise.'), findsOneWidget);
 
     await tester.tap(find.text('View').first);
     await settle(tester);

@@ -996,7 +996,6 @@ activity:
   search: 'Search by what, object or who'
   newTag: 'New'
   view: 'View'
-  kept: 'Activity is kept 90 days, unless KEEP_ACTIVITY_FOR says otherwise.'
   newestOnly: 'Only the 200 newest events are shown.'
   emptyTitle: 'Nothing happened yet'
   emptyDescription: 'Changes, connection checks and alerts show here as they happen.'
