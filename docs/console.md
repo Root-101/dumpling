@@ -478,7 +478,7 @@ Under it, links to the source, destination, pipeline editor, alerts or API keys,
 | ![A change](design/screens/47-event-change.png)        | ![A connection check](design/screens/48-event-check.png) |
 | **A change**: each field before and after              | **A check**: the error, and the check before it         |
 
-It is kept 90 days, as the run log, unless `KEEP_ACTIVITY_FOR` says otherwise. The list has the 200 newest.
+It is kept 90 days, as the run log, unless [`KEEP_ACTIVITY_FOR`](../README.md#how-long-the-activity-is-kept) says otherwise. The list has the 200 newest.
 
 **Behind it:** [`GET /api/workspaces/{slug}/events`](api.md#list-the-activity) and
 [`GET /api/workspaces/{slug}/events/stream`](api.md#follow-the-activity) for the new ones.

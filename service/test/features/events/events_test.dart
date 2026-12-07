@@ -341,6 +341,13 @@ void main() {
     expect(EventService().keepFor, const Duration(days: 90));
     env.put('KEEP_ACTIVITY_FOR', '30d');
     expect(EventService().keepFor, const Duration(days: 30));
+    env.put('KEEP_ACTIVITY_FOR', '12 H');
+    expect(EventService().keepFor, const Duration(hours: 12));
+    // a unit is needed, and only one
+    for (final wrong in ['90', '1.5d', '1d12h', '2w']) {
+      env.put('KEEP_ACTIVITY_FOR', wrong);
+      expect(EventService.new, throwsStateError, reason: wrong);
+    }
     // zero would delete everything: the service doesn't start
     env.put('KEEP_ACTIVITY_FOR', '0d');
     expect(EventService.new, throwsStateError);
