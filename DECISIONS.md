@@ -317,3 +317,5 @@ destinations (a type with its driver and its settings as JSON), but apart from t
 | Not exported; an import is one event           | They tell what happened on this service, not part of the workspace's configuration                                                                       |
 | The last send of an alert comes from its events | One place keeps it, and it survives a restart                                                                                                            |
 | An API key sees neither alerts nor keys        | Their events name addresses and other keys: what a key can't read through their routes                                                                   |
+| One screen with the run log, the view in the URL | Runs and events answer the same question, what the workspace did; one rail item for both. The run log is the default, the one opened most; old `runs` links redirect |
+| No count of failing backups in the rail        | It was the only badge of the rail and it repeated the workspace cards and Backups, where the failing backups are                                         |

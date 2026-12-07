@@ -7,7 +7,7 @@ otherwise, and the one chosen with the flag after that.
 
 The service serves the console on its own port (`http://localhost:8080` by default), on the same
 origin as the API. The console uses hash URLs, so the screen and its state go after `#`:
-`http://localhost:8080/#/workspaces/production/runs?status=failed`. Every screen has its own URL, so
+`http://localhost:8080/#/workspaces/production/activity?status=failed`. Every screen has its own URL, so
 it can be bookmarked, shared, reloaded and reached with back and forward; a detail's URL opens its
 dialog over its screen, and leaving the URL closes it.
 
@@ -46,16 +46,13 @@ answers the token every other call sends as `Authorization: Bearer …`. Signing
 ![The rail, expanded](design/screens/52-rail-expanded.png)
 
 The rail on the left: at the top the **current workspace**, which opens the list of workspaces;
-then **Backups**, the **Pipeline editor**, the **Run log**, with the number of failing backups, and
-the **Activity**, **Sources** and **Destinations**, the **API keys** and the **Alerts**. At its foot the **language** and **Sign out**. The notch in the
+then **Backups**, the **Pipeline editor**, the **Activity** (the run log and the events),
+**Sources** and **Destinations**, the **API keys** and the **Alerts**. At its foot the **language** and **Sign out**. The notch in the
 middle of its edge expands it to show the names, and folds it again.
 
-A list longer than the screen (Backups, Sources, Destinations, the Run log, the API keys, the Alerts) scrolls
+A list longer than the screen (Backups, Sources, Destinations, the Activity, the API keys, the Alerts) scrolls
 only its rows: the summary, the search and filters, the column titles and the line under the table
 stay in place.
-
-**Behind it:** the failing count comes from the statistics of the workspace
-([`GET /api/workspaces`](api.md#list-workspaces)).
 
 ## Workspaces
 
@@ -394,13 +391,20 @@ until a backup was written there: the first one checks it.
 | Delete                              | [`DELETE /api/workspaces/{slug}/destinations/{id}`](api.md#delete-a-destination)                              |
 | The backups of the detail           | [`GET /api/workspaces/{slug}/configs`](api.md#list-configs)                                                   |
 
-## Run log
+## Activity
+
+What a workspace did, in two views, switched at the top right next to the refresh: its **Runs**
+(the run log, the default) and its **Events**. The view is in the URL (`?view=events`; none, or an
+unknown one, is the run log), and each keeps its own filters there: switching drops those of the
+other one. The URLs of the run log before it was here (`runs`, `runs/{id}`) open the same place.
+
+### Runs
 
 ![Run log](design/screens/31-run-log.png)
 
-**URL:** `/#/workspaces/{slug}/runs` (`?by=` `schedule`, `manual` or `api`, `?status=` `queued`,
+**URL:** `/#/workspaces/{slug}/activity` (`?by=` `schedule`, `manual` or `api`, `?status=` `queued`,
 `running`, `success` or `failed`, `?source=` and `?destination=` a type, like `postgres` or `s3`); a
-run: `/#/workspaces/{slug}/runs/{id}`
+run: `/#/workspaces/{slug}/activity/{id}`
 
 Every run of the workspace, newest first and grouped by day: the backup, its source and
 destination, who started it (its schedule, Run now, or *API · the key's name*, with the label the
@@ -443,6 +447,40 @@ To restore a backup, see [`restore.md`](restore.md).
 without their log lines), [`GET /api/workspaces/{slug}/runs/{id}`](api.md#a-run-and-its-log) for a run, with
 its log, and [`GET /api/workspaces/{slug}/runs/events`](api.md#follow-every-run-of-a-workspace) for
 the runs in progress.
+
+### Events
+
+![Activity](design/screens/45-activity.png)
+
+**URL:** `/#/workspaces/{slug}/activity?view=events` (`?kind=` `change`, `check`, `alert` or
+`retention`, `?by=` `admin`, `key` or `system`, `?object=` `source`, `destination`, `config`,
+`alert`, `apikey` or `workspace`). *All in Activity* in the detail of a source or destination opens
+it too.
+
+What happened in the workspace, newest first and grouped by day (with its changes and failures):
+sources, destinations, configs, alerts and API keys created, changed and deleted, the workspace
+changed or imported, every connection check, the alerts sent and the backups a retention deleted.
+Each row says what happened and to what, a line about it (the fields changed, the error), who did
+it (*Admin*, *API · the key*, or *Dumpling* before or after a run) and when. New events come on
+their own, on top, with a *New* tag. A search (by what, object or who) and filters by kind, who
+and object:
+
+![Activity, filters](design/screens/46-activity-filters.png)
+
+*View* opens an event: its id, when, who, and what it is about. A change lists each field before
+(struck through) and after; a secret only says *Hidden → Changed*. A check shows its result and
+the one before it; an alert, whether it was sent and where; a retention, the backups it deleted.
+Under it, links to the source, destination, pipeline editor, alerts or API keys, and to its run.
+
+|                                                       |                                                         |
+|-------------------------------------------------------|---------------------------------------------------------|
+| ![A change](design/screens/47-event-change.png)        | ![A connection check](design/screens/48-event-check.png) |
+| **A change**: each field before and after              | **A check**: the error, and the check before it         |
+
+It is kept 90 days, as the run log. The list has the 200 newest.
+
+**Behind it:** [`GET /api/workspaces/{slug}/events`](api.md#list-the-activity) and
+[`GET /api/workspaces/{slug}/events/stream`](api.md#follow-the-activity) for the new ones.
 
 ## API keys
 
@@ -534,38 +572,6 @@ Only the admin sees this section: an API key has no permission on alerts.
 to save one, `POST …/alerts/test` for the test of the form and `POST …/alerts/{id}/test` for the
 one of the menu, `PUT …/alerts/{id}/enabled`, `PUT …/alerts/order` when a row is dropped, and
 `DELETE …/alerts/{id}`.
-
-## Activity
-
-![Activity](design/screens/45-activity.png)
-
-**URL:** `/#/workspaces/{slug}/activity`. In the rail after the Run log, and *All in Activity* in
-the detail of a source or destination.
-
-What happened in the workspace, newest first and grouped by day (with its changes and failures):
-sources, destinations, configs, alerts and API keys created, changed and deleted, the workspace
-changed or imported, every connection check, the alerts sent and the backups a retention deleted.
-Each row says what happened and to what, a line about it (the fields changed, the error), who did
-it (*Admin*, *API · the key*, or *Dumpling* before or after a run) and when. New events come on
-their own, on top, with a *New* tag. A search (by what, object or who) and filters by kind, who
-and object:
-
-![Activity, filters](design/screens/46-activity-filters.png)
-
-*View* opens an event: its id, when, who, and what it is about. A change lists each field before
-(struck through) and after; a secret only says *Hidden → Changed*. A check shows its result and
-the one before it; an alert, whether it was sent and where; a retention, the backups it deleted.
-Under it, links to the source, destination, pipeline editor, alerts or API keys, and to its run.
-
-|                                                       |                                                         |
-|-------------------------------------------------------|---------------------------------------------------------|
-| ![A change](design/screens/47-event-change.png)        | ![A connection check](design/screens/48-event-check.png) |
-| **A change**: each field before and after              | **A check**: the error, and the check before it         |
-
-It is kept 90 days, as the run log. The list has the 200 newest.
-
-**Behind it:** [`GET /api/workspaces/{slug}/events`](api.md#list-the-activity) and
-[`GET /api/workspaces/{slug}/events/stream`](api.md#follow-the-activity) for the new ones.
 
 ## Loading and errors
 
