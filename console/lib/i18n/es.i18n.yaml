@@ -996,7 +996,7 @@ activity:
   search: 'Buscar por qué, objeto o quién'
   newTag: 'Nuevo'
   view: 'Ver'
-  kept: 'La actividad se conserva 90 días.'
+  kept: 'La actividad se conserva 90 días, salvo que KEEP_ACTIVITY_FOR diga otra cosa.'
   newestOnly: 'Solo se muestran los 200 eventos más recientes.'
   emptyTitle: 'Todavía no pasó nada'
   emptyDescription: 'Los cambios, las pruebas de conexión y las alertas aparecen aquí a medida que pasan.'
