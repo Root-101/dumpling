@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - Activity: `GET …/events` (filters `kind`, `actor`, `subject_type`, `subject`, `before`,
   `limit`) and `GET …/events/stream` (SSE), permission `event.list` (grantable, not limitable to

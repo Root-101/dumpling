@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - **Activity** (`/#/workspaces/{slug}/activity`, in the rail where the Run log was): the run log and
   the events of the workspace, switched at the top right (`?view=events`; the run log by default).

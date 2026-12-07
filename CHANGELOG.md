@@ -4,7 +4,7 @@ What changes in each version of Dumpling, from 0.1.0. The detail of each package
 changelogs of [`service/`](service/CHANGELOG.md) and [`console/`](console/CHANGELOG.md), which also
 have the release candidates before 0.1.0 one by one.
 
-## Unreleased
+## 0.5.0
 
 - **Activity:** what happened in a workspace and who did it, live: sources, destinations, configs,
   alerts and API keys created, changed (before and after; a secret only as *changed*) and deleted,

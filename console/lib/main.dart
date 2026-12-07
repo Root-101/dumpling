@@ -150,7 +150,7 @@ class AppGlobal {
   factory AppGlobal() => _instance;
 
   /// The version shown under the login (the `version` of pubspec.yaml)
-  static const String version = '0.4.0';
+  static const String version = '0.5.0';
 
   BuildContext get context => navigatorKey.currentContext!;
 
