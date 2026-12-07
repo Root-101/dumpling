@@ -297,7 +297,7 @@ enum BackupHealth {
 
 /// [name]: of the source, then of the config. [manual]: the order the user
 /// dragged them to, kept in the service
-enum BackupSort { lastRun, lastRunOldest, nextRun, name, manual }
+enum BackupSort { manual, lastRun, lastRunOldest, nextRun, name }
 
 /// A backup with the nodes it connects
 class BackupRow {
@@ -350,7 +350,7 @@ class BackupsData {
         health: null,
         sourceId: null,
         destinationId: null,
-        sort: BackupSort.lastRun,
+        sort: BackupSort.manual,
         recent: const {},
         visible: const [],
       );

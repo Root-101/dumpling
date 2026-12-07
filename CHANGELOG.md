@@ -12,6 +12,7 @@ have the release candidates before 0.1.0 one by one.
   rail after the Run log; the detail of a source or destination lists its last checks. Events and the run log are kept 90 days (a run whose backup
   is still in the bucket stays). An API key can read it (`event.list`), without the alerts and
   keys. **The database is migrated** when the service starts (schema 5).
+- Backups open sorted by hand (*Manual*), now the first option of the sort.
 
 ## 0.4.0
 

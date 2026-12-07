@@ -225,9 +225,9 @@ cron, as on the canvas.
 |                                                     |                                                 |
 |-----------------------------------------------------|-------------------------------------------------|
 | ![Filters](design/screens/15-backups-filters.png)   | ![Sort](design/screens/16-backups-sort.png)     |
-| **Filters** by status, source and destination, and a search | **Sort** by the last backup (newest or oldest first), the next one, the source name or by hand |
+| **Filters** by status, source and destination, and a search | **Sort** by hand (the default), by the last backup (newest or oldest first), the next one or the source name |
 
-**Manual**, the last option of the sort, is the order set by hand: each row gets a handle (⠿) to
+**Manual**, the first option of the sort and the one the list opens in, is the order set by hand: each row gets a handle (⠿) to
 drag it, and the order is saved as it drops. With a search or a filter on, the handles are dimmed
 (*Clear the search and filters to reorder*): a part of the list has no clear place in the whole.
 

@@ -9,6 +9,7 @@
 - The detail of a source or destination lists its last 5 connection checks, who ran each (a test
   or a run) and when.
 - An API key can have *Activity* (`event.list`).
+- Backups open in the *Manual* sort (the order set by hand), now the first option of the sort.
 
 ## 0.4.0
 
