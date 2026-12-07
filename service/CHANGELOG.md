@@ -8,8 +8,9 @@
   before and after (secrets only as changed), the tests of saved sources and destinations, a
   run's check of its source when it differs from the one before, the alerts sent, the deletes of
   a retention and an import. The last send of an alert comes from them.
-- Events and runs older than 90 days are deleted at start and every day at 04:30 UTC, except runs
-  whose backup is still in the destination.
+- Events and runs older than 90 days (`KEEP_ACTIVITY_FOR`: `30d`, `12h`…; over zero or it doesn't
+  start) are deleted at start and every day at 04:30 UTC, except runs whose backup is still in the
+  destination.
 - The database is migrated to schema 5 (table `event`).
 
 ## 0.4.0

@@ -188,6 +188,7 @@ fvm flutter run -d chrome --web-port=8081
 | `RATE_LIMIT_REQUESTS`, `RATE_LIMIT_WINDOW_SECONDS`                   | `600`, `60`                                | Requests per IP and window; `0` disables it                                  |
 | `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_SECONDS`, `LOGIN_FAILURE_DELAY_MS` | `10`, `900`, `1000`                        | Failed logins that lock an IP, for how long, and the wait after each failure |
 | `LOG_LEVEL`, `LOG_FORMAT`                                            | `info`, readable                           | `LOG_FORMAT=json` writes one JSON object per line                            |
+| `KEEP_ACTIVITY_FOR`                                                  | `90d`                                      | How long the Activity and the run log are kept (`30d`, `12h`; over zero). A run whose backup is still in its destination stays |
 
 ## Upgrading
 

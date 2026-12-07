@@ -10,8 +10,8 @@ have the release candidates before 0.1.0 one by one.
   alerts and API keys created, changed (before and after; a secret only as *changed*) and
   deleted, every connection check, the alerts sent and the backups a retention deleted. One
   screen with the run log, a switch at its top (the run log first); the detail of a source or
-  destination lists its last checks. Events and the run log are kept 90 days (a run whose backup
-  is still in the bucket stays). An API key can read it (`event.list`), without the alerts and
+  destination lists its last checks. Events and the run log are kept 90 days, or what `KEEP_ACTIVITY_FOR`
+  says (a run whose backup is still in the bucket stays). An API key can read it (`event.list`), without the alerts and
   keys. **The database is migrated** when the service starts (schema 5).
 - Console: the rail has no count of failing backups (the workspace cards and Backups have it),
   and the run log moved to the Activity: old links to it still open it.

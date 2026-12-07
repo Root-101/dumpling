@@ -100,7 +100,7 @@ reasons behind each decision are in [`DECISIONS.md`](DECISIONS.md).
   answered generically. A failed run keeps the error of `pg_dump` or of the storage, which name
   hosts and databases but not passwords.
 - The activity of a workspace (`event.list`) keeps who changed what, with the values before and
-  after, for 90 days, as the run log. A secret only appears as *changed*, never its value, and an
+  after, for 90 days, as the run log (`KEEP_ACTIVITY_FOR`). A secret only appears as *changed*, never its value, and an
   alert's webhook only by its host. An API key with `event.list` sees neither the alerts nor the
   keys. Events are not exported.
 - Logs hold method, path, status and time of each request, ids and client IPs. Never bodies,

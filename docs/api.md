@@ -1367,7 +1367,8 @@ DELETE /api/workspaces/e2e/alerts/alr_c5m2xkq7hd3wfz4a
 
 ## Activity
 
-What happened in a workspace and who did it, kept 90 days (permission `event.list`): sources,
+What happened in a workspace and who did it, kept 90 days unless `KEEP_ACTIVITY_FOR` says
+otherwise (permission `event.list`): sources,
 destinations, configs, alerts and API keys created, changed and deleted (from their routes, the
 canvas or an import), the workspace changed or imported, every connection check, the alerts sent
 and the backups a retention deleted. An API key never sees the events of the alerts nor of the
