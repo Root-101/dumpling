@@ -609,7 +609,7 @@ class _Footer extends StatelessWidget {
       if (e.runId case final run?)
         (
           t.viewRun,
-          () => RunsScreen.navigator.open(workspace: workspace, id: run),
+          () => ActivityScreen.navigator.open(workspace: workspace, id: run),
         ),
     ];
     final link = app.styles.m.copyWith(

@@ -6,6 +6,9 @@ abstract final class EventKinds {
   static const String check = 'check';
   static const String alert = 'alert';
   static const String retention = 'retention';
+
+  /// The values a filter of the URL (`?kind=`) takes
+  static const Set<String> filters = {change, check, alert, retention};
 }
 
 /// Who did it: `admin`, `key` or `system` (a run of Dumpling)
@@ -13,6 +16,9 @@ abstract final class ActorKinds {
   static const String admin = 'admin';
   static const String key = 'key';
   static const String system = 'system';
+
+  /// The values a filter of the URL (`?by=`) takes
+  static const Set<String> filters = {admin, key, system};
 }
 
 /// What it is about: `workspace`, `source`, `destination`, `config`,
@@ -24,6 +30,16 @@ abstract final class SubjectTypes {
   static const String config = 'config';
   static const String alert = 'alert';
   static const String apiKey = 'apikey';
+
+  /// The values a filter of the URL (`?object=`) takes
+  static const Set<String> filters = {
+    workspace,
+    source,
+    destination,
+    config,
+    alert,
+    apiKey,
+  };
 }
 
 /// A field that changed: [before] and [after] as the service stores them

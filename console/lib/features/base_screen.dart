@@ -111,23 +111,16 @@ class _RailState extends State<_Rail> {
     final icons = app.assets.icons;
     final workspace = widget.current;
     final expanded = _expanded;
-    // [label]: the name when it isn't the whole tooltip (its badge says the rest)
-    Widget item(
-      SectionNavigator section,
-      String tooltip,
-      SvgAsset icon, {
-      Widget? badge,
-      String? label,
-    }) => RailButton(
-      tooltip: tooltip,
-      label: expanded ? label ?? tooltip : null,
-      selected: widget.section == section.name,
-      badge: badge,
-      onPressed: workspace == null
-          ? null
-          : (_) => section.go(workspace: workspace.slug),
-      icon: (color) => icon.build(size: 20, color: color),
-    );
+    Widget item(SectionNavigator section, String tooltip, SvgAsset icon) =>
+        RailButton(
+          tooltip: tooltip,
+          label: expanded ? tooltip : null,
+          selected: widget.section == section.name,
+          onPressed: workspace == null
+              ? null
+              : (_) => section.go(workspace: workspace.slug),
+          icon: (color) => icon.build(size: 20, color: color),
+        );
     final divider = Padding(
       padding: EdgeInsets.symmetric(horizontal: expanded ? 0 : 8),
       child: Container(
@@ -135,7 +128,6 @@ class _RailState extends State<_Rail> {
         color: app.colors.neutral.grey5.withValues(alpha: 0.6),
       ),
     );
-    final failing = workspace?.stats?.failing ?? 0;
     return Stack(
       children: [
         Container(
@@ -161,15 +153,6 @@ class _RailState extends State<_Rail> {
                   CanvasScreen.navigator,
                   app.intl.nav.canvas,
                   icons.navigation.pipeline,
-                ),
-                item(
-                  RunsScreen.navigator,
-                  failing > 0
-                      ? '${app.intl.nav.runs} · ${app.intl.nav.failedRuns(count: failing)}'
-                      : app.intl.nav.runs,
-                  icons.navigation.events,
-                  badge: failing > 0 ? RailBadge(count: failing) : null,
-                  label: app.intl.nav.runs,
                 ),
                 item(
                   ActivityScreen.navigator,

@@ -2,13 +2,18 @@
 
 ## Unreleased
 
-- **Activity** (`/#/workspaces/{slug}/activity`, in the rail after the Run log): the events of the workspace
-  by day, live, with a search and filters by kind, who and object; each opens with what changed
+- **Activity** (`/#/workspaces/{slug}/activity`, in the rail where the Run log was): the run log
+  and the events of the workspace, switched at the top right (`?view=events`; the run log by
+  default). The events go by day, live, with a search and filters by kind, who and object; each opens with what changed
   (before and after, secrets as *Changed*), the result of a check or an alert, the previous check,
   and links to what it is about and its run.
 - The detail of a source or destination lists its last 5 connection checks, who ran each (a test
   or a run) and when.
 - An API key can have *Activity* (`event.list`).
+- The run log is the first view of the Activity (`activity`, a run `activity/{id}`); its old
+  URLs (`runs`, `runs/{id}`) open the same place. The filters of the events are in the URL too
+  (`?kind=`, `?by=`, `?object=`).
+- The rail has no count of failing backups: the workspace cards and Backups have it.
 - Backups open in the *Manual* sort (the order set by hand), now the first option of the sort.
 
 ## 0.4.0

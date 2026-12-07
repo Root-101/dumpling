@@ -129,7 +129,10 @@ class _ConnectionCheckPanelState extends State<ConnectionCheckPanel> {
                 InkWell(
                   onTap: () {
                     Navigator.of(context).pop();
-                    ActivityScreen.navigator.go(workspace: widget.workspace);
+                    ActivityScreen.navigator.go(
+                      workspace: widget.workspace,
+                      query: ActivityView.events.query,
+                    );
                   },
                   child: Text(
                     t.allInActivity,

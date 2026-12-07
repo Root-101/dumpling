@@ -1,34 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:console/app_exporter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class RunsScreenNavigator extends SectionNavigator {
-  @override
-  String get name => RouteNames.runs;
-
-  @override
-  String get itemName => RouteNames.run;
-
-  @override
-  Widget builder(BuildContext context, GoRouterState state) {
-    return RunsScreen(
-      workspace: state.pathParameters[RouteNames.slugParam]!,
-      openId: state.pathParameters[RouteNames.idParam],
-      filters: state.uri.queryParameters,
-    );
-  }
-}
-
-/// The run log of a workspace: every run, newest first, grouped by day (UTC);
-/// a run opens in a dialog with its steps and its log
+/// The run log, the default view of the Activity: every run, newest first,
+/// grouped by day (UTC); a run opens in a dialog with its steps and its log
 class RunsScreen extends StatefulWidget {
-  static final RunsScreenNavigator navigator = RunsScreenNavigator();
-
   final String workspace;
 
-  /// The run whose dialog the URL opens (`runs/{id}`)
+  /// The run whose dialog the URL opens (`activity/{id}`)
   final String? openId;
 
   /// The filters of the URL: `?status=failed&source=postgres&destination=s3`
@@ -116,7 +96,7 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
   );
 
   void _go(Map<String, String> filters) =>
-      RunsScreen.navigator.go(workspace: widget.workspace, query: filters);
+      ActivityScreen.navigator.go(workspace: widget.workspace, query: filters);
 
   /// An unknown value is no filter
   void _applyFilters() {
@@ -148,26 +128,19 @@ class _RunsScreenState extends State<RunsScreen> with UrlDialog {
 
   @override
   Widget build(BuildContext context) {
-    final workspaceName = context.select<WorkspacesCubit, String>(
-      (c) => c.state.data.current?.name ?? widget.workspace,
-    );
     return Scaffold(
       backgroundColor: app.colors.primary.background2,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeader(
-            title: app.intl.runs.title,
-            workspace: workspaceName,
+          ActivityHeader(
+            workspace: widget.workspace,
+            view: ActivityView.runs,
             description: app.intl.runs.description,
-            actions: [
-              BlocBuilder<RunsCubit, RunsState>(
-                builder: (context, state) => AppRefreshButton(
-                  onPressed: cubit.reload,
-                  loading: state is RunsSearchingState && state.data.loaded,
-                ),
-              ),
-            ],
+            onRefresh: cubit.reload,
+            refreshing: context.select<RunsCubit, bool>(
+              (c) => c.state is RunsSearchingState && c.state.data.loaded,
+            ),
           ),
           Expanded(
             child: PagePanel(
@@ -701,7 +674,7 @@ class _RunRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                onPressed: () => RunsScreen.navigator.open(
+                onPressed: () => ActivityScreen.navigator.open(
                   workspace: workspace,
                   id: run.id,
                   query: filters,

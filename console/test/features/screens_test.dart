@@ -283,8 +283,6 @@ void main() {
     expect(find.text('Last run 20/Oct 02:14 AM UTC'), findsOneWidget);
     expect(find.text('No backups yet'), findsOneWidget);
     expect(find.text('Switch & open canvas'), findsOneWidget);
-    // the failing configs on the run log of the rail
-    expect(find.widgetWithText(RailBadge, '2'), findsOneWidget);
     // every card as tall, one with a last run and one without
     final heights = {
       for (final e in find.byType(WorkspaceCard).evaluate())
@@ -425,8 +423,9 @@ void main() {
     await settle(tester);
     expect(canvas, findsOneWidget);
     expect(find.widgetWithText(RailButton, 'Sign out'), findsOneWidget);
-    // the failing count goes in its badge, not again in the name
-    expect(find.widgetWithText(RailButton, 'Run log'), findsOneWidget);
+    // the run log is a view of the Activity, not an item of its own
+    expect(find.widgetWithText(RailButton, 'Activity'), findsOneWidget);
+    expect(find.widgetWithText(RailButton, 'Run log'), findsNothing);
 
     await tester.tap(find.byTooltip('Collapse menu'));
     await settle(tester);
@@ -682,7 +681,7 @@ void main() {
     RouteConfig.router.go('/workspaces/production/sources/orders');
     await settle(tester);
     expect(find.text(about), findsOneWidget);
-    RouteConfig.router.go('/workspaces/production/runs');
+    RouteConfig.router.go('/workspaces/production/activity');
     await settle(tester);
     expect(find.text(about), findsNothing);
 
@@ -705,16 +704,40 @@ void main() {
     expect(path(), '/workspaces/production/sources');
   });
 
-  testWidgets('The run log takes its filters from the URL', (tester) async {
+  testWidgets('The Activity takes its view and its filters from the URL', (
+    tester,
+  ) async {
     when(() => auth.auth).thenReturn(session());
-    await pumpApp(tester);
+    final activity = _activity();
+    await pumpApp(tester, activity: activity);
+    // a link from before the Activity: the same run log, filtered
     RouteConfig.router.go(
       '/workspaces/production/runs?status=failed&source=postgres&destination=nope',
     );
     await settle(tester);
+    expect(
+      RouteConfig.router.routerDelegate.currentConfiguration.uri.toString(),
+      '/workspaces/production/activity'
+      '?status=failed&source=postgres&destination=nope',
+    );
     verify(() => runs.filterStatus(RunStatus.failed)).called(greaterThan(0));
     verify(() => runs.filterSourceType('postgres')).called(greaterThan(0));
     verify(() => runs.filterDestinationType('nope')).called(greaterThan(0));
+
+    // the events, with their filters; an unknown value is no filter
+    RouteConfig.router.go(
+      '/workspaces/production/activity?view=events&kind=check&by=nope&object=source',
+    );
+    await settle(tester);
+    verify(() => activity.filterKind('check')).called(greaterThan(0));
+    verify(() => activity.filterActor(null)).called(greaterThan(0));
+    verify(() => activity.filterSubject('source')).called(greaterThan(0));
+
+    // an unknown view: the run log
+    RouteConfig.router.go('/workspaces/production/activity?view=nope');
+    await settle(tester);
+    expect(find.text('Run log'), findsNothing);
+    expect(find.text('Hourly users'), findsOneWidget);
   });
 
   testWidgets('Destinations: folders open under the row, grid, detail and '
@@ -881,9 +904,16 @@ void main() {
     await pumpApp(tester, activity: activity);
     RouteConfig.router.go('/workspaces/production/backups');
     await settle(tester);
-    // from the rail, after the run log
+    // from the rail: the run log first, then the events by the switch
     await tester.tap(find.byTooltip('Activity'));
     await settle(tester);
+    expect(find.text('Hourly users'), findsOneWidget);
+    await tester.tap(find.text('Events'));
+    await settle(tester);
+    expect(
+      RouteConfig.router.routerDelegate.currentConfiguration.uri.query,
+      'view=events',
+    );
 
     expect(find.text('Source updated'), findsOneWidget);
     expect(find.text('Host, Password'), findsOneWidget);
@@ -916,7 +946,7 @@ void main() {
   ) async {
     when(() => auth.auth).thenReturn(session());
     await pumpApp(tester);
-    RouteConfig.router.go('/workspaces/production/runs');
+    RouteConfig.router.go('/workspaces/production/activity');
     await settle(tester);
 
     expect(find.text('Hourly users'), findsOneWidget);
@@ -973,7 +1003,7 @@ void main() {
       ),
     );
     await pumpApp(tester);
-    RouteConfig.router.go('/workspaces/production/runs/r9');
+    RouteConfig.router.go('/workspaces/production/activity/r9');
     await settle(tester);
 
     // in its row and in its dialog
@@ -1010,8 +1040,13 @@ void main() {
           return true;
         });
     await pumpApp(tester);
+    // a link to a run from before the Activity
     RouteConfig.router.go('/workspaces/production/runs/r2');
     await settle(tester);
+    expect(
+      RouteConfig.router.routerDelegate.currentConfiguration.uri.path,
+      '/workspaces/production/activity/r2',
+    );
     expect(find.text('The backup failed'), findsOneWidget);
 
     await tester.tap(find.text('Retry now'));
@@ -1057,8 +1092,8 @@ void main() {
       'backups',
       'sources',
       'destinations',
-      'runs',
       'activity',
+      'activity?view=events',
     ]) {
       RouteConfig.router.go('/workspaces/production/$section');
       await settle(tester);

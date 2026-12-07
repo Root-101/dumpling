@@ -288,15 +288,11 @@ class AppTexts$nav$es implements AppTexts$nav$en {
   @override
   String get destinations => 'Destinos';
   @override
-  String get runs => 'Registro de ejecuciones';
-  @override
   String get apiKeys => 'API keys';
   @override
   String get alerts => 'Alertas';
   @override
   String get activity => 'Actividad';
-  @override
-  String failedRuns({required Object count}) => '${count} con fallos';
   @override
   String language({required Object name}) => 'Idioma: ${name}';
   @override
@@ -1753,6 +1749,10 @@ class AppTexts$activity$es implements AppTexts$activity$en {
   String get description =>
       'Qué cambió en este workspace y quién lo cambió, cada prueba de conexión y cada alerta enviada. Horas en UTC, tu hora local debajo.';
   @override
+  String get viewRuns => 'Ejecuciones';
+  @override
+  String get viewEvents => 'Eventos';
+  @override
   String get search => 'Buscar por qué, objeto o quién';
   @override
   String get newTag => 'Nuevo';
@@ -2986,13 +2986,9 @@ extension on AppTextsEs {
           'nav.canvas' => 'Editor del pipeline',
           'nav.sources' => 'Orígenes',
           'nav.destinations' => 'Destinos',
-          'nav.runs' => 'Registro de ejecuciones',
           'nav.apiKeys' => 'API keys',
           'nav.alerts' => 'Alertas',
           'nav.activity' => 'Actividad',
-          'nav.failedRuns' => ({
-            required Object count,
-          }) => '${count} con fallos',
           'nav.language' => ({required Object name}) => 'Idioma: ${name}',
           'nav.expand' => 'Expandir menú',
           'nav.collapse' => 'Contraer menú',
@@ -3661,11 +3657,11 @@ extension on AppTextsEs {
           'canvas.inspector.cronInfo' => 'Cómo leer una expresión cron',
           'canvas.inspector.cronInfoIntro' =>
             'Cinco campos separados por espacios, siempre en UTC.',
+          'canvas.inspector.cronField.minute' => 'minuto (0–59)',
+          'canvas.inspector.cronField.hour' => 'hora (0–23)',
           _ => null,
         } ??
         switch (path) {
-          'canvas.inspector.cronField.minute' => 'minuto (0–59)',
-          'canvas.inspector.cronField.hour' => 'hora (0–23)',
           'canvas.inspector.cronField.day' => 'día del mes (1–31)',
           'canvas.inspector.cronField.month' => 'mes (1–12)',
           'canvas.inspector.cronField.weekday' =>
@@ -4224,6 +4220,8 @@ extension on AppTextsEs {
             'Cuánto duró la ejecución, en segundos (12 s)',
           'activity.title' => 'Actividad',
           'activity.description' => 'Qué cambió en este workspace y quién lo cambió, cada prueba de conexión y cada alerta enviada. Horas en UTC, tu hora local debajo.',
+          'activity.viewRuns' => 'Ejecuciones',
+          'activity.viewEvents' => 'Eventos',
           'activity.search' => 'Buscar por qué, objeto o quién',
           'activity.newTag' => 'Nuevo',
           'activity.view' => 'Ver',

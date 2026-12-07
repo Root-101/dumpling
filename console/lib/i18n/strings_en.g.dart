@@ -332,9 +332,6 @@ class AppTexts$nav$en {
   /// en: 'Destinations'
   String get destinations => 'Destinations';
 
-  /// en: 'Run log'
-  String get runs => 'Run log';
-
   /// en: 'API keys'
   String get apiKeys => 'API keys';
 
@@ -343,9 +340,6 @@ class AppTexts$nav$en {
 
   /// en: 'Activity'
   String get activity => 'Activity';
-
-  /// en: '{count: int} failing'
-  String failedRuns({required int count}) => '${count} failing';
 
   /// en: 'Language: {name: String}'
   String language({required String name}) => 'Language: ${name}';
@@ -2346,6 +2340,12 @@ class AppTexts$activity$en {
   String get description =>
       'What changed in this workspace and who changed it, every connection check and every alert sent. Times in UTC, your local time below.';
 
+  /// en: 'Runs'
+  String get viewRuns => 'Runs';
+
+  /// en: 'Events'
+  String get viewEvents => 'Events';
+
   /// en: 'Search by what, object or who'
   String get search => 'Search by what, object or who';
 
@@ -3953,11 +3953,9 @@ extension on AppTexts {
           'nav.canvas' => 'Pipeline editor',
           'nav.sources' => 'Sources',
           'nav.destinations' => 'Destinations',
-          'nav.runs' => 'Run log',
           'nav.apiKeys' => 'API keys',
           'nav.alerts' => 'Alerts',
           'nav.activity' => 'Activity',
-          'nav.failedRuns' => ({required int count}) => '${count} failing',
           'nav.language' => ({required String name}) => 'Language: ${name}',
           'nav.expand' => 'Expand menu',
           'nav.collapse' => 'Collapse menu',
@@ -4612,11 +4610,11 @@ extension on AppTexts {
           'canvas.inspector.cronInfo' => 'How to read a cron expression',
           'canvas.inspector.cronInfoIntro' =>
             'Five fields separated by spaces, always in UTC.',
+          'canvas.inspector.cronField.minute' => 'minute (0–59)',
+          'canvas.inspector.cronField.hour' => 'hour (0–23)',
           _ => null,
         } ??
         switch (path) {
-          'canvas.inspector.cronField.minute' => 'minute (0–59)',
-          'canvas.inspector.cronField.hour' => 'hour (0–23)',
           'canvas.inspector.cronField.day' => 'day of month (1–31)',
           'canvas.inspector.cronField.month' => 'month (1–12)',
           'canvas.inspector.cronField.weekday' =>
@@ -5164,6 +5162,8 @@ extension on AppTexts {
             'How long the run took, in seconds (12 s)',
           'activity.title' => 'Activity',
           'activity.description' => 'What changed in this workspace and who changed it, every connection check and every alert sent. Times in UTC, your local time below.',
+          'activity.viewRuns' => 'Runs',
+          'activity.viewEvents' => 'Events',
           'activity.search' => 'Search by what, object or who',
           'activity.newTag' => 'New',
           'activity.view' => 'View',
