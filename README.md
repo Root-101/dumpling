@@ -159,16 +159,15 @@ docker build -t ghcr.io/root-101/dumpling:0.5.0 --build-arg PG_VERSION=18 .
 Both packages pin their Flutter/Dart version with [FVM](https://fvm.app) (`.fvmrc`).
 
 ```bash
-# Service, on port 8080 (PORT changes it); pg_dump from the PATH unless PG_DUMP_PATH says
+# Service, on port 8180 (the one of console/web/env.js); pg_dump from the PATH unless PG_DUMP_PATH says
 cd service
 fvm dart pub get
-DUMPLING_ADMIN_USER=admin DUMPLING_ADMIN_PASSWORD=some-long-password \
+PORT=8180 DUMPLING_ADMIN_USER=admin DUMPLING_ADMIN_PASSWORD=some-long-password \
 JWT_SECRET=some-jwt-secret SECRETS_ENCRYPTION_KEY=some-secrets-key DATA_PATH=./data \
 fvm dart run lib/main.dart
 
 # Console, apart (it reads SERVICE_URL from web/env.js)
 cd console
-echo "window.env = { SERVICE_URL: 'http://localhost:8080' };" > web/env.js
 fvm flutter pub get
 fvm flutter run -d chrome --web-port=8081
 ```
