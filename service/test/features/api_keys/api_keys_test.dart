@@ -145,9 +145,11 @@ void main() {
     test('Should answer 401 to a wrong or unknown key', () async {
       final created = await key(['run.list']);
       final text = created['key'] as String;
+      // Another last character, whatever the random one is
+      final last = text.endsWith('x') ? 'y' : 'x';
       final wrong = await server.get(
         '$base/runs',
-        headers: bearer('${text.substring(0, text.length - 1)}x'),
+        headers: bearer('${text.substring(0, text.length - 1)}$last'),
       );
       expect(wrong.statusCode, 401);
       final unknown = await server.get(

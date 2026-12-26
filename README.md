@@ -17,7 +17,7 @@ both (see [Sources and destinations](#sources-and-destinations)).
   schedules and the backups, keeps its data in SQLite and serves the API and the console.
 - **`console/`**: the web console, in Flutter Web. The service serves it: one image, one port.
 
-> **Status: `0.5.0`.** It backs up and is tested end to end (a real backup
+> **Status: `0.5.1`.** It backs up and is tested end to end (a real backup
 > restored and compared), but it hasn't had long-running production use yet.
 
 ![The pipeline editor of the console](docs/design/screens/09-canvas.png)
@@ -142,7 +142,7 @@ PostgreSQL without TLS, like the one of a plain `postgres` container, needs it o
 ```bash
 docker run -p 8080:8080 -v dumpling-data:/data \
   -e DUMPLING_ADMIN_USER=… -e DUMPLING_ADMIN_PASSWORD=… \
-  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.5.0
+  -e JWT_SECRET=… -e SECRETS_ENCRYPTION_KEY=… ghcr.io/root-101/dumpling:0.5.1
 ```
 
 ### Building the image
@@ -151,7 +151,7 @@ From the root of the repo. `PG_VERSION` chooses another `pg_dump`; tagged with t
 compose, `docker compose up -d` runs this one:
 
 ```bash
-docker build -t ghcr.io/root-101/dumpling:0.5.0 --build-arg PG_VERSION=18 .
+docker build -t ghcr.io/root-101/dumpling:0.5.1 --build-arg PG_VERSION=18 .
 ```
 
 ### Locally
@@ -159,16 +159,15 @@ docker build -t ghcr.io/root-101/dumpling:0.5.0 --build-arg PG_VERSION=18 .
 Both packages pin their Flutter/Dart version with [FVM](https://fvm.app) (`.fvmrc`).
 
 ```bash
-# Service, on port 8080 (PORT changes it); pg_dump from the PATH unless PG_DUMP_PATH says
+# Service, on port 8180 (the one of console/web/env.js); pg_dump from the PATH unless PG_DUMP_PATH says
 cd service
 fvm dart pub get
-DUMPLING_ADMIN_USER=admin DUMPLING_ADMIN_PASSWORD=some-long-password \
+PORT=8180 DUMPLING_ADMIN_USER=admin DUMPLING_ADMIN_PASSWORD=some-long-password \
 JWT_SECRET=some-jwt-secret SECRETS_ENCRYPTION_KEY=some-secrets-key DATA_PATH=./data \
 fvm dart run lib/main.dart
 
 # Console, apart (it reads SERVICE_URL from web/env.js)
 cd console
-echo "window.env = { SERVICE_URL: 'http://localhost:8080' };" > web/env.js
 fvm flutter pub get
 fvm flutter run -d chrome --web-port=8081
 ```
