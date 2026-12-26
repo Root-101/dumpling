@@ -77,6 +77,7 @@ Accept-Language: es
 | `runs.downloadExpired`       | 404    | A download link unknown, already used or older than a minute |
 | `runs.backupUnreadable`      | 502    | The destination refused or failed to give the backup         |
 
+A compressed body (`Content-Encoding`), or one in a charset the service can't decode, is a `415`.
 A body that can't be read is a `400` naming the field, and one that breaks a rule a `422` with its
 `violations` (the console shows each one under its field):
 

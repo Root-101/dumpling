@@ -1,13 +1,13 @@
 name: service
 description: Service of dumpling, a lightweight tool to back up databases on a schedule
-version: 0.5.0
+version: 0.5.1
 publish_to: none
 
 environment:
   sdk: ^3.14.0
 
 dependencies:
-  winter: 1.0.1                 #framework
+  winter: 1.1.0                 #framework
 
   dart_jsonwebtoken: 3.4.1      #JWT
 

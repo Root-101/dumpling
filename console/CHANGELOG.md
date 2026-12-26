@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- No changes in the console: the version goes with the service.
+
 ## 0.5.0
 
 - **Activity** (`/#/workspaces/{slug}/activity`, in the rail where the Run log was): the run log and

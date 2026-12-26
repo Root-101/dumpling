@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Winter 1.1.0. An asynchronous error that nobody awaits is logged instead of ending the service
+  (`Winter.run`). A request body with `Content-Encoding`, or in a charset the service can't decode,
+  is a 415 (it was a 400, or read as UTF-8).
+
 ## 0.5.0
 
 - Activity: `GET …/events` (filters `kind`, `actor`, `subject_type`, `subject`, `before`,

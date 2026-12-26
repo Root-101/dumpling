@@ -119,6 +119,7 @@ for all of them and has no daylight-saving jumps (a local 02:30 can happen twice
 | The log of a run is written when it ends                  | One write per run instead of one per line; while it runs, its size and location already show the progress |
 | The run log lists the 200 newest runs                     | Enough for months of daily backups in a workspace, in one request; paging when someone needs more         |
 | The error of a run or a connection check is kept in English | A run has no request to take a language from, a check is kept for runs too, and PostgreSQL or S3 answer in their own words |
+| An error in the background that nobody awaits is logged, the service goes on (`Winter.run`) | A failed write of the progress of one run would otherwise end the process, with every other backup in progress |
 
 ## 12. Authentication: one admin, a 12 h token
 
