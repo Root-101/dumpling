@@ -4,7 +4,7 @@ What changes in each version of Dumpling, from 0.1.0. The detail of each package
 changelogs of [`service/`](service/CHANGELOG.md) and [`console/`](console/CHANGELOG.md), which also
 have the release candidates before 0.1.0 one by one.
 
-## Unreleased
+## 0.5.1
 
 - Service: Winter 1.1.0; an unexpected error in the background is logged instead of stopping the
   service and the backups in progress.
