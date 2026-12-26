@@ -6,12 +6,15 @@ import 'dumpling.dart';
 // - dependencies: fvm dart pub outdated / fvm dart pub upgrade --major-versions
 // - analysis: fvm dart analyze
 // - i18n messages: fvm dart run slang
-void main() async {
+//
+// Winter.run: an asynchronous error nobody awaits is logged, instead of ending
+// the service with the backups in progress
+void main() => Winter.run(() async {
   // .env (and .env.<WINTER_PROFILE>) under the variables of the process, for
   // local development; in a container only the process ones exist
   Winter.context.setUp(env: Env.load());
   await Dumpling.start(port: env.port);
-}
+});
 
 class Dumpling {
   /// The longest a request can take.
